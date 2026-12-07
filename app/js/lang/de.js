@@ -520,6 +520,7 @@ export default {
   "home_set": "Heim-Organisation ✓",
   "home_make": "Als Heim-Organisation festlegen",
   "to_compare": "Mit den Besten vergleichen →",
+  "carried_note": "In diesem Stand nicht gemessen: Alle Werte dieser Einheit stammen aus dem Stand vom {d}.",
   "no_rating": "Keine Bewertung: {r}.",
   "no_rating_default": "keine öffentlich erreichbaren Dienste gefunden",
   "services_checked": "{n} Dienste geprüft",

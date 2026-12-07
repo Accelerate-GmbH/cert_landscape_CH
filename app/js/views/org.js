@@ -60,14 +60,17 @@ export async function render(el, params, role) {
     ${d.canton ? `<a class="tocmp" href="#/governance?canton=${encodeURIComponent(d.canton)}">${esc(t("gov_for_org"))}</a>` : ""}</div>
   </section>`;
 
-  const verdict = p.overall === null || p.overall === undefined
+  // values carried from the last complete snapshot under the publication override (data contract: carried_from)
+  const carried = d.carried_from
+    ? `<p class="sub carried">${esc(t("carried_note", { d: d.carried_from.split("-").reverse().map(Number).join(".") }))}</p>` : "";
+  const verdict = carried + (p.overall === null || p.overall === undefined
     ? `<section class="verdict none"><p>${esc(t("no_rating", { r: d.no_data ? t("nr_" + d.no_data) : t("no_rating_default") }))}</p></section>`
     : `<section class="verdict ${light(p.overall, cfg)}">
       <div class="big">${fmt(p.overall)}<small>/100</small></div>
       <div><div class="vt">${esc(LIGHT_WORD[light(p.overall, cfg)])}</div>
         <div class="sub">${esc(t("services_checked", { n: p.resources || 0 }))}${p.knockouts ? ` · ${esc(t("with_ko", { n: p.knockouts }))}${koSplit}` : ""}</div>
         ${bo ? `<div class="sub">${esc(bo.mode === "top" ? t("top_reach", { p: Math.round(bo.share * 100), lv: LEVEL_MANY[d.kind], v: fmt(bo.value) }) : t("best_value", { lv: LEVEL_DAT[d.kind], v: fmt(bo.value) }))}</div>` : ""}
-      </div></section>`;
+      </div></section>`);
 
   const usesOf = (k) => (d.uses || []).filter((u) => u.block === k);
   const useWord = (u) => (u.role === "publisher" && u.counts ? t("use_published", { n: Object.values(u.counts).reduce((a, n) => a + n, 0) }) : t("role_" + u.role) || u.role)

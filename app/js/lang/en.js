@@ -520,6 +520,7 @@ export default {
   home_set: "Home organisation ✓",
   home_make: "Set as home organisation",
   to_compare: "Compare with the best →",
+  carried_note: "Not measured in this snapshot: all values of this entity are from the snapshot of {d}.",
   no_rating: "No rating: {r}.",
   no_rating_default: "no publicly reachable services found",
   services_checked: "{n} services checked",
