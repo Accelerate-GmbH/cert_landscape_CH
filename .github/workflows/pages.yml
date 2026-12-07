@@ -63,6 +63,8 @@ jobs:
           node-version: "22"
       - name: Frontends consistent with the data
         run: node tools/check_site.mjs pub
+      - name: Inline workflow scripts compile
+        run: node tools/check_workflow_scripts.mjs
       - name: Assemble site
         run: |
           set -e
