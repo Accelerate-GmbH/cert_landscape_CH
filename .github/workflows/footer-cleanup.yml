@@ -46,10 +46,19 @@ jobs:
               changed++;
               core.info(`removed footer from ${kind} ${id}`);
             };
+            // on events, read the current text: another workflow (e.g. the feedback intake) may have
+            // replaced it after the event, and the payload copy must not be written back
             const ev = context.payload;
-            if (context.eventName === "issue_comment") await fix("comment", ev.comment.id, ev.comment.body);
-            else if (context.eventName === "pull_request") await fix("pull", ev.pull_request.number, ev.pull_request.body);
-            else if (context.eventName === "issues") await fix("issue", ev.issue.number, ev.issue.body);
+            if (context.eventName === "issue_comment") {
+              const { data } = await github.rest.issues.getComment({ owner, repo, comment_id: ev.comment.id });
+              await fix("comment", data.id, data.body);
+            } else if (context.eventName === "pull_request") {
+              const { data } = await github.rest.pulls.get({ owner, repo, pull_number: ev.pull_request.number });
+              await fix("pull", data.number, data.body);
+            } else if (context.eventName === "issues") {
+              const { data } = await github.rest.issues.get({ owner, repo, issue_number: ev.issue.number });
+              await fix("issue", data.number, data.body);
+            }
             else {
               // sweep: every issue and pull request (the issues API lists both) and every comment
               for await (const resp of github.paginate.iterator(github.rest.issues.listForRepo, { owner, repo, state: "all", per_page: 100 })) {

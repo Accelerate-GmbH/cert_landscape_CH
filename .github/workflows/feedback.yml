@@ -1,9 +1,11 @@
 name: feedback intake
 
-# An issue from the feedback form (label «feedback", .github/ISSUE_TEMPLATE/feedback.yml) is
-# stored in the private repository (data/reported/inbox/<id>.json, docs/PRODUCT.md section 15);
+# An issue from the feedback form (label «feedback», .github/ISSUE_TEMPLATE/feedback.yml) is
+# stored in the private repository as data/reported/inbox/<id>.json on the branch
+# «feedback-inbox», never on main (docs/PRODUCT.md section 15; decision ADR-007 R3 there);
 # its text is then removed from the issue, which is closed and locked. Needs the secret
-# REPO_TOKEN with write access to the contents of Accelerate-GmbH/cert_landscape_CH_data.
+# REPO_TOKEN with write access to the contents of Accelerate-GmbH/cert_landscape_CH_data
+# (ADR-021 there). The branch must exist; the intake does not create it.
 
 on:
   issues:
@@ -53,7 +55,7 @@ jobs:
             const res = await fetch(`https://api.github.com/repos/Accelerate-GmbH/cert_landscape_CH_data/contents/data/reported/inbox/${id}.json`, {
               method: "PUT",
               headers: { authorization: `Bearer ${process.env.DATA_TOKEN}`, accept: "application/vnd.github+json", "content-type": "application/json" },
-              body: JSON.stringify({ message: `Feedback ${id}`, content, branch: "main",
+              body: JSON.stringify({ message: `Feedback ${id}`, content, branch: "feedback-inbox",
                 committer: { name: "github-actions[bot]", email: "41898282+github-actions[bot]@users.noreply.github.com" } }),
             });
             if (!res.ok) { core.setFailed(`storing failed: ${res.status} ${await res.text()}`); return; }
