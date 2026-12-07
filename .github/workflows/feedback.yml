@@ -5,7 +5,7 @@ name: feedback intake
 # «feedback-inbox», never on main (docs/PRODUCT.md section 15; decision ADR-007 R3 there);
 # its text is then removed from the issue, which is closed and locked. Needs the secret
 # REPO_TOKEN with write access to the contents of Accelerate-GmbH/cert_landscape_CH_data
-# (ADR-021 there). The branch must exist; the intake does not create it.
+# (ADR-021 there). The branch is created from main at the first entry.
 
 on:
   issues:
@@ -52,9 +52,18 @@ jobs:
             };
             if (!rec.text) { core.setFailed("no text in the issue"); return; }
             const content = Buffer.from(JSON.stringify(rec, null, 1) + "\n").toString("base64");
-            const res = await fetch(`https://api.github.com/repos/Accelerate-GmbH/cert_landscape_CH_data/contents/data/reported/inbox/${id}.json`, {
+            const api = "https://api.github.com/repos/Accelerate-GmbH/cert_landscape_CH_data";
+            const hdr = { authorization: `Bearer ${process.env.DATA_TOKEN}`, accept: "application/vnd.github+json", "content-type": "application/json" };
+            // the branch feedback-inbox is created from main at the first entry
+            const br = await fetch(`${api}/branches/feedback-inbox`, { headers: hdr });
+            if (br.status === 404) {
+              const main = await (await fetch(`${api}/git/ref/heads/main`, { headers: hdr })).json();
+              const mk = await fetch(`${api}/git/refs`, { method: "POST", headers: hdr, body: JSON.stringify({ ref: "refs/heads/feedback-inbox", sha: main.object.sha }) });
+              if (!mk.ok) { core.setFailed(`creating feedback-inbox failed: ${mk.status} ${await mk.text()}`); return; }
+            } else if (!br.ok) { core.setFailed(`reading feedback-inbox failed: ${br.status}`); return; }
+            const res = await fetch(`${api}/contents/data/reported/inbox/${id}.json`, {
               method: "PUT",
-              headers: { authorization: `Bearer ${process.env.DATA_TOKEN}`, accept: "application/vnd.github+json", "content-type": "application/json" },
+              headers: hdr,
               body: JSON.stringify({ message: `Feedback ${id}`, content, branch: "feedback-inbox",
                 committer: { name: "github-actions[bot]", email: "41898282+github-actions[bot]@users.noreply.github.com" } }),
             });
