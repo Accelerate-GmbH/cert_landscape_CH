@@ -12,6 +12,8 @@
 // Checks per journey, besides the steps: page errors; clicks against the
 // group's max_clicks; for lay groups, check codes (e.g. sov.ca) or text keys
 // (e.g. blk_how_mail) visible on the last page; load time of the last page.
+// A journey also breaks on any request to an origin other than the site's
+// (project rule: no requests to third parties when a page is opened; BL-015).
 // Exit code 1 when a journey of today's site breaks; targets of the proposal
 // (target = true) do not fail the run.
 import fs from "node:fs";
@@ -41,6 +43,7 @@ if (/^https?:\/\//.test(ARG)) {
   BASE = `http://localhost:${server.address().port}/v2/`;
 }
 
+const ORIGIN = new URL(BASE).origin;
 const CODE = /\b(own|sov|sec|prv|mail)\.[a-z0-9]+\b/g;
 const KEY = /\b[a-z]{2,8}_[a-z]{2,}(?:_[a-z]+)*\b/g;
 const browser = await chromium.launch();
@@ -54,6 +57,12 @@ for (const j of journeys) {
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  const foreign = [];
+  page.on("request", (r) => {
+    const u = r.url();
+    if (/^(data|blob|about):/.test(u)) return;
+    if (new URL(u).origin !== ORIGIN) foreign.push(u);
+  });
   let failed = null, clicks = 0, loadMs = 0;
   for (const [i, s] of j.steps.entries()) {
     try {
@@ -67,6 +76,7 @@ for (const j of journeys) {
       break;
     }
   }
+  if (foreign.length && !failed) failed = { step: 0, what: `request to another origin: ${foreign[0]}` };
   // the group's view of the last page
   const text = await page.locator("main").innerText().catch(() => "");
   const codes = [...new Set(text.match(CODE) || [])];
@@ -74,7 +84,8 @@ for (const j of journeys) {
   const keys = [...new Set((text.match(KEY) || []).filter((k) => !skip(k)))];
   const hints = [];
   if (failed && j.target && j.proposal) hints.push(`Vorschlag umsetzen: ${j.proposal}`);
-  if (failed && !j.target) hints.push(`Journey breaks at step ${failed.step}; check the view or the selector.`);
+  if (foreign.length) hints.push(`Requests to other origins (${foreign.length}): ${[...new Set(foreign.map((u) => new URL(u).origin))].join(", ")}; serve them from the site.`);
+  else if (failed && !j.target) hints.push(`Journey breaks at step ${failed.step}; check the view or the selector.`);
   if (errors.length) hints.push(`Fehler im Browser beheben: ${errors[0]}`);
   if (who.max_clicks && clicks > who.max_clicks) hints.push(`Shorten the journey: ${clicks} clicks, at most ${who.max_clicks} for this group.`);
   if (who.role === "lay" && codes.length) hints.push(`Replace abbreviations in the lay view by names: ${codes.slice(0, 4).join(", ")}.`);

@@ -2,11 +2,9 @@
 (function () {
   "use strict";
 
-  // Self-hosted copy first (the published site ships one), CDN as fallback.
+  // Boundaries from the published site only (copied at build time); no request to third parties.
   const TOPO_LOCAL = "data/ch-combined.json";
-  const TOPO_CDN = "https://unpkg.com/swiss-maps@4.7.0/2026/ch-combined.json";
-  const fetchTopo = () => fetch(TOPO_LOCAL).then((r) => (r.ok ? r.json() : Promise.reject(r)))
-    .catch(() => fetch(TOPO_CDN).then((r) => r.json()));
+  const fetchTopo = () => fetch(TOPO_LOCAL).then((r) => (r.ok ? r.json() : Promise.reject(r)));
   const params = new URLSearchParams(location.search);
   const BUILD = window.BUILD && window.BUILD !== "__BUILD__" ? window.BUILD : String(Date.now());   // cache buster per publication
   const DATA_URL = params.get("data") || "data/map.json?v=" + BUILD;
