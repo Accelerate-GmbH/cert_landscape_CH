@@ -24,6 +24,12 @@ results, CSV and Excel exports stay in the pipeline repository.
 : `schema`, `built`, `data_generated`, `cfg` (rating weights and thresholds),
   `check_order`, `model` (layers and benchmark from `config/model.toml`; levers, implementations and aspects only in `infrastructure.json`, after approval and with sources), `counts`
   per level, `months` (the months with a run, `YYYY-MM`, oldest first),
+  `run` (completeness of the snapshot, docs/adr/ADR-020.md; `null` for
+  snapshots merged before the gate): `complete` (false when batches were
+  carried forward), `batches_expected` (batch ids), `batch_sources`
+  (`{batch id: "run" | <run id of reuse_run> | "carried:<run id>"}`),
+  `override` (only when used: `missing`, `carried_from` `{batch id:
+  YYYY-MM-DD}`, `carry_run`),
   `mail_weights` (weight per mail check), `sources` (from
   `config/sources.toml`: `checked`, `rating` `{"title", "url"}`, `checks`
   `{check: [{"title", "url"}]}` the standard or rule each check applies,
@@ -308,6 +314,10 @@ results, CSV and Excel exports stay in the pipeline repository.
   `ct_stale` (true when Certificate Transparency failed for at least one
   domain and its hosts and certificates come from the previous snapshot;
   DNS, network and live checks are current);
+  `carried_from` (`YYYY-MM-DD` or `null`: set only when the snapshot was
+  merged with the override of docs/adr/ADR-020.md and this entity's batch
+  was missing; all values of the entity are those of the snapshot of that
+  date, not of this snapshot);
   `hosts` (`host`, `overall`, `cats`, `status`, `critical`, `knockout`,
   `unreachable`).
   `plan` (Phase 3, not shown on the site before the good practice is

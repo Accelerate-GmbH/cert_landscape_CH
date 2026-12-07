@@ -520,6 +520,7 @@ export default {
   home_set: "Organizzazione di riferimento ✓",
   home_make: "Definire come organizzazione di riferimento",
   to_compare: "Confrontare con i migliori →",
+  carried_note: "Non misurato in questo stato: tutti i valori di questa entità provengono dallo stato del {d}.",
   no_rating: "Nessuna valutazione: {r}.",
   no_rating_default: "nessun servizio raggiungibile pubblicamente trovato",
   services_checked: "{n} servizi controllati",
