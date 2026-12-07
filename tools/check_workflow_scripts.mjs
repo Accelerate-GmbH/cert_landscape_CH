@@ -1,7 +1,8 @@
 // Compiles every inline script of an actions/github-script step in .github/workflows/*.yml
 // with the parameters that github-script passes to it (github, context, core, glob, io,
 // exec, require, fetch). A script that redeclares one of these names, or has any other
-// syntax error, fails here instead of at the first workflow run.
+// syntax error, fails here instead of at the first workflow run. Also checks that every
+// action is referenced by a full commit SHA (BL-018 of the pipeline repository).
 //
 //   node tools/check_workflow_scripts.mjs [workflow directory]
 //
@@ -16,6 +17,13 @@ let problems = 0, checked = 0;
 
 for (const f of fs.readdirSync(dir).filter((n) => /\.ya?ml$/.test(n))) {
   const lines = fs.readFileSync(path.join(dir, f), "utf8").split("\n");
+  lines.forEach((line, i) => {
+    const u = line.match(/^\s*(?:-\s*)?uses:\s*([^\s#]+)/);
+    if (u && !u[1].startsWith("./") && !/@[0-9a-f]{40}$/.test(u[1])) {
+      problems++;
+      console.log(`✗ ${f}:${i + 1} action not pinned to a commit SHA: ${u[1]}`);
+    }
+  });
   lines.forEach((line, i) => {
     const m = line.match(/^(\s*)script:\s*\|[-+]?\s*$/);
     if (!m) return;

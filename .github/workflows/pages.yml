@@ -33,11 +33,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
       - name: Data from the pipeline repository (read only, not committed)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: Accelerate-GmbH/cert_landscape_CH_data
           ref: published
@@ -60,7 +60,7 @@ jobs:
           cp -r src-data/output/public/v2/. pub/v2/
           git -C src-data rev-parse --short HEAD > pub/SOURCE
           rm -rf src-data
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
       - name: Frontends consistent with the data
@@ -86,17 +86,17 @@ jobs:
           # every module import carries the build too, so browsers load the new views at once
           find site/v2/js -name '*.js' -exec sed -i -E "s#(from \"\.{1,2}/[^\"?]+\.js)\"#\1?v=${GITHUB_SHA::8}\"#g" {} +
           echo "data from $(cat pub/SOURCE)"
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
       # GitHub sometimes cannot find the artifact right after the upload
       # ("Fetching artifact metadata failed"); a second attempt a minute later works.
       - id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - if: steps.deployment.outcome == 'failure'
         run: sleep 60
       - id: deployment_retry
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
