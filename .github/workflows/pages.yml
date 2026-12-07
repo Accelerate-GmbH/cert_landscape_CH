@@ -76,6 +76,8 @@ jobs:
           cp -r web/vendor site/
           sed -i "s/__BUILD__/${GITHUB_SHA::8}/g" site/index.html
           curl -fsSL -o site/data/ch-combined.json https://unpkg.com/swiss-maps@4.7.0/2026/ch-combined.json
+          # the file of the npm package swiss-maps@4.7.0 (package integrity recorded in NOTICE); stop on any other content
+          echo "320eeaec5a70436a87c193f83c944435b0b4a35b36ee6af31198e83b43125aef  site/data/ch-combined.json" | sha256sum -c -
           # the new frontend draws the map from SVG paths built here (no map library, no request to third parties)
           node tools/build_map.mjs site/data/ch-combined.json site/v2/map-ch.json
           cp -r pub/map/. site/data/

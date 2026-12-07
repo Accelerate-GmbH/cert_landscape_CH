@@ -43,7 +43,11 @@ Web map (web/)
   topojson-client@3.1.0 (integrity
   sha512-605uxS6bcYxGXw9qi62XyrV6Q3xwbndjachmNxu8HWTtVPxZfEJN9fd/SZS1Q54Sn2y0TMyMxFj/cJINqGHrKw==).
   Both are served from the site; the pages load nothing from third parties.
-  Boundaries: swiss-maps 4.7.0 (interactivethings), based on swisstopo data.
+  Boundaries: swiss-maps 4.7.0 (interactivethings, BSD-3-Clause), based on
+  swisstopo data: file 2026/ch-combined.json of the npm package swiss-maps@4.7.0
+  (package integrity sha512-MRX9u8rm6xHmBjAleGvmz2TqzIxrgflO4q7WIZP3mDv11V8j/L3AdbIJsurrKqUIR0FlUEncUIWNDMF2Djg/eg==,
+  file SHA-256 320eeaec5a70436a87c193f83c944435b0b4a35b36ee6af31198e83b43125aef),
+  downloaded when the site is built and checked against that SHA-256.
   The new frontend (/v2) uses the same boundaries, converted to SVG paths when
   the site is built (tools/build_map.mjs, map-ch.json).
 
