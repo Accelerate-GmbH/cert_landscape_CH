@@ -456,6 +456,19 @@
    ],
    "persona": "privat",
    "proposal": "One page per UID also without a measured domain («not measured»); hosts to be searched later."
+  },
+  {
+   "id": "MAP1",
+   "story": "I open the former map and see the cantons, without the page loading anything from third parties.",
+   "steps": [
+    {
+     "go": "../"
+    },
+    {
+     "expect": "#map .leaflet-interactive"
+    }
+   ],
+   "persona": "privat"
   }
  ]
 }

@@ -8,7 +8,10 @@
 // checks in the published order; the dependencies in the entity files follow
 // docs/DATA_CONTRACT.md; every file the pages reference exists; every view in
 // the navigation of /v2 has a route, and every data file app/js/data.js loads is
-// published; no file in the repository names an AI tool.
+// published; no file in the repository names an AI tool; no page of web/ or app/
+// requests anything from another origin (script, link, img, iframe, source, CSS url(),
+// fetch(), import(), Worker, src/href assignments): the site loads nothing from third
+// parties when a page is opened (project rule; BL-015). Links (<a href>) are not requests.
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
@@ -138,8 +141,28 @@ for (const [dir, file] of [["web", "index.html"], ["app", "index.html"]]) {
   }
 }
 
-// 7. no AI tool named anywhere in the repository
 const files = execSync("git ls-files", { cwd: ROOT }).toString().split("\n").filter(Boolean);
+
+// 8. no request to another origin from the pages (BL-015)
+const EXTERNAL = [
+  [/<(?:script|img|iframe|source|audio|video|embed|track)\b[^>]*\bsrc\s*=\s*["']?(?:https?:)?\/\//i, "element loads an absolute URL"],
+  [/<link\b[^>]*\bhref\s*=\s*["']?(?:https?:)?\/\//i, "<link> loads an absolute URL"],
+  [/url\(\s*["']?(?:https?:)?\/\//i, "CSS url() with an absolute URL"],
+  [/@import\s+(?:url\()?\s*["']?(?:https?:)?\/\//i, "CSS @import of an absolute URL"],
+  [/\b(?:fetch|import|Worker|SharedWorker|EventSource|WebSocket|sendBeacon)\s*\(\s*[`"'](?:https?:|wss?:)?\/\//, "request to an absolute URL"],
+  [/\.(?:src|href)\s*=\s*[`"'](?:https?:)?\/\//, "src/href set to an absolute URL"],
+  [/\bconst\s+\w*(?:CDN|URL)\w*\s*=\s*[`"']https?:\/\//, "constant with an absolute URL used for loading"],
+];
+const pageFiles = files.filter((f) => /^(web|app)\/.+\.(html|js|mjs|css)$/.test(f));
+for (const f of pageFiles) {
+  const text = fs.readFileSync(path.join(ROOT, f), "utf8");
+  for (const [re, what] of EXTERNAL) {
+    const m = text.match(re);
+    if (m) fail(`${f}: ${what}: ${m[0].slice(0, 80)}`);
+  }
+}
+
+// 7. no AI tool named anywhere in the repository
 const word = new RegExp(["cla", "ude|anth", "ropic"].join(""), "i");
 for (const f of files) {
   if (/\.(png|jpg|gz|xlsx)$/.test(f)) continue;

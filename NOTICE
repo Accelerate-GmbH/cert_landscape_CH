@@ -35,8 +35,14 @@ Map frontends
 
 Web map (web/)
   Leaflet 1.9.4 (BSD-2-Clause, Copyright (c) 2010-2023 Vladimir Agafonkin,
-  (c) 2010-2011 CloudMade), stylesheet copied to web/vendor/leaflet.css;
-  script loaded from unpkg.com. topojson-client 3.1.0 (ISC), loaded from unpkg.com.
+  (c) 2010-2011 CloudMade): web/vendor/leaflet.js and web/vendor/leaflet.css,
+  unchanged copies of dist/ of the npm package leaflet@1.9.4 (integrity
+  sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==).
+  topojson-client 3.1.0 (ISC, Copyright 2012-2019 Michael Bostock):
+  web/vendor/topojson-client.min.js, unchanged copy of dist/ of the npm package
+  topojson-client@3.1.0 (integrity
+  sha512-605uxS6bcYxGXw9qi62XyrV6Q3xwbndjachmNxu8HWTtVPxZfEJN9fd/SZS1Q54Sn2y0TMyMxFj/cJINqGHrKw==).
+  Both are served from the site; the pages load nothing from third parties.
   Boundaries: swiss-maps 4.7.0 (interactivethings), based on swisstopo data.
   The new frontend (/v2) uses the same boundaries, converted to SVG paths when
   the site is built (tools/build_map.mjs, map-ch.json).
