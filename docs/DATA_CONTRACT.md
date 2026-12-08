@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.1.0)
+# Public data for the web app (schema 2, version 2.1.1)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -553,6 +553,10 @@ This section is normative (BL-031). «Shall» states a requirement on
 `tlsmap public` (the producer); a consumer shall not depend on any
 representation not stated here.
 
+MV-4 (since 2.1.1): in every published text value, `tlsmap public` shall
+replace the local part of an e-mail address by «…» and keep the domain
+(e.g. DMARC `rua=mailto:…@example.ch`).
+
 **MV-1 (presence).** Every field listed in section «Files» for a file shall
 be present in every instance of that file, with the value `null` where this
 section allows it. Fields described as optional («only when …», `served`,
@@ -649,3 +653,4 @@ this document prevails and the schema is corrected.
 | 2026-12-08 | `entities` | `schema`; `posture.lights`, `posture.distribution`; `mail.detail[].domain`, `.overall`; `stack` (members; unknown country `""`, the producer's `??` no longer published); `hosts[].cats`; `uses[].evidence` | clarification; normative for `stack` country | 2.1.0 |
 | 2026-12-08 | `meta.json` | `versions` (contract, rating rules, pipeline) and the consumer behaviour of docs/adr/ADR-024.md; version stated in the first line | normative (additive) | 2.1.0 |
 | 2026-12-08 | `uid/<digits>.json`, `places.json`, `providers.json`, `governance.json`, `benchmarks.json` | `null` for `town`, `canton`, `bfs`, `lei`, `hr`; BFS numbers are strings; `operator` `null`; `canton` `null` for federal law; `n` in benchmarks | clarification | 2.1.0 |
+| 2026-12-08 | «Missing and unknown values» | In every published text value the local part of an e-mail address is replaced by «…» (e.g. DMARC `rua=mailto:…@example.ch`); the domain stays (project rule «never publish personal data»; THR-003 of the threat model) | clarification | 2.1.1 |
