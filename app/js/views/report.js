@@ -33,6 +33,8 @@ export async function render(el, params, role) {
   const best = (b) => (!b ? null : b.mode === "top" ? b.mean : b.value);
   const bestLabel = (b) => (!b ? "" : b.mode === "top" ? t("best_top", { p: Math.round(b.share * 100) }) : t("best_one"));
   const slug = d.key.replace(":", "-");
+  // addressee per level: docs/adr/ADR-027.md of the private repository, P-07 (provisional)
+  const addr = ["federal", "office", "canton", "municipality", "organisation", "education"].includes(d.kind) ? t(`rep_addr_${d.kind}`) : "";
 
   const months = pts.length > 1 ? `<label class="noprint">${esc(t("rep_month"))}
       <select id="repm">${pts.map((p, n) => `<option value="${esc(p.month)}"${n === i ? " selected" : ""}>${esc(monthName(p.month))}</option>`).join("")}</select></label>` : "";
@@ -40,6 +42,7 @@ export async function render(el, params, role) {
     <div class="kind">${esc(t("rep_title"))} · ${esc(LEVEL_ONE[d.kind] || d.kind)}${d.canton ? " · " + esc(d.canton) : ""}</div>
     <h1>${esc(d.name)}</h1>
     <p class="sub">${esc(cur ? t("rep_as_of", { m: monthName(cur.month), d: date(cur.run) }) : t("no_data_yet"))}</p>
+    ${addr ? `<p class="sub">${esc(t("rep_addr"))}: ${esc(addr)}</p>` : ""}
     <p class="noprint"><button class="home" onclick="window.print()">${esc(t("rep_print"))}</button>
       <a href="data/rss/${esc(slug)}.xml">${esc(t("rep_rss"))}</a> · <a href="#/org/${encodeURIComponent(d.key)}">${esc(t("rep_to_org"))}</a> ${months}</p>
   </section>`;

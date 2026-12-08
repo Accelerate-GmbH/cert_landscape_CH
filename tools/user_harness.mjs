@@ -25,7 +25,12 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const ARG = process.argv[2] || path.join(ROOT, "pub");
 const OUT = process.argv[3];
 const { personas, journeys, ignore } = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/user_journeys.json"), "utf8"));
-const { chromium } = createRequire(import.meta.url)("playwright");
+const pw = createRequire(import.meta.url)("playwright");
+// browser set (docs/adr/ADR-027.md of the private repository, P-19, provisional):
+// HARNESS_BROWSER chromium | firefox | webkit; HARNESS_DEVICE a Playwright device name (mobile variant)
+const ENGINE = process.env.HARNESS_BROWSER || "chromium";
+const DEVICE = process.env.HARNESS_DEVICE ? pw.devices[process.env.HARNESS_DEVICE] : null;
+if (!pw[ENGINE] || (process.env.HARNESS_DEVICE && !DEVICE)) { console.error(`unknown browser or device: ${ENGINE} ${process.env.HARNESS_DEVICE || ""}`); process.exit(2); }
 
 let server = null, BASE;
 if (/^https?:\/\//.test(ARG)) {
@@ -46,11 +51,12 @@ if (/^https?:\/\//.test(ARG)) {
 const ORIGIN = new URL(BASE).origin;
 const CODE = /\b(own|sov|sec|prv|mail)\.[a-z0-9]+\b/g;
 const KEY = /(?<![.\w])[a-z]{2,8}_[a-z]{2,}(?:_[a-z]+)*\b/g;
-const browser = await chromium.launch();
+const browser = await pw[ENGINE].launch();
+const ENGINE_LABEL = `${ENGINE} ${browser.version()}${process.env.HARNESS_DEVICE ? ", device " + process.env.HARNESS_DEVICE : ""}`;
 const results = [];
 for (const j of journeys) {
   const who = personas[j.persona] || {};
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, locale: who.lang === "de" ? "de-CH" : `${who.lang}-CH` });
+  const ctx = await browser.newContext({ ...(DEVICE || { viewport: { width: 1200, height: 900 } }), locale: who.lang === "de" ? "de-CH" : `${who.lang}-CH` });
   await ctx.addInitScript(([role, lang, home]) => {
     try { localStorage.setItem("tp.role", role); localStorage.setItem("tp.lang", lang); if (home) localStorage.setItem("tp.home", home); } catch { /* storage blocked */ }
   }, [who.role || "lay", who.lang || "de", who.home || ""]);
@@ -98,7 +104,7 @@ await browser.close();
 if (server) server.close();
 
 const status = (r) => (r.ok ? (r.target ? "met (target)" : "met") : r.target ? "target open" : "gap");
-const out = [`# User group harness`, ``, `Website: ${BASE} · run: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`, ``,
+const out = [`# User group harness`, ``, `Website: ${BASE} · browser: ${ENGINE_LABEL} · run: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`, ``,
   `| ID | User group (role, language) | Story | Status | Clicks | Suggestions |`, `|---|---|---|---|---|---|`,
   ...results.map((r) => `| ${r.id} | ${r.who.name} (${r.who.role}, ${r.who.lang}) | ${r.story} | ${status(r)} | ${r.clicks} | ${r.hints.join(" ") || "–"} |`)];
 const sum = (f) => results.filter(f).length;
