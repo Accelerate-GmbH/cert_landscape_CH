@@ -97,7 +97,8 @@ for (const j of journeys) {
   if (who.role === "lay" && codes.length) hints.push(`Replace abbreviations in the lay view by names: ${codes.slice(0, 4).join(", ")}.`);
   if (keys.length) hints.push(`Untranslated text keys (${who.lang}): ${keys.slice(0, 4).join(", ")}.`);
   if (loadMs > 3000) hints.push(`Load time ${Math.round(loadMs / 100) / 10} s; reduce the data or load it later.`);
-  results.push({ ...j, who, ok: !failed, failed, errors, clicks, loadMs, hints });
+  // a request to another origin fails the journey (project rule: no third-party requests; finding VER-11)
+  results.push({ ...j, who, ok: !failed && !foreign.length, failed, errors, clicks, loadMs, hints });
   await ctx.close();
 }
 await browser.close();

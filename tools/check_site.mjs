@@ -213,6 +213,21 @@ for (const f of files) {
   }
 }
 
+// 11. every text key used literally by the /v2 code exists in each language file (finding VER-12;
+//     keys composed at run time, e.g. t("fn_" + id), are covered by rule 6 and the per-check rules)
+{
+  const used = new Set();
+  const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f);
+    if (fs.statSync(p).isDirectory()) { if (f !== "lang") walk(p); } else if (f.endsWith(".js"))
+      for (const m of fs.readFileSync(p, "utf8").matchAll(/\bt\(\s*"([A-Za-z0-9_.]+)"\s*[,)]/g)) used.add(m[1]); } };
+  walk(path.join(ROOT, "app/js"));
+  for (const l of LANGS) {
+    const ui = (await import(path.join(ROOT, `app/js/lang/${l}.js`))).default.ui || {};
+    const miss = [...used].filter((k) => !(k in ui)).sort();
+    if (miss.length) fail(`app/js/lang/${l}.js: text key(s) used by the views but missing: ${miss.slice(0, 8).join(", ")}`);
+  }
+}
+
 for (const p of problems) console.log("✗", p);
 console.log(problems.length ? `${problems.length} problem(s)` : "site consistent");
 process.exit(problems.length ? 1 : 0);
