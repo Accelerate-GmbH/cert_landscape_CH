@@ -1,6 +1,6 @@
 # Method
 
-> Code, configuration and data files named in this document are kept in the
+> Version 1.0, 08.12.2026 (ADR-022 §5.1 item 7 of the non-public repository; first versioned edition). Code, configuration and data files named in this document are kept in the
 > non-public pipeline repository; see README.md.
 
 This file describes data collection and the certificate-landscape scores.
