@@ -641,7 +641,7 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Deprecated synonyms | None. |
 | Machine-readable names kept | Fields `oor`, `oor_revoked`, `detail.holders[].oor`. |
 | Decision | ADR-006 (D-OOR): names and roles of OOR credentials in GLEIF's vLEI index are published as GLEIF publishes them; revoked or removed names disappear at the next run; no history of names (R-OOR-1 to R-OOR-4). |
-| Notes | This is the only exception, with swiyu Trust Registry names, to the rule never to publish personal data. `docs/PRODUCT.md:751` still states «The radar shows only counts, never names» (section 8, C-05). |
+| Notes | This is the only exception, with swiyu Trust Registry names, to the rule never to publish personal data. `docs/PRODUCT.md` §14 states the rule since 08.12.2026 (section 8, C-05, resolved). |
 
 #### swiyu
 
@@ -828,7 +828,7 @@ The following deviations of existing artefacts from the decided terms were found
 | C-02 | `docs/RATING.md:43` | domicile defined as «the country of the company that controls the service» | domicile (ADR-009 T8; ADR-023 section 5, item 4) |
 | C-03 | `docs/RATING.md:56-57` | network domicile described as «registration country of the autonomous system»; the implementation reads the prefix country code (RES-DOM section 1) | domicile |
 | C-04 | `docs/RATING.md:19` | endpoint defined without port | endpoint (ADR-023 section 3, item 1) |
-| C-05 | `docs/PRODUCT.md:751` | «The radar shows only counts, never names.» | OOR credential (ADR-006 R-OOR-5) |
+| C-05 | `docs/PRODUCT.md` §14 | «The radar shows only counts, never names.» Resolved 08.12.2026: replaced by the ADR-006 rule. | OOR credential (ADR-006 R-OOR-5) |
 | C-06 | ADR-009 section 9.2, T6 | posture defined as «the whole assessment», while «assessment» is a decided term with another meaning (ADR-023 section 3, item 4) | posture; assessment |
 | C-07 | ADR-023 section 3, item 2; `src/tlsmap/public.py:30`; `docs/DATA_CONTRACT.md` entry `index.json` | level named «services» in prose; machine value `organisation`; «services» collides with «service» (a function), `organisation` with «organisation» (every rated party) | level |
 | C-08 | ADR-023 section 3, item 5; `config/stack.toml:36-102` | `[functions.*]` is named as the key of «service», but its keys (`dns`, `ca`, `send`, `mail`, `idp`, `cloud`, `saas`) denote supply functions, not services such as website or login | service |
