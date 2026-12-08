@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.2.0)
+# Public data for the web app (schema 2, version 2.2.1)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -494,6 +494,17 @@ results, CSV and Excel exports stay in the pipeline repository.
   Office entities (level `office`) carry `parent` (key of the department)
   and `office` (the unit as in `parts`); `canton` is null.
 
+## Classification of published fields
+
+Basis: `docs/adr/ADR-005.md` (R1 to R3) and `docs/adr/ADR-026.md`, section 4.
+
+* **R1** (data from public sources and observations every conforming client receives in a standard connection to a service the organisation offers to the public, ADR-026 section 3 item 1) is published.
+* **R2** (results beyond public-source data: probes of administration or remote-access protocols such as SSH on port 22 or IKE on UDP 500 or 4500, and any recorded observation that names the vendor, product or version of software or of an appliance, ADR-026 section 3 items 2 and 3) shall not be published, apart from the critical actions of ADR-026 section 3 item 4.
+
+The classification of each member is recorded in the JSON Schema of its file type (`docs/schema/`): a property whose schema carries `"x-origin": "R2"` is R2; every other property is R1. Every object schema is closed (`additionalProperties`, `patternProperties` or `unevaluatedProperties`), so a member without a classification fails validation. On 08.12.2026 no property is R2: every field published on 07.12.2026 is R1 (ADR-026 section 3 items 1 and 7). The measurements of BL-101 (SSH) and BL-102 (IKEv2) shall be classified R2 when they are added.
+
+`tlsmap public` removes every R2 member from the files of `output/public/v2/` after writing them (`src/tlsmap/disclosure.py`); `tests/test_disclosure.py` fails if an R2 member appears in `output/public/v2/` or if an object schema is open. The error texts of the STARTTLS probe, which can contain reply text of the mail server, are not published: `mail.starttls` carries only the TLS versions (verified 08.12.2026, BL-014). The files of the former map (`output/latest/resources/`, `map.json`, `hosts.json`, `search.json`) are outside this contract; they contain the same R1 measurements.
+
 ## Dependencies
 
 `dependencies` in `entities/<level>-<id>.json` lists what the services of an
@@ -658,3 +669,4 @@ this document prevails and the schema is corrected.
 | 2026-12-08 | `uid/<digits>.json`, `places.json`, `providers.json`, `governance.json`, `benchmarks.json` | `null` for `town`, `canton`, `bfs`, `lei`, `hr`; BFS numbers are strings; `operator` `null`; `canton` `null` for federal law; `n` in benchmarks | clarification | 2.1.0 |
 | 2026-12-08 | «Missing and unknown values» | In every published text value the local part of an e-mail address is replaced by «…» (e.g. DMARC `rua=mailto:…@example.ch`); the domain stays (project rule «never publish personal data»; THR-003 of the threat model) | clarification | 2.1.1 |
 | 2026-12-08 | `benchmarks.json` | Mode `best`: `examples` lists every entity reaching the highest value (at most 5, by key) instead of one; `meta.json` `model.benchmark.tie_rule` (optional) (tie rule, docs/adr/ADR-027.md P-05, provisional) | normative (relaxation; addition) | 2.2.0 |
+| 2026-12-08 | «Classification of published fields» (new) | Every published member classified R1 or R2 through `x-origin` in the JSON Schemas; R2 members are not published; no member is R2 (docs/adr/ADR-026.md, BL-014) | clarification | 2.2.1 |
