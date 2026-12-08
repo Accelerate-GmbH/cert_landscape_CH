@@ -86,7 +86,8 @@ results, CSV and Excel exports stay in the pipeline repository.
 `overview.json`
 : per level: `entities`, `rated`, `overall` (mean), `lights` (count per
   colour) and `cells` per building block `"<layer>.<block>"`:
-  `{"v": 0–100 | null, "entities": n, "objects": n, "m": "share" | "count" | "none"}`.
+  `{"v": 0–100 | null, "entities": n, "objects": n, "m": "share" | "count" | "none"}`
+  (closed enumeration, section «Closed enumerations»).
   `v` is weighted by the number of objects (hosts or mail domains).
 
 `scores.json`
@@ -287,11 +288,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   `#/org/<key>/bericht?m=YYYY-MM` under `[public] site` of
   `config/settings.toml`. German only.
 
-`benchmarks.json`. Values 0–100 with
-  one decimal.
-
 `benchmarks.json`
-: per level and series (`overall`, `cat:<category>`, `chk:<check>`, `mail`,
+: values 0–100 with one decimal; per level and series (`overall`, `cat:<category>`, `chk:<check>`, `mail`,
   `blk:<layer>.<block>`): with at least 40 entities the best 5 % by rank,
   `{"mode": "top", "share": 0.05, "value": <lowest in the group>, "mean": …, "group": n, "examples": [keys]}`;
   otherwise the single best, `{"mode": "best", "value": …, "examples": [key]}`.
@@ -310,7 +308,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   checks, turn them into scores and combine hosts into the entity's values);
   `layers` (`{layer: {block: {"v", "m", "n"}}}`, same blocks as `model`);
   `dependencies` (see below); `stack`
-  (TLD, DNS, hosting, CA, root); `no_data` (reason when unrated);
+  (TLD, DNS, hosting, CA, root); `no_data` (reason when unrated; closed
+  enumeration, section «Closed enumerations»);
   `ct_stale` (true when Certificate Transparency failed for at least one
   domain and its hosts and certificates come from the previous snapshot;
   DNS, network and live checks are current);
@@ -425,8 +424,87 @@ merges it into the entity file.
 
 ## Measures per building block
 
-Defined in `config/model.toml`: `checks` = share of hosts meeting the listed
+The measure `m` of a block in `entities/*.json` (`layers`) takes the values
+of section «Closed enumerations»; `config/model.toml` declares the measure per
+block (`checks`, `mail`, `deps`, `none`), and `tlsmap public` emits a `deps`
+block as `ch_share` (share of Swiss providers) or `count` (number of
+applications, no value). Defined in `config/model.toml`: `checks` = share of hosts meeting the listed
 Trust & Sovereignty Posture checks (pass 1, partial ½); `mail` = the mail value of
 the entity as rated (docs/RATING.md, Mail: weighted checks per domain, mean of
 the domains; decision 24.11.2026, before that the unweighted share of checks); `deps` = share of Swiss providers among the
 dependencies found; `none` = not measured yet.
+
+## Missing and unknown values
+
+This section is normative (BL-031). «Shall» states a requirement on
+`tlsmap public` (the producer); a consumer shall not depend on any
+representation not stated here.
+
+**MV-1 (presence).** Every field listed in section «Files» for a file shall
+be present in every instance of that file, with the value `null` where this
+section allows it. Fields described as optional («only when …», `served`,
+`parent`, `office`) may be absent; absence then means «does not apply».
+
+**MV-2 (representations).** The four kinds of missing value are represented
+per field as follows. «–» means the kind cannot occur for the field.
+
+| Field | Not applicable | Not measured | Unknown | Error |
+| --- | --- | --- | --- | --- |
+| Scores 0–100 (`posture.overall`, `posture.categories.*`, `hosts[].overall`, `mail.overall`, `layers.*.*.v`, `overview` `v`, benchmark values) | `null` | `null` | `null` | `null` |
+| `no_data` | `null` (entity rated) | reason code | reason code | `ct_error` |
+| Check status (evidence `chk[1]`, `mail.detail[].checks[].status`) | `n/a` | `n/a` | `n/a` | `n/a` |
+| Check status per host in `hosts[].status` | `-` | `-` | `-` | `-` |
+| Check status in `services[].cells.*.status` | cell `null` | cell `null` | `null` | `null` |
+| Check value (evidence `chk[2]`, mail `value`, service cell `value`) | `""` (cell: `null`) | `""` (cell: `null`) | `""`, or the known part (MV-3) | text of the error as `value` or `detail` |
+| `hosts[].knockout` | `null` | `null` | `null` | – |
+| evidence `ips[i][1..3]` (ASN, AS name, country) | – | `""` | `""` | `""` |
+| evidence `cert` | `null` (no certificate in CT) | `null` | `cert.val` `"unknown"`; `cert.org` `""` | – |
+| `canton` | `null` (levels `federal`, `office`) | – | – | – |
+| `uid`, `uid_name` | – | `null` | `null` | – |
+| `sector`, `subsector`, `place` | `null` (levels other than `organisation`) | `null` | `null` | – |
+| `carried_from` | `null` (entity measured in this snapshot) | – | – | – |
+| `layers.*.*` with `m` `none` | – | `v` `null` | – | – |
+
+A score of `0` is a measured value (no check met, or a knock-out); it shall
+not represent a missing value. The check status `n/a` combines not
+applicable, not measured, unknown and error; the reason is stated in the
+check's `value` or `detail` where known. Separating these four in the status
+enumeration is an open proposal (BL-031 evidence, issue #151) and would be a
+change of the enumeration under docs/adr/ADR-008.md.
+
+**MV-3 (lists of operators and networks).** A check value that lists
+networks or operators uses entries `name (CC)` separated by `, `, with `CC`
+an ISO 3166-1 alpha-2 code. An entry whose name is unknown is written `(CC)`
+without a leading blank; an entry with neither name nor country is left out;
+an unknown country is left out with its parentheses. The strings ` (??)`,
+` ()` and an entry starting with a blank followed by `(` shall not occur in
+published values. Implemented by `clean_value` in `src/tlsmap/public.py`;
+the rating is computed from the unpublished value before this step.
+
+## Closed enumerations
+
+Each enumeration is closed: `tlsmap public` shall emit no other value, and a
+value outside it in a consumer's input is a contract violation. Machine
+values are kept as emitted (they are identifiers, not text).
+
+| Field | Values | Meaning |
+| --- | --- | --- |
+| `no_data` (entities) | `no_domain` | no domain known for the entity |
+| | `shared` | only domains shared with the canton or other municipalities |
+| | `ct_error` | the Certificate Transparency query failed for every domain |
+| | `no_certs` | no current certificate in Certificate Transparency |
+| | `not_resolving` | certificates exist, but no name resolves in DNS |
+| | `not_assessed` | names in use, but no check could be made |
+| | `null` | the entity has a value (`posture.overall` not `null`) |
+| Check status (evidence `chk[1]`, mail detail `status`) | `pass`, `partial`, `fail`, `n/a` | docs/RATING.md |
+| Check status letter (`hosts[].status`, one per check in `meta.json` `check_order`) | `p`, `h`, `f`, `-` | pass, partial, fail, n/a |
+| Service cell `status` (`services[].cells.*`) | `pass`, `partial`, `fail`, `null` | `null`: the shown host has no assessable result |
+| `m` in `overview.json` cells | `share`, `count`, `none` | `share`: object-weighted share 0–100; `count`: number of objects, `v` `null`; `none`: not measured, `v` `null` |
+| `m` in `entities/*.json` `layers` | `checks`, `mail`, `ch_share`, `count`, `none` | `checks`: share of hosts meeting the block's checks; `mail`: mail value of the entity; `ch_share`: share of Swiss providers among the dependencies found; `count`: number of applications, `v` `null`; `none`: not measured, `v` `null` |
+
+The two `m` enumerations are distinct: an overview cell aggregates entities
+and states only whether `v` is a share, a count or absent.
+
+Conformity: `tests/test_contract_values.py` checks the published output
+against MV-3 and this table.
+
