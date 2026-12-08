@@ -41,6 +41,12 @@
    "lang": "de",
    "max_clicks": 4
   },
+  "pki": {
+   "name": "PKI Competence Centre of the Armed Forces",
+   "role": "tech",
+   "lang": "de",
+   "max_clicks": 4
+  },
   "fach": {
    "name": "Experts",
    "role": "tech",
@@ -334,6 +340,19 @@
     }
    ],
    "persona": "kritisch"
+  },
+  {
+   "id": "PKI1",
+   "story": "I want to see where civilian bodies depend on foreign certification authorities, so that I can assess where a Swiss PKI solution or shared competence helps.",
+   "steps": [
+    {
+     "go": "#/anbieter?f=ca"
+    },
+    {
+     "expect": "table.prov tbody tr"
+    }
+   ],
+   "persona": "pki"
   },
   {
    "id": "F1",
