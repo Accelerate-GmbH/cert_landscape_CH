@@ -583,7 +583,7 @@ window.GUIDE = {
       sec_crit: "Critical services", sec_data: "Data and updates", sec_limits: "What the rating does not say",
       intro_simple: "The map shows how well the online services of cantons, municipalities and the federal administration are protected and how much they depend on foreign providers. Click a canton or municipality.",
       to_help: "Everything explained", view_hint: "Simple: explanations without prior knowledge. Expert: all indicators, formulas and raw values.",
-      sector_intro_simple: "The table shows, per economic sector, how the most important online services score. Click a sector to list its hosts.",
+      sector_intro_simple: "The table shows, per economic sector, the values of the most important online services. Click a sector to list its hosts.",
       orgs_simple: "Circles on the map: organisations on the critical-services list, grouped by place. The colours show the share of green, yellow and red.",
     },
     s: {
@@ -614,7 +614,7 @@ window.GUIDE = {
       },
       expert: [
         "Scale 0–100. Green ≥ {g}, yellow ≥ {y}, otherwise red; grey = no assessable checks.",
-        "Per resource (hostname in use) checks give points: pass 1, partial 0.5, fail 0. Category score = Σ(weight × points) ÷ Σ weights of assessed checks × 100.",
+        "Per resource (hostname in use) checks give points: pass 1, partial 0.5, fail 0. Category value = Σ(weight × points) ÷ Σ weights of assessed checks × 100.",
         "Resource overall = weighted mean of assessed categories: ownership {w_ownership} %, sovereignty {w_sovereignty} %, security {w_security} %, privacy {w_privacy} %. Checks and categories that cannot be assessed drop out of numerator and denominator.",
         "Unit (canton, municipality, sector) = weighted mean of its resources; critical resources (login, portals, mail, VPN, e-government) count {crit} times.",
         "Knock-out: an invalid or revoked certificate sets the resource to 0. Missing intermediates are reported but are not a knock-out.",

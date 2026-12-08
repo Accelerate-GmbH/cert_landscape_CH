@@ -209,7 +209,6 @@
   {
    "id": "B2",
    "story": "I want to understand which federal services cantons, municipalities and private organisations use.",
-   "target": true,
    "steps": [
     {
      "go": "#/"
@@ -381,7 +380,6 @@
   {
    "id": "M2",
    "story": "I want to get from a building block in the overview to the map of users.",
-   "target": true,
    "steps": [
     {
      "go": "#/"
@@ -424,7 +422,6 @@
   {
    "id": "U1",
    "story": "Where a UID is shown, I want to reach the organisation's own page with all its roles.",
-   "target": true,
    "steps": [
     {
      "go": "#/org/organisation:che-105-956-490"
@@ -442,7 +439,6 @@
   {
    "id": "U2",
    "story": "A provider with a UID has its own page, also without a measured domain («not measured»).",
-   "target": true,
    "steps": [
     {
      "go": "#/baustein/trust.seal"

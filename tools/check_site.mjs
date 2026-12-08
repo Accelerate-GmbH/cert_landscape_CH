@@ -144,7 +144,7 @@ for (const [dir, file] of [["web", "index.html"], ["app", "index.html"]]) {
 
 const files = execSync("git ls-files", { cwd: ROOT }).toString().split("\n").filter(Boolean);
 
-// 8. no request to another origin from the pages (BL-015)
+// 7. no request to another origin from the pages (BL-015)
 const EXTERNAL = [
   [/<(?:script|img|iframe|source|audio|video|embed|track)\b[^>]*\bsrc\s*=\s*["']?(?:https?:)?\/\//i, "element loads an absolute URL"],
   [/<link\b[^>]*\bhref\s*=\s*["']?(?:https?:)?\/\//i, "<link> loads an absolute URL"],
@@ -163,7 +163,7 @@ for (const f of pageFiles) {
   }
 }
 
-// 7. no AI tool named anywhere in the repository
+// 8. no AI tool named anywhere in the repository
 const word = new RegExp(["cla", "ude|anth", "ropic"].join(""), "i");
 for (const f of files) {
   if (/\.(png|jpg|gz|xlsx)$/.test(f)) continue;
@@ -171,7 +171,7 @@ for (const f of files) {
   if (word.test(text) || word.test(f)) fail(`${f}: names an AI tool`);
 }
 
-// 8. version check of the data contract (docs/adr/ADR-024.md of the private repository):
+// 9. version check of the data contract (docs/adr/ADR-024.md of the private repository):
 // the published meta.json is renderable; unsupported, missing or unparsable versions are refused.
 {
   const d = await import(path.join(ROOT, "app/js/data.js"));
@@ -198,6 +198,18 @@ for (const f of files) {
   for (const l of LANGS) {
     const txt = (await import(path.join(ROOT, `app/js/lang/${l}.js`))).default.ui || {};
     if (!txt.version_unsupported || !txt.version_unsupported.includes("{v}") || !txt.version_unknown) fail(`app/js/lang/${l}.js: version notice text missing`);
+  }
+}
+
+// 10. «score» does not appear in user-facing texts (docs/adr/ADR-023.md of the private repository,
+//     item 6 and verification V3); string literals of the text files are inspected, code is not
+{
+  const TEXT_FILES = [...LANGS.map((l) => `app/js/lang/${l}.js`), "web/i18n.js", "web/guide.js"];
+  const WORD = /\b(?:scores?|punteggi[oi])\b/i;
+  for (const f of TEXT_FILES) {
+    const src = fs.readFileSync(path.join(ROOT, f), "utf8");
+    for (const m of src.matchAll(/"((?:[^"\\\n]|\\.)*)"/g))
+      if (WORD.test(m[1]) && !/^[\w./-]+$/.test(m[1])) fail(`${f}: «score» in a user-facing text: ${m[1].slice(0, 80)}`);
   }
 }
 
