@@ -1,0 +1,72 @@
+name: failure report
+# Opens an issue when a watched workflow fails on the default branch, comments on
+# further failures and closes the issue when the workflow succeeds again
+# (ADR-010 of the non-public repository, item 4: Daniel is notified on failure; BL-021). GitHub
+# notifies the watchers of the repository of every new issue and comment.
+on:
+  workflow_run:
+    workflows:
+      - "publish map"
+      - "feedback intake"
+    types: [completed]
+  workflow_dispatch:
+    # demonstration of the reporting path (BL-021 criterion 2) without a real failure
+    inputs:
+      workflow:
+        description: "name of the workflow to report"
+        required: true
+      conclusion:
+        description: "failure or success"
+        required: true
+        default: failure
+
+permissions:
+  issues: write
+
+concurrency:
+  group: failure-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_branch == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open, update or close the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ github.event.workflow_run.name || github.event.inputs.workflow }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion || github.event.inputs.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+          EVENT: ${{ github.event.workflow_run.event || 'workflow_dispatch (demonstration)' }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          label=workflow-failure
+          title="Workflow failure: $NAME"
+          gh api "repos/$GH_REPO/labels" -f name="$label" -f color=d73a4a \
+            -f description="opened and closed by the workflow «failure report»" >/dev/null 2>&1 || true
+          num=$(gh api "repos/$GH_REPO/issues?state=open&labels=$label&per_page=100" \
+                | jq -r --arg t "$title" '[.[] | select(.title == $t) | .number][0] // empty')
+          line="Run $RUN_URL of workflow «$NAME» ended with «$CONCLUSION» (event $EVENT, commit $SHA)."
+          case "$CONCLUSION" in
+            failure|timed_out|startup_failure)
+              if [ -n "$num" ]; then
+                gh api "repos/$GH_REPO/issues/$num/comments" -f body="Failed again. $line" >/dev/null
+                echo "updated issue #$num" | tee -a "$GITHUB_STEP_SUMMARY"
+              else
+                body="$line
+
+          This issue was opened by the workflow «failure report» (ADR-010 of the non-public repository, item 4). It is closed automatically when «$NAME» next succeeds on the default branch. Failed runs block publication (ADR-003, ADR-020)."
+                num=$(gh api "repos/$GH_REPO/issues" -f title="$title" -f body="$body" -f "labels[]=$label" --jq .number)
+                echo "opened issue #$num" | tee -a "$GITHUB_STEP_SUMMARY"
+              fi ;;
+            success)
+              if [ -n "$num" ]; then
+                gh api "repos/$GH_REPO/issues/$num/comments" -f body="Recovered. $line" >/dev/null
+                gh api -X PATCH "repos/$GH_REPO/issues/$num" -f state=closed -f state_reason=completed >/dev/null
+                echo "closed issue #$num" | tee -a "$GITHUB_STEP_SUMMARY"
+              fi ;;
+            *) echo "conclusion $CONCLUSION: nothing to report" ;;
+          esac
