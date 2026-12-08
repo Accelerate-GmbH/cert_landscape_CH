@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "provider.schema.json",
+  "title": "providers/<id>.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `providers/<id>.json`.",
+  "$ref": "common.schema.json#/$defs/providerRow",
+  "properties": {
+    "entities": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/function"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/key"
+        }
+      }
+    }
+  },
+  "required": [
+    "entities"
+  ],
+  "unevaluatedProperties": false
+}

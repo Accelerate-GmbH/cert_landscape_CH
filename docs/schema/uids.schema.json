@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uids.schema.json",
+  "title": "uids.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `uids.json`.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "uids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema",
+    "uids"
+  ],
+  "additionalProperties": false
+}

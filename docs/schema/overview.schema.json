@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "overview.schema.json",
+  "title": "overview.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `overview.json`; section «Closed enumerations» (`m`).",
+  "type": "object",
+  "propertyNames": {
+    "$ref": "common.schema.json#/$defs/level"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "entities": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "rated": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "overall": {
+        "$ref": "common.schema.json#/$defs/scoreOrNull"
+      },
+      "lights": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "cells": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "common.schema.json#/$defs/blockKey"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "v": {
+              "$ref": "common.schema.json#/$defs/scoreOrNull"
+            },
+            "entities": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "objects": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "m": {
+              "enum": [
+                "share",
+                "count",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "v",
+            "entities",
+            "objects",
+            "m"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "m": {
+                    "enum": [
+                      "count",
+                      "none"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "v": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "required": [
+      "entities",
+      "rated",
+      "overall",
+      "lights",
+      "cells"
+    ],
+    "additionalProperties": false
+  }
+}

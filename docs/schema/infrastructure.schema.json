@@ -1,0 +1,1634 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "infrastructure.schema.json",
+  "title": "infrastructure.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `infrastructure.json`.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https?://"
+            },
+            "i18n": {
+              "$ref": "common.schema.json#/$defs/i18n"
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "i18n"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "aspects": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agency": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "aspects_i18n": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "identity": {
+            "type": "string"
+          },
+          "authority": {
+            "type": "string"
+          },
+          "agency": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "aspect_sources": {
+      "$ref": "common.schema.json#/$defs/links"
+    },
+    "blocks": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/blockKey"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "implementations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "aspect": {
+                  "enum": [
+                    "identity",
+                    "authority",
+                    "agency",
+                    null
+                  ]
+                },
+                "environment": {
+                  "$ref": "common.schema.json#/$defs/env"
+                },
+                "environment_assessment": {
+                  "type": "boolean"
+                },
+                "operator": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sources": {
+                  "$ref": "common.schema.json#/$defs/links"
+                },
+                "checked": {
+                  "$ref": "common.schema.json#/$defs/date"
+                },
+                "providers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "hosts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "host_roles": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "service": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "info": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "test": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "other": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "service",
+                        "info",
+                        "test",
+                        "other"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "classified": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "overall": {
+                  "$ref": "common.schema.json#/$defs/scoreOrNull"
+                },
+                "rests_on": {
+                  "type": "object",
+                  "properties": {
+                    "sov.ca": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string"
+                          },
+                          "hosts": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "status": {
+                            "$ref": "common.schema.json#/$defs/checkStatus"
+                          },
+                          "evidence": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "hosts",
+                          "status",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sov.dns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string"
+                          },
+                          "hosts": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "status": {
+                            "$ref": "common.schema.json#/$defs/checkStatus"
+                          },
+                          "evidence": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "hosts",
+                          "status",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sov.hosting": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string"
+                          },
+                          "hosts": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "status": {
+                            "$ref": "common.schema.json#/$defs/checkStatus"
+                          },
+                          "evidence": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "hosts",
+                          "status",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sov.registrar": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string"
+                          },
+                          "hosts": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "status": {
+                            "$ref": "common.schema.json#/$defs/checkStatus"
+                          },
+                          "evidence": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "hosts",
+                          "status",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "sov.ca",
+                    "sov.dns",
+                    "sov.hosting",
+                    "sov.registrar"
+                  ],
+                  "additionalProperties": false
+                },
+                "examples": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "maxItems": 12
+                },
+                "categories": {
+                  "$ref": "common.schema.json#/$defs/categories"
+                },
+                "checks": {
+                  "type": "object",
+                  "propertyNames": {
+                    "$ref": "common.schema.json#/$defs/checkId"
+                  },
+                  "additionalProperties": {
+                    "$ref": "common.schema.json#/$defs/ppf"
+                  }
+                },
+                "service_hosts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "host": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "overall": {
+                        "$ref": "common.schema.json#/$defs/scoreOrNull"
+                      },
+                      "ko": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "key": {
+                        "$ref": "common.schema.json#/$defs/key"
+                      }
+                    },
+                    "required": [
+                      "host",
+                      "overall",
+                      "ko",
+                      "key"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "usage": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "sedex",
+                        "i14y",
+                        "vlei"
+                      ]
+                    },
+                    "fetched": {
+                      "$ref": "common.schema.json#/$defs/date"
+                    },
+                    "sources": {
+                      "$ref": "common.schema.json#/$defs/links"
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "unit": {
+                      "enum": [
+                        "participants",
+                        "entries",
+                        "holders"
+                      ]
+                    },
+                    "tiles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "label": {
+                            "$ref": "common.schema.json#/$defs/langText"
+                          },
+                          "n": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "detail": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "office": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  },
+                                  "cantons": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "$ref": "common.schema.json#/$defs/canton"
+                                    },
+                                    "additionalProperties": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    }
+                                  },
+                                  "message_types": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "examples": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "office",
+                                  "description",
+                                  "cantons",
+                                  "message_types",
+                                  "examples"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "domains": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "array",
+                                      "prefixItems": [
+                                        {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        {
+                                          "type": "integer",
+                                          "minimum": 0
+                                        }
+                                      ],
+                                      "items": false,
+                                      "minItems": 2,
+                                      "maxItems": 2
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "domains"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "counts": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    }
+                                  },
+                                  "publishers": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "$ref": "common.schema.json#/$defs/langText"
+                                        },
+                                        "n": {
+                                          "type": "integer",
+                                          "minimum": 0
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "n"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "counts",
+                                  "publishers"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "holders": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "lei": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "since": {
+                                          "$ref": "common.schema.json#/$defs/date"
+                                        },
+                                        "qvi": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "src": {
+                                          "type": "string",
+                                          "pattern": "^https?://"
+                                        },
+                                        "record": {
+                                          "type": "string",
+                                          "pattern": "^https?://"
+                                        },
+                                        "oor": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "person": {
+                                                "type": "string",
+                                                "minLength": 1
+                                              },
+                                              "role": {
+                                                "type": "string",
+                                                "minLength": 1
+                                              },
+                                              "since": {
+                                                "$ref": "common.schema.json#/$defs/date"
+                                              },
+                                              "src": {
+                                                "type": "string",
+                                                "pattern": "^https?://"
+                                              }
+                                            },
+                                            "required": [
+                                              "person",
+                                              "role",
+                                              "since",
+                                              "src"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "lei",
+                                        "since",
+                                        "qvi",
+                                        "src",
+                                        "record",
+                                        "oor"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "oor": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "holders",
+                                  "oor"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ],
+                            "description": "Tile detail per usage kind: sedex domain, sedex remainder tile, I14Y theme, vLEI country."
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label",
+                          "n",
+                          "detail"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "map_keys": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/key"
+                      }
+                    },
+                    "map_assessment": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "fetched",
+                    "sources",
+                    "summary",
+                    "unit",
+                    "tiles",
+                    "map_keys",
+                    "map_assessment"
+                  ],
+                  "additionalProperties": false
+                },
+                "users": {
+                  "$ref": "common.schema.json#/$defs/levelCounts"
+                },
+                "users_list": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "$ref": "common.schema.json#/$defs/key"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "role": {
+                        "$ref": "common.schema.json#/$defs/role"
+                      },
+                      "env": {
+                        "$ref": "common.schema.json#/$defs/env"
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/evidenceItem"
+                        },
+                        "minItems": 1
+                      },
+                      "scope": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "name",
+                      "role",
+                      "env",
+                      "evidence"
+                    ],
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "role": {
+                              "const": "law"
+                            }
+                          }
+                        },
+                        "then": {
+                          "required": [
+                            "scope"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "i18n": {
+                  "$ref": "common.schema.json#/$defs/i18n"
+                },
+                "register": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "zertes",
+                        "delivery",
+                        "vlei",
+                        "swiyu"
+                      ]
+                    },
+                    "source": {
+                      "$ref": "common.schema.json#/$defs/link"
+                    },
+                    "rules": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^https?://"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "issued": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "sequence": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "next_update": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "providers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "uid": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "trade_names": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "services": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "kind": {
+                                  "enum": [
+                                    "certificates",
+                                    "remote_qscd",
+                                    "timestamp",
+                                    "delivery",
+                                    "vlei",
+                                    "swiyu"
+                                  ]
+                                },
+                                "for": {
+                                  "type": "array",
+                                  "items": {
+                                    "enum": [
+                                      "signatures",
+                                      "seals"
+                                    ]
+                                  }
+                                },
+                                "since": {
+                                  "anyOf": [
+                                    {
+                                      "$ref": "common.schema.json#/$defs/date"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "kind",
+                                "for",
+                                "since"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "withdrawn": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "seat": {
+                            "type": "object",
+                            "properties": {
+                              "bfs": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$"
+                              },
+                              "canton": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "common.schema.json#/$defs/canton"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "town": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "bfs",
+                              "canton",
+                              "town"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "lei": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "country": {
+                            "$ref": "common.schema.json#/$defs/country"
+                          },
+                          "src": {
+                            "type": "string",
+                            "pattern": "^https?://"
+                          },
+                          "env": {
+                            "enum": [
+                              "production",
+                              "sandbox"
+                            ]
+                          },
+                          "did": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "state_actor": {
+                            "type": "boolean"
+                          },
+                          "roles": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "issuer",
+                                "verifier",
+                                "issuer_or_verifier"
+                              ]
+                            }
+                          },
+                          "issues": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "uid",
+                          "trade_names",
+                          "services",
+                          "withdrawn"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "checked": {
+                      "$ref": "common.schema.json#/$defs/date"
+                    },
+                    "api": {
+                      "type": "string",
+                      "pattern": "^https?://"
+                    },
+                    "envs": {
+                      "type": "object",
+                      "propertyNames": {
+                        "enum": [
+                          "production",
+                          "sandbox"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "api": {
+                            "type": "string",
+                            "pattern": "^https?://"
+                          },
+                          "participants": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "unnamed": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "verifiers": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "did": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "name": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "statements": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "purposes": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "scope": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "name": {
+                                        "$ref": "common.schema.json#/$defs/langText"
+                                      },
+                                      "description": {
+                                        "$ref": "common.schema.json#/$defs/langText"
+                                      }
+                                    },
+                                    "required": [
+                                      "scope",
+                                      "name",
+                                      "description"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "src": {
+                                  "type": "string",
+                                  "pattern": "^https?://"
+                                }
+                              },
+                              "required": [
+                                "did",
+                                "name",
+                                "statements",
+                                "purposes",
+                                "src"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "api",
+                          "participants",
+                          "unnamed",
+                          "verifiers"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "source",
+                    "rules",
+                    "issued",
+                    "sequence",
+                    "next_update",
+                    "providers"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "kind": {
+                            "const": "delivery"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "checked"
+                        ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "kind": {
+                            "const": "vlei"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "api",
+                          "checked"
+                        ],
+                        "properties": {
+                          "providers": {
+                            "type": "array",
+                            "items": {
+                              "required": [
+                                "lei",
+                                "country",
+                                "src"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "kind": {
+                            "const": "swiyu"
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "envs"
+                        ],
+                        "properties": {
+                          "providers": {
+                            "type": "array",
+                            "items": {
+                              "required": [
+                                "env",
+                                "did",
+                                "state_actor",
+                                "src",
+                                "roles",
+                                "issues"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "aspect",
+                "environment",
+                "environment_assessment",
+                "operator",
+                "role",
+                "sources",
+                "checked",
+                "providers",
+                "hosts",
+                "host_roles",
+                "classified",
+                "overall",
+                "rests_on",
+                "examples",
+                "categories",
+                "checks",
+                "service_hosts",
+                "users",
+                "users_list",
+                "i18n"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "country": {
+                  "$ref": "common.schema.json#/$defs/countryOrEmpty"
+                },
+                "users": {
+                  "$ref": "common.schema.json#/$defs/levelCounts"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "country",
+                "users"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "register": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "zertes",
+                  "delivery",
+                  "vlei",
+                  "swiyu"
+                ]
+              },
+              "source": {
+                "$ref": "common.schema.json#/$defs/link"
+              },
+              "rules": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^https?://"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "issued": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sequence": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "next_update": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "providers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uid": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "trade_names": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "services": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "kind": {
+                            "enum": [
+                              "certificates",
+                              "remote_qscd",
+                              "timestamp",
+                              "delivery",
+                              "vlei",
+                              "swiyu"
+                            ]
+                          },
+                          "for": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "signatures",
+                                "seals"
+                              ]
+                            }
+                          },
+                          "since": {
+                            "anyOf": [
+                              {
+                                "$ref": "common.schema.json#/$defs/date"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "for",
+                          "since"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "withdrawn": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "seat": {
+                      "type": "object",
+                      "properties": {
+                        "bfs": {
+                          "type": "string",
+                          "pattern": "^[0-9]+$"
+                        },
+                        "canton": {
+                          "anyOf": [
+                            {
+                              "$ref": "common.schema.json#/$defs/canton"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "town": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "bfs",
+                        "canton",
+                        "town"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "lei": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "country": {
+                      "$ref": "common.schema.json#/$defs/country"
+                    },
+                    "src": {
+                      "type": "string",
+                      "pattern": "^https?://"
+                    },
+                    "env": {
+                      "enum": [
+                        "production",
+                        "sandbox"
+                      ]
+                    },
+                    "did": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "state_actor": {
+                      "type": "boolean"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "issuer",
+                          "verifier",
+                          "issuer_or_verifier"
+                        ]
+                      }
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "uid",
+                    "trade_names",
+                    "services",
+                    "withdrawn"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "checked": {
+                "$ref": "common.schema.json#/$defs/date"
+              },
+              "api": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "envs": {
+                "type": "object",
+                "propertyNames": {
+                  "enum": [
+                    "production",
+                    "sandbox"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "api": {
+                      "type": "string",
+                      "pattern": "^https?://"
+                    },
+                    "participants": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unnamed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "verifiers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "did": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "statements": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "purposes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "scope": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "name": {
+                                  "$ref": "common.schema.json#/$defs/langText"
+                                },
+                                "description": {
+                                  "$ref": "common.schema.json#/$defs/langText"
+                                }
+                              },
+                              "required": [
+                                "scope",
+                                "name",
+                                "description"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "src": {
+                            "type": "string",
+                            "pattern": "^https?://"
+                          }
+                        },
+                        "required": [
+                          "did",
+                          "name",
+                          "statements",
+                          "purposes",
+                          "src"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "api",
+                    "participants",
+                    "unnamed",
+                    "verifiers"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "source",
+              "rules",
+              "issued",
+              "sequence",
+              "next_update",
+              "providers"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "delivery"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "checked"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "vlei"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "api",
+                    "checked"
+                  ],
+                  "properties": {
+                    "providers": {
+                      "type": "array",
+                      "items": {
+                        "required": [
+                          "lei",
+                          "country",
+                          "src"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "swiyu"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "envs"
+                  ],
+                  "properties": {
+                    "providers": {
+                      "type": "array",
+                      "items": {
+                        "required": [
+                          "env",
+                          "did",
+                          "state_actor",
+                          "src",
+                          "roles",
+                          "issues"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "implementations",
+          "alternatives"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "control": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/blockKey"
+            }
+          },
+          "lever": {
+            "type": "string",
+            "minLength": 1
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/checkId"
+            }
+          },
+          "sources": {
+            "$ref": "common.schema.json#/$defs/links"
+          },
+          "checked": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "assessment": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "blocks",
+          "lever",
+          "checks",
+          "sources",
+          "checked",
+          "assessment"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "source",
+    "aspects",
+    "aspects_i18n",
+    "aspect_sources",
+    "blocks",
+    "control"
+  ],
+  "additionalProperties": false
+}

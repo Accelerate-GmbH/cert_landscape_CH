@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "benchmarks.schema.json",
+  "title": "benchmarks.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `benchmarks.json`.",
+  "type": "object",
+  "propertyNames": {
+    "$ref": "common.schema.json#/$defs/level"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "propertyNames": {
+      "pattern": "^(overall|mail|cat:[a-z]+|chk:[a-z]+\\.[a-z0-9_]+|blk:[a-z]+\\.[a-z0-9_]+)$"
+    },
+    "additionalProperties": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "const": "top"
+            },
+            "share": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/score"
+            },
+            "mean": {
+              "$ref": "common.schema.json#/$defs/score"
+            },
+            "group": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/key"
+              },
+              "minItems": 1
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "mode",
+            "share",
+            "value",
+            "mean",
+            "group",
+            "examples",
+            "n"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "const": "best"
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/score"
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/key"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "mode",
+            "value",
+            "examples",
+            "n"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "providers.schema.json",
+  "title": "providers.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `providers.json`.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "functions": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/function"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "enum": [
+              "protocol",
+              "platform"
+            ]
+          },
+          "swap": {
+            "enum": [
+              "easy",
+              "effort",
+              "hard"
+            ]
+          },
+          "data": {
+            "type": "string",
+            "minLength": 1
+          },
+          "export": {
+            "type": "string",
+            "minLength": 1
+          },
+          "costs": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "$ref": "common.schema.json#/$defs/links"
+          },
+          "checked": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "assessment": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/providerRow",
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "functions",
+    "rows"
+  ],
+  "additionalProperties": false
+}

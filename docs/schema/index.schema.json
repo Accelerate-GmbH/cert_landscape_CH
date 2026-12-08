@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "index.schema.json",
+  "title": "index.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `index.json`.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "$ref": "common.schema.json#/$defs/key"
+          },
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/canton"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "$ref": "common.schema.json#/$defs/scoreOrNull"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "$ref": "common.schema.json#/$defs/key"
+          }
+        ],
+        "items": false,
+        "minItems": 6,
+        "maxItems": 7
+      },
+      "description": "[key, name, canton, overall, uid, sector(, parent)]; `uid` and `sector` null where missing (MV-2)."
+    }
+  },
+  "required": [
+    "schema",
+    "rows"
+  ],
+  "additionalProperties": false
+}
