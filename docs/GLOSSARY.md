@@ -1,0 +1,858 @@
+# Glossary
+
+| Attribute | Value |
+|---|---|
+| Title | Glossary |
+| Project | Trust & Sovereignty Posture Radar |
+| Version | 1.0 |
+| Date | 08.12.2026 |
+| Owner | Daniel Saeuberli |
+| Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
+| Decision references | ADR-009 (D-TERM, terms T1 to T8), ADR-023 (D-TERM-2, resolution of the open items of ADR-009); conventions: ADR-022 (D-NORM-2), ADR-017 (D-LANG) |
+| Backlog item | BL-003 (D-TERM), issue #123 |
+| Copies | This file is maintained in the private repository `Accelerate-GmbH/cert_landscape_CH_data` and copied unchanged to the public repository `Accelerate-GmbH/cert_landscape_CH` under `docs/GLOSSARY.md` (ADR-023 section 3, item 8). `tools/check_repo.py` checks that both copies are identical when the public checkout is available (ADR-023 section 9, V2; status: specified). |
+| Effect on identifiers | This glossary renames no machine-readable identifier: field names, routes, configuration keys, file names and machine values keep their names (ADR-023 section 5, item 3; ADR-017 L1 to L3). Each entry lists the machine-readable names that keep their name. |
+
+## 1 Scope and conventions
+
+1. This glossary is the authoritative source of the preferred terms of the project. Each term has one definition. Project documents and user-facing texts shall use the preferred terms in prose (ADR-023 section 5, item 1). Existing documents are aligned when they are next edited; known deviations are listed in section 8.
+2. Verbal forms follow ISO/IEC Directives Part 2, clause 7 (shall, shall not, should, should not, may, can) (ADR-022 section 5.1, item 8). The edition of ISO/IEC Directives Part 2 is not verified (`config/references.toml`, entry «ISO/IEC Directives Part 2», status «unverified»).
+3. Each entry states:
+   * **Definition**: one definition. A definition quoted from a source is placed in quotation marks; all other definitions are project definitions.
+   * **Source**: the source with its exact clause, or «project definition (ADR-xxx)». «Source to be verified: <standard>» means that a standard is named as candidate source but its edition and clause could not be verified; the project definition applies until the clause is verified.
+   * **Deprecated synonyms**: terms that shall not be used in prose for the concept.
+   * **Machine-readable names kept**: identifiers that keep their name.
+   * **Decision**: the decision record that fixes the term.
+   * **Notes**: scope, limitations and distinctions (informative).
+4. References to decision records (ADR), backlog items (BL), assessment findings (STD and others) and open questions (AQ) identify records of the private repository. They are given as identifiers, not as links, because the public copy of this file cannot resolve them.
+5. Verification of standard sources (08.12.2026): RFC texts and status were retrieved from www.rfc-editor.org (text and metadata) on 08.12.2026; the status given is the RFC Editor status on that date. The ISO Online Browsing Platform (www.iso.org/obp) and www.iso.org returned HTTP 403 to requests from the verification environment on 08.12.2026; no ISO definition, edition or clause is quoted in this glossary. Fedlex (www.fedlex.admin.ch) did not deliver article text to the verification environment on 08.12.2026 (the page requires JavaScript); article references to enactments are taken from `config/governance.toml` (Fedlex anchors verified 22.11.2026 per its header) or are marked «to be verified».
+
+## 2 Sources cited
+
+| Source | Title | Status (RFC Editor, 08.12.2026) | Clauses used |
+|---|---|---|---|
+| RFC 1930 | Guidelines for creation, selection, and registration of an Autonomous System (AS) | Best Current Practice; updated by RFC 6996, RFC 7300 | 3 |
+| RFC 4033 | DNS Security Introduction and Requirements | Proposed Standard; updated by RFC 6014, RFC 6840 | Abstract |
+| RFC 4949 | Internet Security Glossary, Version 2 | Informational | 4 (entries «authentication», «authorization», «identification», «identifier», «identity», «validate vs. verify», «verification») |
+| RFC 5280 | Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile | Proposed Standard; updated by RFC 6818, 8398, 8399, 9549, 9598, 9608, 9618, 9925, 10007 | 6 |
+| RFC 6698 | The DNS-Based Authentication of Named Entities (DANE) Transport Layer Security (TLS) Protocol: TLSA | Proposed Standard; updated by RFC 7218, 7671, 8749 | Title |
+| RFC 6797 | HTTP Strict Transport Security (HSTS) | Proposed Standard | Abstract |
+| RFC 6962 | Certificate Transparency | Experimental; obsoleted by RFC 9162 | Abstract, 3.2 |
+| RFC 7020 | The Internet Numbers Registry System | Informational | 3 |
+| RFC 7480 | HTTP Usage in the Registration Data Access Protocol (RDAP) | Internet Standard | Abstract |
+| RFC 8460 | SMTP TLS Reporting | Proposed Standard | Abstract |
+| RFC 8461 | SMTP MTA Strict Transport Security (MTA-STS) | Proposed Standard | Abstract |
+| RFC 8659 | DNS Certification Authority Authorization (CAA) Resource Record | Proposed Standard | Abstract |
+| RFC 9110 | HTTP Semantics | Internet Standard | 10.1.5 |
+| RFC 9116 | A File Format to Aid in Security Vulnerability Disclosure | Informational | Abstract |
+| RFC 9162 | Certificate Transparency Version 2.0 | Experimental | Abstract |
+| RFC 9460 | Service Binding and Parameter Specification via the DNS (SVCB and HTTPS Resource Records) | Proposed Standard | Abstract |
+| RFC 9499 | DNS Terminology | Best Current Practice (BCP 219) | 2 («Host name»), 9 («Registrar»), 10 («Validation») |
+| RFC 9849 | TLS Encrypted Client Hello | Proposed Standard (March 2026) | Abstract, 4 |
+| Team Cymru IP-to-ASN mapping | https://www.team-cymru.com/ip-asn-mapping | Proprietary service documentation (secondary to the RIR records); retrieved 07.12.2026 per RES-DOM section 1 | – |
+| GLEIF vLEI Ecosystem Governance Framework (overview page) | https://www.gleif.org/en/organizational-identity/introducing-the-verifiable-lei-vlei/introducing-the-vlei-ecosystem-governance-framework | Official documentation of GLEIF; page retrieved 08.12.2026; it names EGF version 4.0 and primary document version 1.2 of 25.03.2026. Clauses of the framework documents not verified. | – |
+| ISO/IEC 24760-1, ISO/IEC 27000, ISO/IEC 17000, ISO 9000, ISO 17442 | candidate sources (ADR-023 section 4) | Not verified (HTTP 403, section 1 item 5) | – |
+
+## 3 Terms
+
+### 3.1 Product and views
+
+#### radar
+
+| | |
+|---|---|
+| Definition | The product «Trust & Sovereignty Posture Radar»: the website served under `/v2`, its published data and the widget, which show the posture of rated organisations. |
+| Source | Project definition (ADR-009 T1). |
+| Deprecated synonyms | «map» for the product. |
+| Machine-readable names kept | Path `/v2`, folder `app/`, data folder `/v2/data/`. |
+| Decision | ADR-009 T1. |
+| Notes | The product name is «Trust & Sovereignty Posture Radar» everywhere. The former map is a distinct product (entry «former map»). |
+
+#### map view
+
+| | |
+|---|---|
+| Definition | The view of the radar that shows values per building block on the map of Switzerland (cantons, municipalities, and points at the seat municipality of other organisations). |
+| Source | Project definition (ADR-009 T1: «the map is one view»). |
+| Deprecated synonyms | «map» for the product. |
+| Machine-readable names kept | Route `#/karte/<reihe>`; file `/v2/map-ch.json`. |
+| Decision | ADR-009 T1. |
+| Notes | «Map» alone may denote this view. |
+
+#### former map
+
+| | |
+|---|---|
+| Definition | The earlier website in `web/`, served under `/`, which reads the data under `/data/`. |
+| Source | Project definition; `docs/DATA_CONTRACT.md`, table of served paths. |
+| Deprecated synonyms | «map» for the product; «radar» for the former map. |
+| Machine-readable names kept | Folder `web/`; files `map.json`, `hosts.json`, `search.json`, `resources/`. |
+| Decision | Project rule: the former map under `/` stays until Daniel Saeuberli releases v2. |
+| Notes | ADR-009 section 11, item 3: retirement of the former map requires reconsideration of T1. |
+
+### 3.2 Rated parties and rated objects
+
+#### organisation
+
+| | |
+|---|---|
+| Definition | The party whose hosts and mail domains are rated and to which values are attributed, irrespective of legal personality. |
+| Source | Project definition (ADR-009 T2; ADR-023 section 3, item 2, and section 6). |
+| Deprecated synonyms | «entity» in prose; «unit» in prose. |
+| Machine-readable names kept | Field `entity` (e.g. `checks.jsonl.gz`, `hostnames.csv`, `contributions.json`); files `entities/<level>-<id>.json`, `entities.csv`; key `<level>:<id>`; field `kind`; level value `organisation` (entry «level»). |
+| Decision | ADR-009 T2; ADR-023 section 3, item 2. |
+| Notes | (a) An organisation can be a federal department, an office, a canton, a municipality, an education institution, an operator of a critical service or another organisation. Offices and education institutions are organisations in this sense although some are not legal persons (ADR-023 section 6). (b) The level value `organisation` denotes only the tier named «services» in prose (entry «level»), not every organisation. (c) «Administrative unit» (Verwaltungseinheit) in references to Annex 1 RVOV is a legal term and is not a synonym of «organisation». (d) «Private» organisation: open (section 6, AQ-010). |
+
+#### level
+
+| | |
+|---|---|
+| Definition | The tier to which an organisation is assigned: federal, canton, municipality, office, education, services. |
+| Source | Project definition (ADR-023 section 3, item 2). |
+| Deprecated synonyms | «Ebene» in English text. |
+| Machine-readable names kept | Machine values (`src/tlsmap/public.py:30`, `docs/DATA_CONTRACT.md`, entry `index.json`): federal → `federal`; office → `office`; canton → `canton`; municipality → `municipality`; education → `education`; services → `organisation`. Route and file segments `<level>` and `<ebene>`. |
+| Decision | ADR-023 section 3, item 2. |
+| Notes | The prose name «services» of the last tier collides with the preferred term «service» (a function) and with the machine value `organisation`; see section 8, C-07. «Level» is not used for the validation level of a certificate (entry «validation level»). |
+
+#### municipality
+
+| | |
+|---|---|
+| Definition | A political municipality of Switzerland, identified by its municipality number of the Federal Statistical Office (BFS number). |
+| Source | Project definition (ADR-023 section 3, item 9). |
+| Deprecated synonyms | «commune». |
+| Machine-readable names kept | Level `municipality`; field `bfs`; file `data/municipalities/mutations.json`; field `predecessors`. |
+| Decision | ADR-023 section 3, item 9. |
+| Notes | Merged municipalities appear as `predecessors` in the time series (`docs/DATA_CONTRACT.md`, entry `history/<level>-<id>.json`). |
+
+#### host
+
+| | |
+|---|---|
+| Definition | One DNS name under a domain of an organisation. |
+| Source | Project definition (ADR-009 T3). Related: RFC 9499, section 2, entry «Host name», which states that «host name» and «hostname» «have been widely used but are not defined in [RFC1034], [RFC1035], [RFC1123], or [RFC2181]». |
+| Deprecated synonyms | «resource»; «hostname» in prose. |
+| Machine-readable names kept | Column and field `hostname` (`checks.jsonl.gz`, `hostnames.csv`); fields `hosts`, `resources`, `posture.resources`, `posture_resources`, `service_hosts`; key `critical_resource_weight`; files `hosts.json`, `resources/`. |
+| Decision | ADR-009 T3. |
+| Notes | A **rated host** is a host with a currently valid certificate that still resolves in DNS; wildcard names count once each (`config/settings.toml:54-57`; `docs/RATING.md` section 1). The project term does not require the preferred name syntax of RFC 1034 section 3.5, because wildcard names are hosts. |
+
+#### critical host
+
+| | |
+|---|---|
+| Definition | A host at least one of whose DNS labels matches a pattern of `[critical].label_patterns` in `config/settings.toml`. |
+| Source | Project definition; `config/settings.toml:84-96`; `docs/RATING.md` section 1. |
+| Deprecated synonyms | «critical resource». |
+| Machine-readable names kept | Field `critical`; key `critical_resource_weight`; section `[critical]`. |
+| Decision | Rating rules (`docs/RATING.md`, `config/settings.toml`). |
+| Notes | A critical host counts three times in the mean of its organisation (`critical_resource_weight = 3`). Criticality per sector and service type (`docs/RATING.md` section 5) is a proposal. |
+
+#### endpoint
+
+| | |
+|---|---|
+| Definition | One IP address (A or AAAA record) of a host together with the port of the probed protocol. |
+| Source | Project definition (ADR-023 section 3, item 1). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | File `endpoints.csv`; field `endpoints`. |
+| Decision | ADR-023 section 3, item 1. |
+| Notes | `docs/RATING.md:19` defines an endpoint without the port; see section 8, C-04. |
+
+#### service
+
+| | |
+|---|---|
+| Definition | A function that an organisation offers or uses, such as website, mail or login. |
+| Source | Project definition (ADR-009 T4; ADR-023 section 3, item 5). |
+| Deprecated synonyms | «function» in prose. «Service type» (`docs/RATING.md` section 5) means the same as «service». |
+| Machine-readable names kept | Configuration key `[functions.*]` (`config/stack.toml`); field `counts` `{level: {function: n}}`; service-type machine values such as `transaktion`, `kundenportal`, `fernzugriff` (ADR-017 L2). |
+| Decision | ADR-009 T4; ADR-023 section 3, item 5. |
+| Notes | (a) The implementation of a DPI building block is an «infrastructure service», not a service. (b) «Login» denotes a service; its use as a provider type is not decided (AQ-079, section 7). (c) The keys of `[functions.*]` are `dns`, `ca`, `send`, `mail`, `idp`, `cloud`, `saas`; see section 8, C-08. |
+
+#### infrastructure service
+
+| | |
+|---|---|
+| Definition | The implementation of a building block of the digital public infrastructure (DPI), for example swiyu, AGOV or vLEI (GLEIF). |
+| Source | Project definition (ADR-023 section 3, item 5). |
+| Deprecated synonyms | «service» for a DPI implementation; «Dienst» in English text. |
+| Machine-readable names kept | Route `#/dienst/<id>`; fields `uses[].service`, `service_posture`, `service_hosts`; implementation `id` (`docs/DATA_CONTRACT.md`, entry `infrastructure.json`). |
+| Decision | ADR-023 section 3, item 5. |
+| Notes | The posture of an infrastructure service used by an organisation is shown beside the organisation's value and does not enter it (`docs/DATA_CONTRACT.md`, field `service_posture`). |
+
+#### building block
+
+| | |
+|---|---|
+| Definition | An element of the layer model that denotes one function on which services rest (e.g. DNS, certificate and certification authority, hosting, mail, identity, authentication), identified as `<layer>.<block>`. |
+| Source | Project definition; `docs/PRODUCT.md` section 3; `config/model.toml` (`[[layer]]`, `blocks`). |
+| Deprecated synonyms | «Baustein» in English text. «Grundbaustein» and «Grunddienste»: open (section 6). |
+| Machine-readable names kept | Route `#/baustein/<id>`; series `blk:<layer>.<block>`; keys `layer`, `blocks`, `group`. |
+| Decision | None (term recorded from use). |
+| Notes | A **layer** is a group of building blocks in `config/model.toml` (e.g. basic network building blocks, extended services, trust infrastructure). The «control layer» is an open term (section 6). |
+
+### 3.3 Results and rating
+
+#### value
+
+| | |
+|---|---|
+| Definition | The numeric result of the rating for a host, an organisation, a category, a building block or an aggregate, in the range 0 to 100, or `null` where no result exists. |
+| Source | Project definition (ADR-009 T5). |
+| Deprecated synonyms | «score» in user-facing texts (entry «score»). |
+| Machine-readable names kept | Fields `overall`, `categories`, `cats`, `v`, `value` (benchmark entries), `posture.overall`; file `scores.json`; series `overall`, `cat:<category>`, `blk:<layer>.<block>`. |
+| Decision | ADR-009 T5. |
+| Notes | (a) Qualified forms: **overall value**, **category value**, **mail value**. (b) A value of 0 is a measured result (no check met, or a knock-out) and never represents a missing value (`docs/DATA_CONTRACT.md`, section «Missing and unknown values»). (c) Precision and rounding (integer or one decimal) are not a terminology question; open under BL-054 (ADR-023 section 3, item 11). (d) «Value» is distinct from «measured value» and from «value exchange» (open, section 6). (e) «Aggregated values» («verdichtete Werte», AQ-143) are values of aggregates; the aggregation method is specified in `docs/AGGREGATION.md`. |
+
+#### measured value
+
+| | |
+|---|---|
+| Definition | The datum that a check observes for a host, domain or zone (e.g. a TLS version, a country code, a DNS record), recorded with the check status. |
+| Source | Project definition; `docs/RATING.md` section 6 («measured value»); `docs/DATA_CONTRACT.md`, entry `evidence/<level>-<id>.json` (`chk[2]`). |
+| Deprecated synonyms | «value» for this concept in prose. |
+| Machine-readable names kept | Field `value` of a check (evidence `chk[2]`, mail detail `value`, service cell `value`). |
+| Decision | None (term recorded to separate it from «value», ADR-009 section 10, R-3). |
+| Notes | A measured value is a string, except where `docs/DATA_CONTRACT.md` states otherwise (`own.ct`, `own.dnssec`). |
+
+#### posture
+
+| | |
+|---|---|
+| Definition | The complete result of the rating of an organisation or a host: overall value, category values, traffic lights, check results, number of knock-outs and distribution of hosts per traffic-light colour. |
+| Source | Project definition (ADR-009 T6). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Object `posture` (`overall`, `categories`, `lights`, `checks`, `resources`, `knockouts`, `distribution`); columns `posture_*`; field `service_posture`; module `src/tlsmap/posture.py`. |
+| Decision | ADR-009 T6. |
+| Notes | ADR-009 records the definition as «the whole assessment». In this glossary «assessment» has a different meaning (entry «assessment»); the definition above states the content of the posture without that word. See section 8, C-06. |
+
+#### score
+
+| | |
+|---|---|
+| Definition | Internal designation of a value, used in code, file names, field names, `config/settings.toml` and `docs/RATING.md`. |
+| Source | Project definition (ADR-009 T7; ADR-023 section 3, item 6). |
+| Deprecated synonyms | Not applicable. «Score» shall not appear in user-facing texts: the UI strings of the radar, the map view, the widget and the public pages. |
+| Machine-readable names kept | File `scores.json`; member `"scores"` of `src`; section `[scoring]`; functions `score()` in `src/tlsmap/posture.py`. |
+| Decision | ADR-009 T7; ADR-023 section 3, item 6. |
+| Notes | Verification: ADR-023 section 9, V3 (inspection of `app/js/lang/*.js`; status: specified). |
+
+#### rating
+
+| | |
+|---|---|
+| Definition | The procedure that derives check statuses, values, traffic lights and knock-outs from measurements according to the rating rules. |
+| Source | Project definition (ADR-023 section 3, item 6). |
+| Deprecated synonyms | «rating» for a value. |
+| Machine-readable names kept | Key `rules` in `[public]` of `config/settings.toml`; `meta.json` `sources.rating`. |
+| Decision | ADR-023 section 3, item 6. |
+| Notes | The rating is applied again at every merge (`tlsmap merge`) from stored measurements (`docs/RATING.md` section 3). |
+
+#### rating rules
+
+| | |
+|---|---|
+| Definition | The rules of the rating, stated in `docs/RATING.md` and parametrised in `config/settings.toml` (`[trust_posture]`, `[trust_posture.checks]`, `[mail]`, `[mail.checks]`, `[critical]`), which shall be identical in content. |
+| Source | Project definition (project rule «Rating rules only through `config/settings.toml` and `docs/RATING.md`»). |
+| Deprecated synonyms | «rating proposal», «method» for the rules. |
+| Machine-readable names kept | `config/settings.toml` section names; `meta.json` `cfg`. |
+| Decision | Project rule; change control ADR-004 (D-REVIEW) and ADR-022 section 5.1, item 9. |
+| Notes | A change of the normative strength, condition or effect of a rule goes to the review of issue #45 before merge; a wording-only change is listed in #45 for information (ADR-022 section 5.1, item 9; ADR-023 section 3, item 10). The document status «proposal v0.1» of `docs/RATING.md:1` is recorded under STD-12. |
+
+#### check
+
+| | |
+|---|---|
+| Definition | An automated test, identified by a check identifier, that determines a check status for a host, a mail domain or a zone from a measurement. |
+| Source | Project definition; `docs/RATING.md` section 2. |
+| Deprecated synonyms | «Prüfung» in the technical sense (AQ-159); «test» for a rating check. |
+| Machine-readable names kept | Check identifiers `own.*`, `sov.*`, `sec.*`, `prv.*`, `mail.*`; file `checks.jsonl.gz`; `meta.json` `check_order`; series `chk:<check>`. |
+| Decision | Rating rules. |
+| Notes | A **check status** is one of pass (1 point), partial (0.5 points), fail (0 points) or not assessed (machine value `n/a`; letters `p`, `h`, `f`, `-`) (`config/settings.toml:163`; `docs/DATA_CONTRACT.md`, «Closed enumerations»). A check is distinct from the review of a community contribution (entry «review»). |
+
+#### category
+
+| | |
+|---|---|
+| Definition | One of the four groups of web checks whose weighted results form a category value: ownership visibility and protection, technology sovereignty, connection security, connection privacy. |
+| Source | Project definition; `docs/RATING.md` sections 2 and 3; `config/settings.toml:161`. |
+| Deprecated synonyms | Variant names recorded under STD-12 (e.g. «ownership & protection», `docs/RATING.md:251`); the canonical display name per category is not decided (section 6). |
+| Machine-readable names kept | Keys `ownership`, `sovereignty`, `security`, `privacy`; check prefixes `own.`, `sov.`, `sec.`, `prv.`; series `cat:<category>`. |
+| Decision | Rating rules. |
+| Notes | Weights 0.30, 0.30, 0.30, 0.10 (`config/settings.toml:161`), normalised over the categories that could be assessed. Mail checks belong to no category; they form the mail value. |
+
+#### knock-out
+
+| | |
+|---|---|
+| Definition | The condition of a host under which its overall value is set to 0 irrespective of other check results, while its category values remain shown: at least one endpoint of the host that completed a TLS handshake serves a certificate that does not validate (expired, wrong name, untrusted chain), or a certificate whose revocation status is revoked. |
+| Source | Project definition; `docs/RATING.md` section 2, «Knock-outs» (lines 127-136); implemented in `src/tlsmap/posture.py:266-277` and `src/tlsmap/pipeline.py:284-287`. |
+| Deprecated synonyms | «KO» in prose. |
+| Machine-readable names kept | Fields `knockout`, `knockouts`, `posture_knockout`, `posture_knockouts`, `ko`. |
+| Decision | Rating rules. |
+| Notes | (a) `config/settings.toml` contains no knock-out parameter (inspection 08.12.2026); the condition is fixed in `docs/RATING.md` and in code, not configurable. (b) An incomplete chain (missing intermediate certificate, TLS library message «unable to get local issuer certificate») is not a knock-out; it is reported per endpoint (`endpoints.csv`, `verify_error`). (c) «Does not validate» is the result reported by the TLS library of the probe (`verify_error`); conformity of that library to RFC 5280 section 6 is not verified. (d) The overall value of an organisation includes knock-out hosts with 0; an organisation with a knock-out is not «Trust & Sovereignty Posture eligible». |
+
+#### traffic light
+
+| | |
+|---|---|
+| Definition | The colour assigned to a value: green from 80, yellow from 50, red below 50; none for a `null` value. |
+| Source | Project definition; `docs/RATING.md` section 3; `config/settings.toml:164-166`. |
+| Deprecated synonyms | «rating colour». |
+| Machine-readable names kept | Fields `light`, `lights`, `distribution`; keys `green`, `yellow`; values `green`, `yellow`, `red`, `none`. |
+| Decision | Rating rules. |
+| Notes | Whether «rot» in the user stories denotes the traffic light red is open (AQ-154, section 6). |
+
+#### Trust & Sovereignty Posture eligible
+
+| | |
+|---|---|
+| Definition | The property of an organisation that has no knock-out and a green traffic light in all four categories. |
+| Source | Project definition; `docs/RATING.md` section 4 (proposal); `src/tlsmap/posture.py:328`. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Fields `eligible`, `posture_eligible`. |
+| Decision | Rating rules (proposal «for the later signal»). |
+| Notes | Not a conformity assessment result (entry «conformity assessment»). |
+
+### 3.4 Sovereignty
+
+#### domicile
+
+| | |
+|---|---|
+| Definition | Network domicile: the country code that the regional internet registry (RIR) assigned to the IP prefix that contains an address, as returned by the Team Cymru origin query. |
+| Source | Project definition (ADR-009 T8; ADR-023 section 3, item 7, and section 5, item 4). Data element: field 3 (prefix country code) of the TXT answer of `<reversed address>.origin.asn.cymru.com` (IPv4) or `.origin6.asn.cymru.com` (IPv6) (RES-DOM section 1; Team Cymru IP-to-ASN mapping, retrieved 07.12.2026). |
+| Deprecated synonyms | «Country of the company that controls the service» as a definition of domicile (`docs/RATING.md:43`); «registration country of the autonomous system» as a description of the implemented data element (`docs/RATING.md:56-57`). |
+| Machine-readable names kept | Fields `country`, `net_country`; evidence `ips[i][3]`; `stack.host`, `stack.dns`; checks `sov.hosting`, `sov.dns`. |
+| Decision | ADR-009 T8; ADR-023 section 3, item 7; section 5, item 4. |
+| Notes | **Limitation (ADR-023 section 5, item 4).** The value is the country code that the regional internet registry (RIR) assigned to the IP prefix, as returned by the Team Cymru origin query. It is a proxy for the country of operation. It is not the country of the controlling company. **Further facts (RES-DOM, informative).** (a) Team Cymru returns two country codes, both «as assigned in the RIR record»: the prefix country code (origin query, used by the pipeline) and the ASN country code (field 2 of `AS<n>.asn.cymru.com`, entry «ASN country code»). (b) On the snapshot of 03.12.2026, queried 08.12.2026, the two codes differed for 203 of 13 320 addresses with an origin record (1.5 %); using the ASN country code would change the `sov.hosting` status of 453 hosts (1.4 %) and the `sov.dns` status of 81 zones (189 hosts). (c) The prefix country code of 249 first addresses changed within five days; a comparison of the two codes is valid only for simultaneous queries. **Scope.** The term applies to network domicile in `sov.hosting` and `sov.dns` (ADR-023 section 3, item 7(b)). `sov.ca` uses «CA owner country», `sov.registrar` uses «registrar country». Whether it applies to `mail.mx` is not stated (section 8, C-09). **Exception.** A network that belongs to the rated organisation counts with the organisation's seat (`docs/RATING.md:61-63`); «seat» is not defined (STD-03). **Open.** BL-037 decides whether the prefix country code remains the data element; a change is a rating change (issue #45). |
+
+#### ASN country code
+
+| | |
+|---|---|
+| Definition | The country code that the RIR record assigns to an autonomous system, returned in field 2 of the TXT answer of `AS<n>.asn.cymru.com`. |
+| Source | Project definition; RES-DOM section 1 (Team Cymru IP-to-ASN mapping, retrieved 07.12.2026). |
+| Deprecated synonyms | «domicile» for this data element. |
+| Machine-readable names kept | None (not used by the rating; the AS query supplies only `as_name`, `src/tlsmap/dnscheck.py`). |
+| Decision | None (recorded to separate it from «domicile», ADR-023 section 3, item 7(a)). |
+| Notes | Neither the ASN country code nor the prefix country code states the country of the controlling company (RES-DOM section 4). |
+
+#### CA owner country
+
+| | |
+|---|---|
+| Definition | The country of the owner of the root certificate of a host's certificate chain as recorded in the CCADB, or of its parent company where a sourced entry records one. |
+| Source | Project definition (ADR-023 section 3, item 7(b): «defined by their sources»); `docs/RATING.md:50` (sov.ca: «CA owner of the root certificate in the CCADB, plus sourced parent companies»). |
+| Deprecated synonyms | «domicile of the CA». |
+| Machine-readable names kept | Check `sov.ca`; `stack.root` (`owner (CC)`), `stack.ca`; `[scoring.zone_weights]` keys `ch`, `eea`, `third`, `unknown`; method `ccadb-root`; `config/ca_registry.toml`. |
+| Decision | ADR-023 section 3, item 7(b). |
+| Notes | The «control jurisdiction zone» of `config/settings.toml:59` is not defined (STD-03). |
+
+#### registrar country
+
+| | |
+|---|---|
+| Definition | The country of the registrar of an organisation's domain, read from the RDAP service of the registry (rdap.nic.ch for .ch and .li, IANA bootstrap otherwise) or, for generic top-level domains, from the registrar's RDAP record or `config/registrars.json`. |
+| Source | Project definition (ADR-023 section 3, item 7(b)); `docs/RATING.md:53`. Registrar: «A service provider that acts as a go-between for registrants and registries» (RFC 9499, section 9). |
+| Deprecated synonyms | «domicile of the registrar». |
+| Machine-readable names kept | Check `sov.registrar`; method `rdap`; `config/registrars.json`. |
+| Decision | ADR-023 section 3, item 7(b). |
+| Notes | An unknown registrar country yields «not assessed» for `sov.registrar`. |
+
+#### autonomous system
+
+| | |
+|---|---|
+| Definition | «An AS is a connected group of one or more IP prefixes run by one or more network operators which has a SINGLE and CLEARLY DEFINED routing policy.» |
+| Source | RFC 1930, section 3. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Fields `asn`, `as_name`; method `dns-ns-asn`. |
+| Decision | None (standard term). |
+| Notes | The rating identifies network operators by the operator in the AS name (`docs/RATING.md` section 2, «Name servers»). |
+
+#### regional internet registry
+
+| | |
+|---|---|
+| Definition | One of the regional bodies of the Internet Numbers Registry System that allocate IP address space and AS numbers in a geographic region; RFC 7020 names five: AfriNIC, APNIC, ARIN, LACNIC and RIPE NCC. |
+| Source | RFC 7020, section 3. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | None. |
+| Decision | None (standard term). |
+| Notes | The country codes used for domicile are RIR registration data (RES-DOM section 4). |
+
+### 3.5 Identity, verification and assessment
+
+The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27000, ISO/IEC 17000, ISO 9000) could not be verified (section 1, item 5). Where RFC 4949 (Informational) defines the term, its definition was verified and is quoted; the ISO candidate remains «source to be verified».
+
+#### identity
+
+| | |
+|---|---|
+| Definition | «The collective aspect of a set of attribute values (i.e., a set of characteristics) by which a system user or other system entity is recognizable or known.» |
+| Source | RFC 4949, section 4, entry «identity». Source to be verified: ISO/IEC 24760-1. |
+| Deprecated synonyms | «identity» for an identifier (e.g. UID, LEI) or for an organisation as such. |
+| Machine-readable names kept | Building block `dpi.identity`; check `own.identity`; field `identity` (`identity.vlei`). |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | (a) The building block `dpi.identity` is described in `docs/PRODUCT.md` (decision 23.11.2026) as «digital capacity to act: who someone is, what they are permitted to do, on whose behalf they act». That description covers identity, authorisation and representation; it is not the definition of «identity» (section 8, C-10). (b) `own.identity` tests whether the certificate of every endpoint carries a validated organisation identity (OV or EV) (`docs/RATING.md` section 2). |
+
+#### identifier
+
+| | |
+|---|---|
+| Definition | «A data object -- often, a printable, non-blank character string -- that definitively represents a specific identity of a system entity, distinguishing that identity from all others.» |
+| Source | RFC 4949, section 4, entry «identifier». Source to be verified: ISO/IEC 24760-1. |
+| Deprecated synonyms | «identity» for an identifier. |
+| Machine-readable names kept | Fields `uid`, `lei`, `did`, `bfs`, `hr`. |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | Examples in the project: UID, LEI, BFS number, commercial register number, decentralised identifier (DID) in the swiyu registers. |
+
+#### identification
+
+| | |
+|---|---|
+| Definition | «An act or process that presents an identifier to a system so that the system can recognize a system entity and distinguish it from other entities.» |
+| Source | RFC 4949, section 4, entry «identification». Source to be verified: ISO/IEC 24760-1. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | None. |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | – |
+
+#### authentication
+
+| | |
+|---|---|
+| Definition | «The process of verifying a claim that a system entity or system resource has a certain attribute value.» |
+| Source | RFC 4949, section 4, entry «authentication». Source to be verified: ISO/IEC 27000. |
+| Deprecated synonyms | «login» for the process (login is a service). |
+| Machine-readable names kept | Building block `dpi.authentication`. |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | The building block `dpi.authentication` comprises AGOV and detected login providers (`docs/PRODUCT.md`, decision 23.11.2026). |
+
+#### authorisation
+
+| | |
+|---|---|
+| Definition | «An approval that is granted to a system entity to access a system resource.» |
+| Source | RFC 4949, section 4, entry «authorization», sense 1a. Source to be verified: ISO/IEC 27000. |
+| Deprecated synonyms | «authority» for an authorisation. |
+| Machine-readable names kept | None. |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | British spelling «authorisation» in prose; quoted titles keep their spelling. «Authority», «agency», «delegation» and «representation» are open (section 6, AQ-141). |
+
+#### verification
+
+| | |
+|---|---|
+| Definition | «The process of examining information to establish the truth of a claimed fact or value.» |
+| Source | RFC 4949, section 4, entry «verification», sense 1; usage rule 2 of entry «validate vs. verify» («Use "verify" when referring to a process intended to test or prove the truth or accuracy of a fact or value»). Source to be verified: ISO 9000. |
+| Deprecated synonyms | «validation» for this concept. |
+| Machine-readable names kept | Command `tlsmap verify-list`. |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | In the project: checking a statement against its source («verified» in `docs/PRODUCT.md`), verifying the signature of the widget, and verification of a requirement (mandate section 15). |
+
+#### validation
+
+| | |
+|---|---|
+| Definition | A process intended to establish the soundness or correctness of a construct, such as a certificate path or a DNSSEC answer. |
+| Source | RFC 4949, section 4, usage rule 1 of entry «validate vs. verify» («Use "validate" when referring to a process intended to establish the soundness or correctness of a construct (e.g., "certificate validation")»). Specialisations: certification path validation (RFC 5280, section 6); DNSSEC validation (RFC 9499, section 10, entry «Validation»). Source to be verified: ISO 9000. |
+| Deprecated synonyms | «verification» for this concept. |
+| Machine-readable names kept | Field `verify_error`; method `dns-ad`. |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | Distinct from «validation level» (entry below). |
+
+#### validation level
+
+| | |
+|---|---|
+| Definition | The class of identity validation that a certification authority performed before issuing a certificate: domain validation (DV), organization validation (OV), individual validation (IV) or extended validation (EV). |
+| Source | Project definition. Source to be verified: CA/Browser Forum Baseline Requirements (policy identifiers 2.23.140.1.2.1, 2.23.140.1.2.2, 2.23.140.1.1 as used in `src/tlsmap/certs.py:15-18`). |
+| Deprecated synonyms | «assurance level». |
+| Machine-readable names kept | Field `val`; keys `[scoring.validation_weights]` `EV`, `OV`, `IV`, `DV`, `unknown`. |
+| Decision | None (term recorded from use). |
+| Notes | «Organisationsprüfung» and «validieren» in issue #53 are rendered by this term; whether they denote distinct actions is open (AQ-192). |
+
+#### conformity assessment
+
+| | |
+|---|---|
+| Definition | An activity that determines, with recorded evidence, whether specified requirements relating to a product, process, system, person or body are fulfilled. |
+| Source | Project definition. Source to be verified: ISO/IEC 17000. |
+| Deprecated synonyms | «assessment» for this concept. |
+| Machine-readable names kept | None. |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | No value, traffic light or «eligible» property of the radar is a conformity assessment result; no conformity assessment scheme or body is identified for the rating rules (STD-12). |
+
+#### assessment
+
+| | |
+|---|---|
+| Definition | A statement published by the radar that is its own judgement and is not substantiated by a source or a measurement. |
+| Source | Project definition (ADR-023 section 3, item 4); project rule «What is not substantiated is marked as an assessment or not published». |
+| Deprecated synonyms | «assessment» for a check result or for conformity assessment. |
+| Machine-readable names kept | Fields `assessment`, `environment_assessment`, `map_assessment` (`docs/DATA_CONTRACT.md`; `config/practice.toml`). |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | An assessment shall be marked as such where it is shown. The folder `docs/assessment/` and the «initial assessment» (mandate section 19) name the project's review of its own artefacts; these names are kept (section 8, C-11). |
+
+#### not assessed
+
+| | |
+|---|---|
+| Definition | The state of a check, a category or an organisation for which no result could be determined; a not-assessed check or category does not enter any value, and the remaining weights are normalised. |
+| Source | Project definition (ADR-023 section 3, item 4); `docs/RATING.md` sections 2 and 3. |
+| Deprecated synonyms | «n/a (not assessable)» in prose. |
+| Machine-readable names kept | Check status `n/a`; status letter `-`; `no_data` value `not_assessed`; field `assessed`. |
+| Decision | ADR-023 section 3, item 4. |
+| Notes | The status `n/a` combines not applicable, not measured, unknown and error; separating them is an open proposal (issue #151; `docs/DATA_CONTRACT.md`, MV-2). |
+
+#### review
+
+| | |
+|---|---|
+| Definition | The examination of a community contribution by a designated person, who traces its source, re-measures where possible and records reviewer, date and justification. |
+| Source | Project definition; `docs/PRODUCT.md` section 15, step 3. |
+| Deprecated synonyms | «Prüfung» in the sense of contribution review (AQ-159); «verification» for this activity. |
+| Machine-readable names kept | Status values of `contributions.json` (`under review`). |
+| Decision | None. The separation of «check» and «review» for «Prüfung» is a glossary proposal for confirmation by the owner (AQ-159). |
+| Notes | The reviewer is not designated (`docs/PRODUCT.md` section 15). The rating review of issue #45 is a separate procedure (ADR-004). |
+
+### 3.6 Data production and publication
+
+#### snapshot
+
+| | |
+|---|---|
+| Definition | The results of one merge of the batches of a pipeline run, stored in the dated folder `output/<YYYY-MM-DD>/` together with `run.json`; a snapshot is complete when every expected batch was taken from the run or from `reuse_run` (`complete: true`). |
+| Source | Project definition; ADR-020 section 5.1, items 1 to 5. |
+| Deprecated synonyms | «run» for the stored result. |
+| Machine-readable names kept | Folders `output/<date>/`, `output/latest`; files `run.json`, `meta.json`; fields `run`, `complete`, `batches_expected`, `batch_sources`, `override`, `carried_from`. |
+| Decision | ADR-003, ADR-020. |
+| Notes | With the explicit override, an organisation of a missing batch carries the values of the last complete snapshot and the field `carried_from` (date of its source snapshot) (ADR-020 section 5.1, item 3). |
+
+#### publication gate
+
+| | |
+|---|---|
+| Definition | The condition under which the publish workflow advances the branch `published` (fast-forward) to the checked commit: `tools/check_aggregation.py` reports no deviation and `tools/check_site.mjs` passes. |
+| Source | Project definition; ADR-020 section 5.1, item 6. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Branch `published`; tools `tools/check_aggregation.py`, `tools/check_site.mjs`. |
+| Decision | ADR-003, ADR-020. |
+| Notes | A snapshot that fails the gate is committed to `main` but does not reach the website (ADR-020 section 6). |
+
+#### published snapshot
+
+| | |
+|---|---|
+| Definition | The snapshot at the commit referenced by the branch `published` of the private repository, from which the Pages build reads the data. |
+| Source | Project definition; ADR-020 section 5, item 2, and section 5.1, item 7. |
+| Deprecated synonyms | «last complete snapshot reference» (ADR-003 wording). |
+| Machine-readable names kept | Branch `published`; workflow `pages.yml`. |
+| Decision | ADR-020. |
+| Notes | `pages.yml` shall read the data from `published`, never from `main`. |
+
+#### evidence
+
+| | |
+|---|---|
+| Definition | The record published per host that substantiates the values of an organisation: per check the check status, measured value, method and the location it refers to (zone, register entry, URL or DNS query), with the measured addresses and the certificate. |
+| Source | Project definition; `docs/DATA_CONTRACT.md`, entry `evidence/<level>-<id>.json`. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Files `evidence/<level>-<id>.json`; fields `chk`, `ips`, `cert`, `at`; field `evidence` in `uses`, `users_list` and `rests_on`; evidence `kind` values. |
+| Decision | None (term recorded from use). |
+| Notes | Distinct from **verification evidence**: the recorded result that shows that a requirement has been verified (mandate sections 14 and 15). |
+
+#### reported value
+
+| | |
+|---|---|
+| Definition | A value or datum that originates from a community contribution or a self-disclosure and not from a measurement of the radar. |
+| Source | Project definition; `docs/PRODUCT.md` section 15. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Field `origin` with values `measured`, `reported`; folder `data/reported/`; file `contributions.json`. |
+| Decision | None. |
+| Notes | Reported values shall never be mixed with measured values (`docs/PRODUCT.md` section 15, «Rules»). |
+
+### 3.7 Protocols, registers and credentials
+
+#### Certificate Transparency
+
+| | |
+|---|---|
+| Definition | «an experimental protocol for publicly logging the existence of Transport Layer Security (TLS) certificates as they are issued or observed, in a manner that allows anyone to audit certificate authority (CA) activity and notice the issuance of suspect certificates as well as to audit the certificate logs themselves.» |
+| Source | RFC 6962 (Experimental; obsoleted by RFC 9162, Experimental), Abstract. Signed certificate timestamp (SCT): RFC 6962, section 3.2. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Check `own.ct`; key `min_scts`; field `ct_stale`; `[sources]` values `crtsh`, `crtsh_db`, `certspotter`. |
+| Decision | None (standard term). |
+| Notes | Which of RFC 6962 and RFC 9162 is the reference for `own.ct` is not decided (STD-02). The radar also uses Certificate Transparency to discover hosts (`docs/RATING.md` section 1). |
+
+#### Encrypted Client Hello
+
+| | |
+|---|---|
+| Definition | «a mechanism in Transport Layer Security (TLS) for encrypting a ClientHello message under a server public key.» |
+| Source | RFC 9849 (Proposed Standard, March 2026), Abstract; configuration structure: RFC 9849, section 4. Explanation for readers: [Encrypted Client Hello](https://support.mozilla.org/en-US/kb/understand-encrypted-client-hello). |
+| Deprecated synonyms | None; the abbreviation ECH may follow the full name. |
+| Machine-readable names kept | Check `prv.ech`; field `ech`. |
+| Decision | Project rule: ECH is called «Encrypted Client Hello» and linked to https://support.mozilla.org/en-US/kb/understand-encrypted-client-hello. |
+| Notes | `prv.ech` passes when the HTTPS resource record (RFC 9460) carries a structurally valid ECHConfigList of version 0xfe0d (`docs/RATING.md` section 2.D). |
+
+#### UID
+
+| | |
+|---|---|
+| Definition | Enterprise identification number (Unternehmens-Identifikationsnummer): the identifier of an enterprise in the Swiss UID register, written `CHE-` followed by nine digits. |
+| Source | Project definition (ADR-023 section 3, item 9: «UIDG SR 431.03»). Source to be verified: article of the UIDG that defines the UID (Fedlex not readable from the verification environment, section 1, item 5). |
+| Deprecated synonyms | «UID register entry» for the identifier. |
+| Machine-readable names kept | Fields `uid`, `uid_name`; files `uids.json` (digits only), `uid/<digits>.json`; route `#/uid/<CHE-…>`. |
+| Decision | ADR-023 section 3, item 9. |
+| Notes | The register is operated by the Federal Statistical Office (FSO/BFS) (`docs/PRODUCT.md` section 8.1). |
+
+#### LEI
+
+| | |
+|---|---|
+| Definition | Legal Entity Identifier: the identifier of a legal entity in the global LEI system operated under GLEIF. |
+| Source | Project definition. Source to be verified: ISO 17442. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Field `lei`; file `data/gleif/providers.json`. |
+| Decision | None. |
+| Notes | Matched to organisations via the UID (`entity.registeredAs`) (`docs/PRODUCT.md` sections 10 and 14). |
+
+#### vLEI
+
+| | |
+|---|---|
+| Definition | Verifiable LEI: a verifiable credential of the GLEIF vLEI ecosystem that is bound to an LEI and issued under the verifiable LEI (vLEI) Ecosystem Governance Framework. |
+| Source | Project definition. Name: GLEIF, page «Introducing the vLEI Ecosystem Governance Framework» (retrieved 08.12.2026), which names the «verifiable LEI (vLEI) Ecosystem Governance Framework». Clause of the framework defining the credential: to be verified. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Fields `vlei`, `identity.vlei`; route `#/dienst/vlei`; register kind `vlei`; usage unit `holders`. |
+| Decision | None. |
+| Notes | Credential types in GLEIF's vLEI index used by the radar: QVI, Legal Entity (LE) and OOR credentials; ECR credentials are not in the index (`docs/PRODUCT.md` section 10). |
+
+#### OOR credential
+
+| | |
+|---|---|
+| Definition | Official Organizational Role vLEI credential: a vLEI role credential issued by a qualified vLEI issuer (QVI) to an official representative of a legal entity, stating the person's name and role. |
+| Source | Project definition. GLEIF, page «Introducing the vLEI Ecosystem Governance Framework» (retrieved 08.12.2026): «Official Organizational Role vLEI Role Credentials (OOR vLEI Credentials)», issued «by a Qualified vLEI Issuer to official representatives of a Legal Entity». Clause of the framework: to be verified. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Fields `oor`, `oor_revoked`, `detail.holders[].oor`. |
+| Decision | ADR-006 (D-OOR): names and roles of OOR credentials in GLEIF's vLEI index are published as GLEIF publishes them; revoked or removed names disappear at the next run; no history of names (R-OOR-1 to R-OOR-4). |
+| Notes | This is the only exception, with swiyu Trust Registry names, to the rule never to publish personal data. `docs/PRODUCT.md:751` still states «The radar shows only counts, never names» (section 8, C-05). |
+
+#### swiyu
+
+| | |
+|---|---|
+| Definition | The trust infrastructure of the Swiss Confederation with a public Base Registry and Trust Registry operated by the FOITT (BIT), through which issuers and verifiers exchange electronic credentials. |
+| Source | Project definition; `docs/PRODUCT.md` section 3 and decisions 22.11.2026, 24.11.2026. Legal basis as summarised in `config/governance.toml:27-28`: BGEID Art. 1 Abs. 1 and Art. 2–3. Source to be verified: an official source stating that «swiyu» is the name of the trust infrastructure of the BGEID. |
+| Deprecated synonyms | «application» for swiyu (swiyu is a building block of the trust infrastructure layer). |
+| Machine-readable names kept | Building block `trust.swiyu`; routes `#/dienst/swiyu`, `#/dienst/swiyu-sandbox`; register kind `swiyu`; file `data/swiyu/trust_registry.json`; fields `env`, `did`, `state_actor`. |
+| Decision | `docs/PRODUCT.md` decisions 22.11.2026, 23.11.2026, 24.11.2026; ADR-006 (names in the Trust Registry are published). |
+| Notes | Environments: production `swiyu.admin.ch`, sandbox `swiyu-int.admin.ch`. Roles in the Trust Registry: issuer, verifier, or «issuer or verifier» where no role-specific statement substantiates the role (Trust Protocol 2.0). |
+
+#### DPI
+
+| | |
+|---|---|
+| Definition | Digital public infrastructure: the layers trust infrastructure and identity, data exchange and value exchange of the layer model, whose building blocks many other services build on. |
+| Source | Project definition (ADR-023 section 3, item 9; `docs/PRODUCT.md` decision 22.11.2026). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Layer group `dpi`; building blocks `dpi.*`. |
+| Decision | ADR-023 section 3, item 9. |
+| Notes | The UNDP grouping cited in `docs/PRODUCT.md` section 3 is not verified (AQ-158). |
+
+#### GEVER
+
+| | |
+|---|---|
+| Definition | Electronic records and process management (elektronische Geschäftsverwaltung) of the Swiss administration. |
+| Source | Project definition (ADR-023 section 3, item 9). For the Federal Administration: Verordnung über die elektronische Geschäftsverwaltung in der Bundesverwaltung (GEVER-Verordnung, SR 172.010.441), Art. 2 (`config/governance.toml:130-142`). |
+| Deprecated synonyms | None. The term is kept in German. |
+| Machine-readable names kept | Host type `gever`; law id `gever`. |
+| Decision | ADR-023 section 3, item 9. |
+| Notes | The GEVER-Verordnung applies to the Federal Administration; cantons and municipalities have their own enactments, not yet recorded (`config/governance.toml:140`). A **GEVER application** is the software (Geschäftsverwaltungssystem) in the applications layer. |
+
+## 4 Abbreviations
+
+| Abbreviation | Expansion | Source or entry |
+|---|---|---|
+| ADR | architecture decision record | ADR-001 |
+| AGOV | Name of the authentication service of the Swiss federal administration; expansion not stated in project sources | `docs/PRODUCT.md` section 3 |
+| AQ | identifier prefix of an entry of the ambiguity and open-question register | `docs/assessment/OPEN_QUESTIONS.md` |
+| AS | autonomous system | RFC 1930, section 3; entry «autonomous system» |
+| ASN | autonomous system number | entry «autonomous system» |
+| BABS | Bundesamt für Bevölkerungsschutz (Federal Office for Civil Protection) | section 5 |
+| BCP | Best Current Practice (RFC series) | RFC Editor |
+| BFS | Bundesamt für Statistik (Federal Statistical Office, FSO) | section 5 |
+| BGEID | Bundesgesetz über den elektronischen Identitätsnachweis und andere elektronische Nachweise (E-ID-Gesetz) | `config/governance.toml:15-16` |
+| BIT | Bundesamt für Informatik und Telekommunikation (Federal Office of Information Technology, Systems and Telecommunication, FOITT) | section 5 |
+| BL | identifier prefix of a backlog item | `docs/assessment/BACKLOG.md` |
+| CA | certification authority | RFC 5280 |
+| CAA | Certification Authority Authorization (DNS resource record) | RFC 8659, Abstract |
+| CCADB | Common CA Database | `docs/RATING.md:50` |
+| CDN | content delivery network | – |
+| CRL | certificate revocation list | RFC 5280 |
+| CT | Certificate Transparency | RFC 6962; entry «Certificate Transparency» |
+| DANE | DNS-Based Authentication of Named Entities | RFC 6698 (title) |
+| DID | decentralised identifier | Source to be verified: W3C Decentralized Identifiers (DIDs) |
+| DKIM | DomainKeys Identified Mail | RFC 6376 (title) |
+| DMARC | Domain-based Message Authentication, Reporting, and Conformance | RFC 7489 (Informational; obsoleted by RFC 9989, 9990, 9991; STD-02) |
+| DNS | Domain Name System | RFC 9499 |
+| DNSSEC | DNS Security Extensions | RFC 4033, Abstract |
+| DoH | DNS Queries over HTTPS | RFC 8484 (title) |
+| DPI | digital public infrastructure | entry «DPI» |
+| DV, OV, IV, EV | domain, organization, individual, extended validation | entry «validation level» |
+| ECH | Encrypted Client Hello | RFC 9849; entry «Encrypted Client Hello» |
+| ECR | Engagement Context Role (vLEI credential) | GLEIF EGF overview page |
+| EEA | European Economic Area | – |
+| E-ID | electronic proof of identity under the BGEID | `config/governance.toml:16` |
+| FSO | Federal Statistical Office (BFS) | section 5 |
+| FOITT | Federal Office of Information Technology, Systems and Telecommunication (BIT) | section 5 |
+| GEVER | elektronische Geschäftsverwaltung (electronic records and process management) | entry «GEVER» |
+| GLEIF | Global Legal Entity Identifier Foundation | – |
+| gTLD | generic top-level domain | – |
+| HSTS | HTTP Strict Transport Security | RFC 6797, Abstract |
+| I14Y | interoperability platform operated by the FSO under EMBAG Art. 14 | `config/governance.toml` (law `embag`) |
+| IAM | identity and access management | – |
+| KERI | Key Event Receipt Infrastructure | Source to be verified |
+| LE | Legal Entity (vLEI credential type) | entry «vLEI» |
+| LEI | Legal Entity Identifier | entry «LEI» |
+| MTA | mail transfer agent | RFC 8461 |
+| MTA-STS | SMTP MTA Strict Transport Security | RFC 8461, Abstract |
+| MX | mail exchanger (DNS resource record) | – |
+| OCSP | Online Certificate Status Protocol | RFC 6960 (title) |
+| OOBI | out-of-band introduction (KERI) | Source to be verified |
+| OOR | Official Organizational Role (vLEI credential) | entry «OOR credential» |
+| PKI | public key infrastructure | RFC 5280 |
+| PQC | post-quantum cryptography | `docs/RATING.md` section 2.C |
+| QES | qualified electronic signature | `docs/PRODUCT.md` section 5.1 |
+| QVI | Qualified vLEI Issuer | GLEIF EGF overview page |
+| RDAP | Registration Data Access Protocol | RFC 7480, Abstract |
+| RFC | Request for Comments | RFC Editor |
+| RIR | regional internet registry | RFC 7020, section 3; entry «regional internet registry» |
+| RVOV | Regierungs- und Verwaltungsorganisationsverordnung (Government and Administration Organisation Ordinance), SR 172.010.1 | `docs/EXTERNAL_SERVICES.md` |
+| SBOM | software bill of materials | `docs/DEPENDENCIES.md`, DEP-REQ-04 (CycloneDX 1.5) |
+| SCT | signed certificate timestamp | RFC 6962, section 3.2 |
+| SKI | Schutz kritischer Infrastrukturen (protection of critical infrastructures; national strategy of the BABS) | `docs/RATING.md` section 5 |
+| SNI | Server Name Indication | RFC 6066, section 3 |
+| SPF | Sender Policy Framework | RFC 7208 (title) |
+| SR | Systematische Rechtssammlung (Classified Compilation of Federal Legislation) | section 5 |
+| STARTTLS | SMTP service extension for TLS | RFC 3207 (title: «SMTP Service Extension for Secure SMTP over Transport Layer Security») |
+| TLD | top-level domain | – |
+| TLS | Transport Layer Security | RFC 8446 (obsoleted by RFC 9846 per STD-02) |
+| TLS-RPT | SMTP TLS Reporting | RFC 8460, Abstract |
+| TLSA | TLS certificate association (DNS resource record of DANE) | RFC 6698 |
+| UA | User-Agent (HTTP request header field); prefix of local identifiers UA-1 to UA-6 in `docs/EXTERNAL_SERVICES.md` | RFC 9110, section 10.1.5 |
+| UID | Unternehmens-Identifikationsnummer (enterprise identification number) | entry «UID» |
+| UIDG | Bundesgesetz über die Unternehmens-Identifikationsnummer, SR 431.03 | ADR-023 section 3, item 9; full title to be verified |
+| vLEI | verifiable LEI | entry «vLEI» |
+| ZertES | Bundesgesetz über die elektronische Signatur | Source to be verified (Fedlex) |
+
+Identifier prefixes for requirements and architecture elements (`REQ-F`, `REQ-Q`, `REQ-SEC`, `REQ-PRIV`, `REQ-IOP`, `REQ-OPS`, `REQ-CON`, `RAT`, `DCR`, `SN`, `PER`, `US`, `PD`, `AST`, `TA`, `TB`, `THR`, `PA`, `VP`, `AV`, `CR`) and the prefixes already in use (`STD`, `SEC`, `DAT`, `ARC`, `OPS`, `ISS`, `DEP`, `VER`, `CMP`, `LIC`, `DC`, `EXT`, `EXT-REQ`, `DEP-REQ`, `DEP-OPEN`, `RES-EXT`, `MV`, `BT`, `PY`, `AC`, `OP`, `OR`, `SP`, `IN`) are defined in ADR-022 section 5.1 and section 6. `RES` denotes a research item (e.g. RES-DOM, RES-TERM-01).
+
+Entries marked «–» in the source column are expansions without a cited source in this version; they carry no normative content.
+
+## 5 Official German names used in this glossary
+
+ADR-017 L5: official German names stay German; the glossary carries an English gloss. This table covers the names used in this glossary. A complete list of the German names used in the project (BABS sectors, all enactments, authority names) is not yet compiled (outstanding item, section 9).
+
+| German name | English gloss |
+|---|---|
+| Bundesamt für Bevölkerungsschutz (BABS) | Federal Office for Civil Protection |
+| Bundesamt für Informatik und Telekommunikation (BIT) | Federal Office of Information Technology, Systems and Telecommunication (FOITT) |
+| Bundesamt für Statistik (BFS) | Federal Statistical Office (FSO) |
+| Bundesgesetz über den elektronischen Identitätsnachweis und andere elektronische Nachweise (E-ID-Gesetz, BGEID) | Federal Act on the Electronic Proof of Identity and Other Electronic Credentials |
+| Verordnung über die elektronische Geschäftsverwaltung in der Bundesverwaltung (GEVER-Verordnung) | Ordinance on Electronic Records and Process Management in the Federal Administration |
+| Geschäftsverwaltungssystem | records and process management system |
+| Regierungs- und Verwaltungsorganisationsverordnung (RVOV) | Government and Administration Organisation Ordinance |
+| Systematische Rechtssammlung (SR) | Classified Compilation of Federal Legislation |
+| Unternehmens-Identifikationsnummer (UID) | enterprise identification number |
+| Verwaltungseinheit | administrative unit |
+
+## 6 Open terms
+
+The following terms are not defined. They shall not be used in normative text until resolved. Each row names its open question.
+
+| Id | Term | Status | Owner | Open questions |
+|---|---|---|---|---|
+| RES-TERM-01 | «Swiss control» («Schweizer Kontrolle», «in der Schweiz kontrolliert»), «control layer» («Kontrollschicht»), «lever» («Hebel»), «replaceability», «working method» | Research item opened by ADR-023 section 3, item 3. Not defined; no normative use until resolved. Requirements that depend on these terms (sovereignty concepts in `docs/PRODUCT.md`) cannot be written in verifiable form until then (ADR-023 section 6). | Daniel Saeuberli | AQ-018, AQ-022, AQ-084 |
+| OT-01 | «private» («Bei Privaten»): private-sector organisations, private-sector operators or private individuals | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-010 |
+| OT-02 | «Grundbaustein» (basic building block) and «Grunddienste» (basic services): synonymous or distinct | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-025 |
+| OT-03 | «Werteaustausch» (value exchange): definition; whether it equals digital payments. Distinct from «value» (ADR-009 section 10, R-3). | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-158 |
+| OT-04 | «rot» (red) in the user stories: whether it denotes the traffic light red | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-154 |
+| OT-05 | «29 Einheiten» (units) in issue #114: what the units are. In prose «unit» is deprecated for «organisation» (ADR-023 section 3, item 2); the meaning in #114 is a question of fact about the issue text. | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-238 |
+| OT-06 | «Security» and «Gesamtwert» (overall score) in issue #114: category value of connection security or overall value | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-243 |
+| OT-07 | «authority» («Autorität»), «agency», «delegation», «representation» | Not decided by ADR-023 (section 3, item 4 lists neither). Recorded here so that the terms are not used normatively without definition. | Daniel Saeuberli | AQ-141 |
+| OT-08 | Canonical display name of each category and check (variants recorded under STD-12) | Not decided by ADR-009 or ADR-023. | Daniel Saeuberli | STD-12 (no AQ) |
+| OT-09 | «seat», «jurisdiction», «local» in the sovereignty rules | Not defined (STD-03; `docs/RATING.md:52,61-63,69,80`). | Daniel Saeuberli | AQ-022 (related) |
+
+OT-07 to OT-09 are additions of this glossary to the list of ADR-023 section 3, item 9; their identifiers are local to this document.
+
+## 7 Answers to the linked open questions
+
+| AQ | Subject | Answered by | Status |
+|---|---|---|---|
+| AQ-001 | «Die Karte» and «Der Radar» for the product | radar; map view; former map | Answered (ADR-009 T1). |
+| AQ-010 | «Bei Privaten» | organisation (rated party); OT-01 | Open for «private». |
+| AQ-011 | «UID-Eintrag» | UID | Answered (ADR-023 section 3, item 9); article of the UIDG to be verified. |
+| AQ-018 | Control layer as layer or as view | RES-TERM-01 | Open. |
+| AQ-022 | «Swiss control» undefined | RES-TERM-01; domicile | Open for «Swiss control»; domicile defined. |
+| AQ-025 | «Grundbaustein» / «Grunddienste» | OT-02 | Open. |
+| AQ-036 | «Wert» of an organisation | value | Answered (ADR-009 T5). |
+| AQ-057 | «Posture» undefined | posture | Answered (ADR-009 T6). |
+| AQ-061 | GEVER undefined | GEVER | Answered (ADR-023 section 3, item 9). |
+| AQ-079 | «Login» as provider type and as capability | service; authentication | Partly: login is a service; its use as provider type is open. |
+| AQ-084 | Control layer, levers, replaceability, working method | RES-TERM-01 | Open. |
+| AQ-108 | DPI undefined | DPI | Answered (ADR-023 section 3, item 9). |
+| AQ-129 | Identity / identifier not distinguished | identity; identifier; identification | Answered (ADR-023 section 3, item 4); ISO source to be verified; description of `dpi.identity` recorded as conflict C-10. |
+| AQ-141 | «Authority» and «agency» | authorisation; OT-07 | Partly: authorisation defined; authority, agency, delegation, representation open. |
+| AQ-143 | «verdichtete Werte» | value (note e) | Answered as terminology; method in `docs/AGGREGATION.md`. |
+| AQ-154 | «rot» | traffic light; OT-04 | Open. |
+| AQ-158 | «Werteaustausch» | OT-03 | Open. |
+| AQ-159 | «Prüfung»: contribution review or technical check | check; review | Proposal: two concepts, «check» and «review»; confirmation by the owner open. |
+| AQ-192 | «prüfen» / «validieren» in issue #53 | verification; validation; validation level | Partly: terms distinguished; whether #53 denotes distinct actions is open. |
+| AQ-238 | «29 Einheiten» in issue #114 | organisation; OT-05 | Open. |
+| AQ-243 | «Security» and «overall score» in issue #114 | value; category; score; OT-06 | Partly: «score» is internal, the result is «value»; meaning in #114 open. |
+
+## 8 Recorded conflicts with the decided terms
+
+The following deviations of existing artefacts from the decided terms were found on 08.12.2026. They are recorded, not resolved; documents are aligned when next edited (ADR-023 section 5, item 1). Changes to `docs/RATING.md` and `config/settings.toml` follow ADR-022 section 5.1, item 9.
+
+| Id | Location | Deviation | Decided term |
+|---|---|---|---|
+| C-01 | `docs/RATING.md:15-17, 23, 140-144, 161-166, 198, 208-212` | «resource» for the rated object | host (ADR-009 T3) |
+| C-02 | `docs/RATING.md:43` | domicile defined as «the country of the company that controls the service» | domicile (ADR-009 T8; ADR-023 section 5, item 4) |
+| C-03 | `docs/RATING.md:56-57` | network domicile described as «registration country of the autonomous system»; the implementation reads the prefix country code (RES-DOM section 1) | domicile |
+| C-04 | `docs/RATING.md:19` | endpoint defined without port | endpoint (ADR-023 section 3, item 1) |
+| C-05 | `docs/PRODUCT.md:751` | «The radar shows only counts, never names.» | OOR credential (ADR-006 R-OOR-5) |
+| C-06 | ADR-009 section 9.2, T6 | posture defined as «the whole assessment», while «assessment» is a decided term with another meaning (ADR-023 section 3, item 4) | posture; assessment |
+| C-07 | ADR-023 section 3, item 2; `src/tlsmap/public.py:30`; `docs/DATA_CONTRACT.md` entry `index.json` | level named «services» in prose; machine value `organisation`; «services» collides with «service» (a function), `organisation` with «organisation» (every rated party) | level |
+| C-08 | ADR-023 section 3, item 5; `config/stack.toml:36-102` | `[functions.*]` is named as the key of «service», but its keys (`dns`, `ca`, `send`, `mail`, `idp`, `cloud`, `saas`) denote supply functions, not services such as website or login | service |
+| C-09 | ADR-023 section 3, item 7(b); `docs/RATING.md:237`; `config/settings.toml:203`; `src/tlsmap/mail.py:222` | `mail.mx` rates the «domicile of the mail servers' networks» with the same network data as `sov.hosting`, but ADR-023 names only `sov.hosting` and `sov.dns` | domicile |
+| C-10 | `docs/PRODUCT.md:460` | building block «identity» described as «digital capacity to act», covering identity, authorisation and representation | identity |
+| C-11 | `docs/assessment/`; mandate section 19 | «assessment» for the project's review of its artefacts | assessment |
+| C-12 | `docs/PRODUCT.md:15` and further occurrences | «map» for the product | radar (ADR-009 T1) |
+| C-13 | `docs/PRODUCT.md:106, 118, 134, 157` | «commune» | municipality (ADR-023 section 3, item 9) |
+| C-14 | `docs/PRODUCT.md:700, 702, 703, 705` | «score» in the specification of user-facing texts of the widget and the browser extension | value; score (ADR-023 section 3, item 6) |
+| C-15 | `docs/DATA_CONTRACT.md:557, 576` | «Scores 0–100», «A score of `0`» in prose; `docs/DATA_CONTRACT.md` is not among the documents where «score» may appear | value |
+| C-16 | `config/settings.toml:54, 167` | «hostname», «Resource weight» in comments | host |
+| C-17 | `docs/AGGREGATION.md:34-43` | table «Services and their objects» lists building blocks and infrastructure services (data exchange, identity (swiyu), payments) as services | service; infrastructure service |
+| C-18 | ADR-022 sections 5.1 item 7 and 10; ADR-023 sections 3 item 10 and 10 | Resolved 08.12.2026: ADR-024 to ADR-026 and the register rows for ADR-022 to ADR-026 were committed together with the ADRs (`docs/adr/README.md`). | – |
+
+## 9 Outstanding items of this version
+
+1. ISO candidate sources (ISO/IEC 24760-1, ISO/IEC 27000, ISO/IEC 17000, ISO 9000) and ISO 17442: edition and clause not verified; entries carry «source to be verified».
+2. UIDG article defining the UID, ZertES title, swiyu naming source, CA/Browser Forum Baseline Requirements clauses, W3C DID and KERI sources: not verified.
+3. Complete list of German official names with English glosses (ADR-017 L5): not compiled.
+4. Copy to the public repository and the identity check of `tools/check_repo.py` (ADR-023 V2): not performed with this version.
+5. Owner review of the proposal in the entry «review» (AQ-159) and of the open terms OT-07 to OT-09.
+
+## 10 Change record
+
+| Version | Date | Change | Kind |
+|---|---|---|---|
+| 1.0 | 08.12.2026 | First issue: terms of ADR-009 T1 to T8 and ADR-023 section 3; abbreviations; open terms; answers to the linked AQ entries; recorded conflicts. | normative |

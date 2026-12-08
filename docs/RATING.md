@@ -1,4 +1,4 @@
-# Trust & Sovereignty Posture rating – proposal v0.1 (draft for discussion)
+# Trust & Sovereignty Posture rating – proposal v0.1 (draft for discussion; rating rules version 0.1.0)
 
 > Code, configuration and data files named in this document are kept in the
 > non-public pipeline repository; see README.md.
