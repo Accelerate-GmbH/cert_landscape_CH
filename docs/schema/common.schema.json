@@ -1,0 +1,611 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Common definitions",
+  "description": "Definitions shared by the schemas of the published data (docs/DATA_CONTRACT.md (schema 2)). Not a schema of a published file.",
+  "$defs": {
+    "schemaVersion": {
+      "description": "Schema version of the published data (docs/DATA_CONTRACT.md, title: schema 2).",
+      "const": 2
+    },
+    "level": {
+      "description": "Level of an entity (docs/DATA_CONTRACT.md, `index.json`).",
+      "enum": [
+        "federal",
+        "office",
+        "canton",
+        "municipality",
+        "organisation",
+        "education"
+      ]
+    },
+    "key": {
+      "description": "Entity key `<level>:<id>` (docs/DATA_CONTRACT.md, `index.json`).",
+      "type": "string",
+      "pattern": "^(federal|office|canton|municipality|organisation|education):.+$"
+    },
+    "checkId": {
+      "description": "Identifier of a check of docs/RATING.md, e.g. `sov.ca`, `mail.dmarc`.",
+      "type": "string",
+      "pattern": "^[a-z]+\\.[a-z0-9_]+$"
+    },
+    "blockKey": {
+      "description": "Building block `<layer>.<block>` of `model` (meta.json).",
+      "type": "string",
+      "pattern": "^[a-z]+\\.[a-z0-9_]+$"
+    },
+    "function": {
+      "description": "Provider function (docs/DATA_CONTRACT.md, `providers.json`).",
+      "enum": [
+        "mail",
+        "send",
+        "saas",
+        "idp",
+        "cloud",
+        "ca",
+        "dns"
+      ]
+    },
+    "score": {
+      "description": "Score 0–100 (docs/DATA_CONTRACT.md, MV-2: a score of 0 is a measured value).",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "scoreOrNull": {
+      "description": "Score 0–100, or null for every kind of missing value (MV-2, row «Scores 0–100»).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/score"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date": {
+      "description": "Calendar date YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "dateTime": {
+      "description": "UTC time YYYY-MM-DDTHH:MM:SSZ.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "month": {
+      "description": "Month YYYY-MM.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+    },
+    "country": {
+      "description": "ISO 3166-1 alpha-2 code.",
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "countryOrEmpty": {
+      "description": "ISO 3166-1 alpha-2 code, or the empty string when unknown (docs/DATA_CONTRACT.md, «Dependencies»).",
+      "type": "string",
+      "pattern": "^([A-Z]{2})?$"
+    },
+    "canton": {
+      "description": "Canton code.",
+      "enum": [
+        "ZH",
+        "BE",
+        "LU",
+        "UR",
+        "SZ",
+        "OW",
+        "NW",
+        "GL",
+        "ZG",
+        "FR",
+        "SO",
+        "BS",
+        "BL",
+        "SH",
+        "AR",
+        "AI",
+        "SG",
+        "GR",
+        "AG",
+        "TG",
+        "TI",
+        "VD",
+        "VS",
+        "NE",
+        "GE",
+        "JU"
+      ]
+    },
+    "checkStatus": {
+      "description": "Check status (docs/DATA_CONTRACT.md, «Closed enumerations»).",
+      "enum": [
+        "pass",
+        "partial",
+        "fail",
+        "n/a"
+      ]
+    },
+    "link": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        }
+      },
+      "required": [
+        "title",
+        "url"
+      ],
+      "additionalProperties": false,
+      "description": "A source: `{\"title\", \"url\"}`."
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "i18n": {
+      "description": "Translations `{lang: {field: text}}` in `de`, `fr`, `it`, `en` (docs/DATA_CONTRACT.md, `meta.json`, «Translations»).",
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "de",
+          "fr",
+          "it",
+          "en"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "langText": {
+      "description": "Text per language `{lang: text}`.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "ppf": {
+      "type": "object",
+      "properties": {
+        "pass": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "pass",
+        "partial",
+        "fail"
+      ],
+      "additionalProperties": false,
+      "description": "Number of objects per status pass, partial, fail."
+    },
+    "ppfa": {
+      "type": "object",
+      "properties": {
+        "pass": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assessed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "pass",
+        "partial",
+        "fail",
+        "assessed"
+      ],
+      "additionalProperties": false,
+      "description": "Number of objects per status and the number assessed."
+    },
+    "categories": {
+      "type": "object",
+      "properties": {
+        "ownership": {
+          "$ref": "#/$defs/scoreOrNull"
+        },
+        "sovereignty": {
+          "$ref": "#/$defs/scoreOrNull"
+        },
+        "security": {
+          "$ref": "#/$defs/scoreOrNull"
+        },
+        "privacy": {
+          "$ref": "#/$defs/scoreOrNull"
+        }
+      },
+      "required": [
+        "ownership",
+        "sovereignty",
+        "security",
+        "privacy"
+      ],
+      "additionalProperties": false,
+      "description": "Value per category."
+    },
+    "levelCounts": {
+      "description": "Number per level `{level: n}`.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/level"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "evidenceItem": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "registry",
+                "vlei",
+                "law",
+                "path",
+                "redirect",
+                "csp",
+                "spf",
+                "txt",
+                "dkim",
+                "cname",
+                "mx",
+                "sedex_dir",
+                "sedex_id"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^i14y_[a-z]+$"
+            }
+          ]
+        },
+        "where": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string"
+        },
+        "src": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^https?://"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "description": "Evidence of a use (docs/DATA_CONTRACT.md, `infrastructure.json` `users_list`, `entities` `uses`)."
+    },
+    "role": {
+      "description": "Role of an entity towards a service (docs/DATA_CONTRACT.md, `users_list`, `uses`).",
+      "enum": [
+        "login",
+        "hint",
+        "law",
+        "participant",
+        "issuer",
+        "verifier",
+        "issuer_or_verifier",
+        "holder",
+        "exchange_participant",
+        "publisher"
+      ]
+    },
+    "env": {
+      "description": "Environment of a service (`production`, `sandbox` or null).",
+      "enum": [
+        "production",
+        "sandbox",
+        null
+      ]
+    },
+    "office": {
+      "type": "object",
+      "properties": {
+        "abbr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "i18n": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "fr",
+              "it"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "abbr": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "src": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "version": {
+          "$ref": "#/$defs/date"
+        },
+        "via": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https?://"
+            },
+            "checked": {
+              "$ref": "#/$defs/date"
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "checked"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "abbr",
+        "name",
+        "i18n",
+        "src",
+        "version"
+      ],
+      "additionalProperties": false,
+      "description": "Administrative unit of Annex 1 of the RVOV (docs/DATA_CONTRACT.md, `entities` `parts`)."
+    },
+    "providerRow": {
+      "description": "A row of the provider directory (docs/DATA_CONTRACT.md, `providers.json`). Open object: the referencing schema closes it.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "$ref": "#/$defs/countryOrEmpty"
+        },
+        "operator": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "lei": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "country": {
+                  "$ref": "#/$defs/countryOrEmpty"
+                },
+                "src": {
+                  "type": "string",
+                  "pattern": "^https?://"
+                },
+                "parent": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "lei": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "country": {
+                          "$ref": "#/$defs/countryOrEmpty"
+                        },
+                        "src": {
+                          "type": "string",
+                          "pattern": "^https?://"
+                        }
+                      },
+                      "required": [
+                        "lei",
+                        "name",
+                        "country",
+                        "src"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "parent_reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fetched": {
+                  "$ref": "#/$defs/date"
+                }
+              },
+              "required": [
+                "lei",
+                "name",
+                "country",
+                "src",
+                "parent",
+                "parent_reason",
+                "fetched"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_country": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/countryOrEmpty"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^https?://"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "counts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/level"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/function"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "hosts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/level"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "cloud",
+                "ca"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "country",
+        "operator",
+        "parent",
+        "parent_country",
+        "parent_source",
+        "kind",
+        "counts",
+        "hosts"
+      ]
+    }
+  }
+}

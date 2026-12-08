@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "history.schema.json",
+  "title": "history/<level>-<id>.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `history/<level>-<id>.json`.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "key": {
+      "$ref": "common.schema.json#/$defs/key"
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "$ref": "common.schema.json#/$defs/month"
+          },
+          "run": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "overall": {
+            "$ref": "common.schema.json#/$defs/scoreOrNull"
+          },
+          "categories": {
+            "$ref": "common.schema.json#/$defs/categories"
+          },
+          "light": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "knockouts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mail": {
+            "$ref": "common.schema.json#/$defs/scoreOrNull"
+          },
+          "hosts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checks": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/checkId"
+            },
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/score"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "run",
+          "overall",
+          "categories",
+          "light",
+          "knockouts",
+          "mail",
+          "hosts",
+          "checks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "predecessors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "common.schema.json#/$defs/key"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "merged": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "$ref": "common.schema.json#/$defs/month"
+                },
+                "run": {
+                  "$ref": "common.schema.json#/$defs/date"
+                },
+                "overall": {
+                  "$ref": "common.schema.json#/$defs/scoreOrNull"
+                },
+                "categories": {
+                  "$ref": "common.schema.json#/$defs/categories"
+                },
+                "light": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "knockouts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "mail": {
+                  "$ref": "common.schema.json#/$defs/scoreOrNull"
+                },
+                "hosts": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "checks": {
+                  "type": "object",
+                  "propertyNames": {
+                    "$ref": "common.schema.json#/$defs/checkId"
+                  },
+                  "additionalProperties": {
+                    "$ref": "common.schema.json#/$defs/score"
+                  }
+                }
+              },
+              "required": [
+                "month",
+                "run",
+                "overall",
+                "categories",
+                "light",
+                "knockouts",
+                "mail",
+                "hosts",
+                "checks"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "merged",
+          "points"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "key",
+    "points",
+    "predecessors"
+  ],
+  "additionalProperties": false
+}

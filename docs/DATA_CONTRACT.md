@@ -34,10 +34,33 @@ results, CSV and Excel exports stay in the pipeline repository.
   `config/sources.toml`: `checked`, `rating` `{"title", "url"}`, `checks`
   `{check: [{"title", "url"}]}` the standard or rule each check applies,
   `data` `[{"title", "url", "use", "blocks"}]` the data sources and the
-  building blocks they feed). Translations: any object with a German text
-  can carry `i18n` `{lang: {field: text}}` for `fr`, `it`, `en` (here
-  `title`, `use`; from `config/sources.i18n.toml`); the frontend shows
-  `i18n[lang][field]`, else the German field.
+  building blocks they feed).
+  `cfg` shall carry exactly the members of `[trust_posture]` in
+  `config/settings.toml` that the rating uses: `category_weights`
+  (`{category: weight}` for `ownership`, `sovereignty`, `security`,
+  `privacy`, summing to 1), `checks` (`{check: weight}`), `points`
+  (`{"pass", "partial", "fail"}`, points per status), `green` and `yellow`
+  (lower bounds of the traffic-light colours), `critical_resource_weight`
+  (weight of a critical resource in the entity mean), `min_orgs_per_sector`
+  (smallest group published as a sector aggregate) and `min_scts` (number of
+  SCTs for `own.ct` pass); all are numbers.
+  `model` shall carry `layer` and `benchmark` of `config/model.toml`:
+  `layer` `[{"id", "group" (only for `dpi` layers), "blocks": [{"id",
+  "checks" | "mail" | "deps" | "none"}]}]`, where a block carries exactly one
+  of `checks` (check ids), `mail` (mail check ids), `deps` (`cloud`, `saas`,
+  `idp` or `apps`) and `none` (`true`) (section «Measures per building
+  block»); `benchmark` `{"top_share", "min_group"}` (section
+  `benchmarks.json`).
+  Translations: an object with a text field can carry `i18n` `{lang:
+  {field: text}}`. Language codes are `de`, `fr`, `it` and `en`; `i18n`
+  shall not carry the language of the object's own field. The texts of
+  `config/sources.toml` and `config/model.toml` are English since
+  27.11.2026, so their `i18n` carries `de`, `fr`, `it` (here `title`, `use`;
+  from `config/sources.i18n.toml`; in `infrastructure.json` from
+  `config/model.i18n.toml`); the texts of `governance.json` are German, so
+  its `i18n` carries `fr`, `it`, `en`; `office` and `parts[].office` carry
+  `fr`, `it`. A language may be absent where no translation exists. The
+  frontend shows `i18n[lang][field]`, else the object's own field.
 
 `uids.json`
 : `{"schema": 2, "uids": ["105956490", …]}`: the UIDs (digits only) that
@@ -48,7 +71,10 @@ results, CSV and Excel exports stay in the pipeline repository.
   8.1): `uid` (`CHE-…`), `name`, `town`, `canton`, `bfs` (seat
   municipality, BFS number), `lei`, `hr` (commercial register number),
   `checked` (date of the register lookup, `null` for the administration),
-  `src` (entry in the UID register), `measured` (true when a role is a
+  `src` (entry in the UID register); `town`, `canton`, `bfs`, `lei` and `hr`
+  are `null` where the UID register (`data/uid/details.json`) holds no value,
+  always for the administration, which needs no register lookup; `bfs` is a
+  string of digits; `measured` (true when a role is a
   measured entity), `roles`: `{"kind": "entity", "key", "name", "level",
   "value"}`, `{"kind": "provider", "id", "name", "provider_kind"}` (matched
   by LEI), `{"kind": "zertes" | "delivery", "block", "name", "services":
@@ -60,8 +86,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   departments) needs no register lookup.
 
 `places.json`
-: `{"schema": 2, "places": {key: bfs}}`: seat municipality (BFS number)
-  of organisations and educational institutions from the UID register,
+: `{"schema": 2, "places": {key: bfs}}`: seat municipality (BFS number,
+  a string of digits, as everywhere in this contract) of organisations and educational institutions from the UID register,
   for the points on the map of users. Missing where the UID has no page.
 
 `index.json`
@@ -72,7 +98,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   administration: every name under their domains; `sector` is the type
   `hochschule`, `sek2`, `volksschule` or `agentur`, the entity's `subsector`
   the kind of Hochschule `uh`, `fh` or `ph`; `canton` and `uid` from the UID
-  register where it has a clear match, else null). `office`: an office
+  register where it has a clear match, else null; a missing `canton`, `uid`
+  or `sector` is `null`, never the empty string). `office`: an office
   of a department as its own entity, id `<department>-<abbreviation>`
   (e.g. `EFD-ESTV`), derived when the runs are merged from the hosts and
   mail domains of the department that fall under the office's domains (a
@@ -126,7 +153,7 @@ results, CSV and Excel exports stay in the pipeline repository.
   else `x-<slug of the name>` (networks, CAs and DNS operators by name);
   `operator`: the company operating the product, where `config/stack.toml`
   assigns its LEI (assignment by the radar, only where the product carries
-  the company's name): `{"lei", "name", "country", "src", "parent",
+  the company's name), else `null`: `{"lei", "name", "country", "src", "parent",
   "parent_reason", "fetched"}` from GLEIF (`data/gleif/providers.json`),
   `parent` the ultimate parent GLEIF reports (`{"lei", "name", "country",
   "src"}`) or `null`, then `parent_reason` the reporting exception GLEIF
@@ -179,11 +206,29 @@ results, CSV and Excel exports stay in the pipeline repository.
   whose `evidence/` file holds the host's evidence),
   `usage` (sedex and I14Y from their public sources, `data/exchange/`,
   `tlsmap exchange`; vLEI from GLEIF's vLEI index, `tlsmap gleif`): `{"kind" (sedex | i14y | vlei), "fetched", "sources",
-  "summary", "unit" (participants | entries), "tiles": [{"key", "label"
-  {lang: text}, "n", "detail"}], "map_keys", "map_assessment"}`; sedex tiles
+  "summary", "unit", "tiles": [{"key", "label"
+  {lang: text}, "n", "detail"}], "map_keys", "map_assessment"}`; `unit`
+  (closed enumeration) states what `n` of a tile counts: `participants`
+  (sedex: production participants), `entries` (I14Y: published entries) or
+  `holders` (vLEI: entities holding an active Legal Entity credential).
+  sedex tiles
   are domains (participants of production, 30 largest and one tile for the
-  rest), I14Y tiles are themes (published entries; I14Y shows who publishes,
-  not who uses); `map_keys` are entity keys for the map of users,
+  rest): `detail` `{"office", "description", "cantons", "message_types",
+  "examples"}` with `office` and `description` the domain's entry in the
+  sedex domain directory (`""` where it has none), `cantons` `{canton: n}`
+  the participants per canton derived from the sedex ID (assessment),
+  `message_types` the number of message types of the domain and `examples`
+  up to 8 message types (`"<number> <name>"`); the tile of the rest (`key`
+  `other`) has `detail` `{"domains": [[domain, n], …]}`; `summary`
+  `{participants, test_participants, domains, message_types}` (participants
+  of production, of test, domains, message types). I14Y tiles are themes
+  (published entries; I14Y shows who publishes,
+  not who uses): `detail` `{"counts": {entry type: n}, "publishers":
+  [{"name" {lang: text}, "n"}]}` (up to 8 publishers per theme); `summary`
+  `{entries, <entry type>: n …, publishers, organisations}` (all entries,
+  entries per type `datasets`, `dataservices`, `publicservices`,
+  `concepts`, publishers with at least one entry, organisations registered
+  in I14Y); all summary values are integers. `map_keys` are entity keys for the map of users,
   `map_assessment` true where the place is derived from the sedex ID scheme,
   which is not documented; vLEI tiles are the countries of the holders of an
   active Legal Entity credential, `detail` `{"holders": [{"name", "lei",
@@ -194,7 +239,11 @@ results, CSV and Excel exports stay in the pipeline repository.
   apart (docs/PRODUCT.md, section 5.1): `hosts`, `overall` and `rests_on`
   are the posture of the service itself, part of the supply chain of its
   users; `users_list` names the entities that use it,
-  `[{"key", "name", "role", "env", "evidence": [{"kind", "where", "what", "src"}]}]`,
+  `[{"key", "name", "role", "env", "evidence": [{"kind", "where", "what", "src"}]}]`
+  (`src` the URL of the record that states the use for kinds `registry`,
+  `vlei` and `law`; `null` for the kinds observed in DNS or HTTP, `redirect`,
+  `path`, `csp`, `spf`, `txt`, `dkim`, `cname`, `mx`, whose `where` names the
+  host or DNS name to check),
   `role` `login` (recognised as login provider, also further along a
   redirect chain across hosts: `what` is the chain, e.g. `login.kanton.ch →
   idp.agov.admin.ch`), `hint` (the service is named in the
@@ -238,8 +287,12 @@ results, CSV and Excel exports stay in the pipeline repository.
   `{"kind", "source", "rules",
   "issued", "sequence", "next_update", "providers": [{"name", "uid",
   "trade_names", "services": [{"name", "kind", "for", "since"}], "withdrawn"}]}`;
-  `kind` `certificates` (qualified certificates, `for` `signatures` and/or
-  `seals`), `remote_qscd` or `timestamp`; only granted services, `withdrawn`
+  `uid` is `null` where the register gives none;
+  the service `kind` (closed enumeration) is, in a `zertes` register,
+  `certificates` (qualified certificates, `for` `signatures` and/or
+  `seals`), `remote_qscd` or `timestamp`, and equals the register `kind` in
+  the other registers (`delivery`, `vlei`, `swiyu`), where `for` is empty;
+  only granted services, `withdrawn`
   counts the withdrawn ones. A provider or participant with a UID that has a
   page also carries `seat` `{"bfs", "canton", "town"}` from the UID register
   (for the map of the users of swiyu).
@@ -251,7 +304,8 @@ results, CSV and Excel exports stay in the pipeline repository.
 `governance.json`
 : the legal bases of the governance view, from `config/governance.toml`:
   `{"schema": 2, "checked", "laws": [law, …]}`. A law: `id`, `level`
-  (`federal` | `canton`), `canton` (code, cantonal law only), `abbr`,
+  (`federal` | `canton`), `canton` (code for cantonal law, `null` for
+  federal law), `abbr`,
   `name`, `ref` (SR, BBl or cantonal systematic number), `url`, `status` (`in_force` |
   `angenommen` | …), `status_text`, `status_sources` (`[{"title", "url"}]`),
   `scope` (who it applies to), `languages` (languages in which the act is officially published; cantonal acts are not translated into other languages), `provisions` (`[{"art", "text", "url",
@@ -268,19 +322,33 @@ results, CSV and Excel exports stay in the pipeline repository.
 : the evidence behind the values of one entity, loaded only when a host is
   opened: `{"schema": 2, "key", "hosts": {host: {"at", "ips", "cert",
   "chk"}}}`, only for hosts listed in its entity file. `at` the time of the
-  first live measurement (UTC), `ips` `[[ip, asn, as_name, country], …]`,
-  `cert` `{"src" (crtsh | certspotter), "id", "iss", "org", "val", "exp"}`,
+  first live measurement (UTC), `null` where no address of the host was
+  measured live, `ips` `[[ip, asn, as_name, country], …]`,
+  `cert` `{"src", "id", "iss", "org", "val", "exp"}` or `null`,
   `chk` `[[check, status, value, method, detail], …]` with `method` how the
   value was obtained (e.g. `dns-ns-asn`, `rdap`, `tls`) and `detail` the zone,
-  register entry or URL it refers to. `cert` is the certificate found in Certificate
-  Transparency, not necessarily the one served. Where an address serves a
+  register entry or URL it refers to. `value` is a string, except for
+  `own.ct` after a live measurement (an integer: the smallest number of SCTs
+  over the addresses that served a certificate) and `own.dnssec` (a boolean:
+  whether the host's zone is DNSSEC-signed); it is not `null`.
+  `cert`: `src` (closed enumeration) is the Certificate Transparency source of
+  the certificate, `crtsh` or `certspotter`, with `id` its identifier there and
+  `exp` its expiry; `src` is `""` where no certificate of the host was found in
+  Certificate Transparency (a host from the host list of critical services,
+  `data/hosts_ch.csv`), and then `id` and `exp` are `""`. `iss`, `org` and
+  `val` are those of the certificate served at the live measurement where an
+  address served one, else those of the certificate found in Certificate
+  Transparency; `val` is `unknown` where neither gives the validation level.
+  `cert` is `null` where neither Certificate Transparency nor the live
+  measurement gave a certificate. Where an address serves a
   certificate that does not validate, `served` lists it per address:
   `[{"ip", "err" (message of the TLS library), "iss", "exp", "sha" (SHA-256 of
   the certificate), "names" (its DNS names, at most 20), "subj" (common name),
   "name_ok" (true when its names cover the host by RFC 6125 section 6.4.3
   although the library reported a mismatch: a possible measurement error),
-  "src" (crt.sh by SHA-256)}]`; `names`, `subj` and `name_ok` from the run of
-  2.12.2026 on.
+  "src" (crt.sh by SHA-256, `null` where the SHA-256 is not known, `sha`
+  then `""`)}]`; `names`, `subj` and `name_ok` from the run of
+  2.12.2026 on, `null` before.
 
 `rss/<level>-<id>.xml`
 : RSS 2.0 feed of one entity, one item per month (newest first): value,
@@ -291,16 +359,27 @@ results, CSV and Excel exports stay in the pipeline repository.
 `benchmarks.json`
 : values 0–100 with one decimal; per level and series (`overall`, `cat:<category>`, `chk:<check>`, `mail`,
   `blk:<layer>.<block>`): with at least 40 entities the best 5 % by rank,
-  `{"mode": "top", "share": 0.05, "value": <lowest in the group>, "mean": …, "group": n, "examples": [keys]}`;
-  otherwise the single best, `{"mode": "best", "value": …, "examples": [key]}`.
+  `{"mode": "top", "share": 0.05, "value": <lowest in the group>, "mean": …, "group": n, "examples": [keys], "n": …}`;
+  otherwise the single best, `{"mode": "best", "value": …, "examples": [key], "n": …}`.
+  `n` is the number of entities of the level with a value in the series
+  (the ranked population); `examples` lists up to 5 keys of the group.
+  Series without any value are left out.
 
 `entities/<level>-<id>.json`
-: one entity: `key`, `kind`, `id`, `name`, `canton`, `domains`, `uid`,
+: one entity: `schema`, `key`, `kind`, `id`, `name`, `canton`, `domains`, `uid`,
   `uid_name`, `sector`, `subsector`, `place`;
   `posture` (`overall`, `categories`, `lights`, `checks` with
   pass/partial/fail/assessed, `resources`, `knockouts`, `distribution`);
-  `mail` (`overall`, `checks`, `domains`, `detail` per domain; each detail
-  check `{"check", "status", "value", "src"}`, `src` the DNS query the value
+  `lights` `{"overall", "ownership", "sovereignty", "security", "privacy"}`
+  the traffic-light colour of each value (`green` from `cfg.green`, `yellow`
+  from `cfg.yellow`, else `red`; `none` for a `null` value), `{}` without
+  rated resources; `distribution` `{"green", "yellow", "red", "none"}` the
+  number of rated resources per colour of their `overall`, `{}` without
+  rated resources;
+  `mail` (`overall`, `checks`, `domains`, `detail` per domain
+  `{"domain", "overall", "checks"}` with `overall` the mail value of the
+  domain (0–100 or `null`); each detail
+  check `{"check", "status", "value", "src"}`, `value` a string, `src` the DNS query the value
   was read from, `null` for `mail.starttls`);
   `src` where the entity's values come from: `{"evidence"` (path of the
   evidence file of its hosts), `"checks"`, `"scores"`, `"aggregation"`,
@@ -308,7 +387,18 @@ results, CSV and Excel exports stay in the pipeline repository.
   checks, turn them into scores and combine hosts into the entity's values);
   `layers` (`{layer: {block: {"v", "m", "n"}}}`, same blocks as `model`);
   `dependencies` (see below); `stack`
-  (TLD, DNS, hosting, CA, root); `no_data` (reason when unrated; closed
+  `{"tld", "dns", "host", "ca", "root", "dnssec"}`: `tld` the top-level
+  domains of the entity's domains, `dns` `[[operator, country], …]` (up to
+  4 network operators of its name servers), `host` `[[country, n], …]` (up
+  to 4 countries of the networks serving its hosts in use, with the number
+  of hosts), `ca` `[[name, country, n], …]` (up to 4 issuing CAs with the
+  country of the controlling company and the number of hosts; `name` `""`
+  for hosts with no certificate from Certificate Transparency or the live
+  measurement, `Unknown CA` for an issuer not in the CA register), `root`
+  `[["owner (CC)", n], …]` (up to 4 owners of the root CAs of its hosts in
+  use, with the number of hosts; the country written as in MV-3), `dnssec` (true when at
+  least one of its zones is DNSSEC-signed); a country is an ISO code, or
+  `""` where unknown; `no_data` (reason when unrated; closed
   enumeration, section «Closed enumerations»);
   `ct_stale` (true when Certificate Transparency failed for at least one
   domain and its hosts and certificates come from the previous snapshot;
@@ -318,7 +408,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   was missing; all values of the entity are those of the snapshot of that
   date, not of this snapshot);
   `hosts` (`host`, `overall`, `cats`, `status`, `critical`, `knockout`,
-  `unreachable`).
+  `unreachable`); `cats` the four category values of the host in the order
+  ownership, sovereignty, security, privacy (0–100 or `null`).
   `plan` (Phase 3, not shown on the site before the good practice is
   approved): `{"base", "target", "target_kind": "benchmark", "goal": null,
   "proposed_value", "reaches", "items": [{"check", "hosts", "sample",
@@ -344,11 +435,13 @@ results, CSV and Excel exports stay in the pipeline repository.
   (`sov.hosting`; mail: `mail.mx`), `identity` (`own.identity`; mail:
   `mail.dmarc`): `{"check", "status", "value", "count": {"pass", "partial",
   "fail"}}`, where `status` and `value` are those of `host` and `count`
-  covers all hosts of the kind; `null` where no check applies. Seals and
+  covers all hosts of the kind; `value` is a string, `null` where `status` is
+  `null`; every service carries all five functions, the cell `null` where no
+  check applies (for `mail`: `resolve` and `registrar`). Seals and
   time stamps are not measurable from outside and have no cell.
   `uses`: the services of the building blocks the entity uses,
   `[{"id", "service", "block", "role", "env", "evidence", "service_posture",
-  "service_hosts"}]`; `service_posture` is the posture value (`overall`) of
+  "service_hosts"}]`, `evidence` as in `users_list`; `service_posture` is the posture value (`overall`) of
   the service, shown beside the entity's own value as part of its supply
   chain, never part of it (decision 23.11.2026); `id` is the implementation `id` (page `#/dienst/<id>`).
   Besides the roles of `users_list`, two roles come from the data exchange
@@ -406,14 +499,22 @@ login the entity runs itself, the country of the network that serves it
 | `idp` | `[[name, country], …]` | login provider (redirect of a start page to a known provider, a login path such as `/adfs/ls`, or sign-in on another host of the entity: «Eigener Login») |
 | `cloud` | `[[name, country, n_hosts], …]` | cloud and hosting per host in use (CNAME, else network), at most 12 |
 | `apps` | `{type: n_hosts}` | type of service from the host name |
-| `via` | `[{"part", "provider", "name", "ev": [[kind, where, what], …]}, …]` | what each provider in `mail`, `send`, `saas`, `idp` was recognised by, at most two proofs each |
+| `via` | `[{"part", "provider", "name", "ev": [[kind, where, what], …]}, …]` | what each provider in `mail`, `send`, `saas`, `idp` was recognised by, at most two proofs each; and login hints (`idp_hint`) |
 
-`via`: `part` is one of the parts above, `provider` the key in
+`via`: `part` (closed enumeration) is one of `mail`, `send`, `saas`, `idp`
+or `idp_hint`; `provider` the key in
 `config/stack.toml` (stable; the later provider directory uses it), `name` as
-in the part. `kind` is one of `mx`, `spf`, `txt`, `dkim`, `cname`,
-`redirect`, `path`; `where` the domain, DNS name or host that showed it;
+in the part. `idp_hint`: a login provider (`kind` `idp` in
+`config/stack.toml`) named as a host in the Content-Security-Policy of a
+start page of the entity (directives `form-action`, `frame-src`,
+`child-src`, `connect-src`), other than a provider the host belongs to
+itself; a hint of use, not a proof: it is not entered in `idp`, its `name`
+need not occur in any part, and it is not counted as a dependency.
+`kind` (closed enumeration) is one of `mx`, `spf`, `txt`, `dkim`, `cname`,
+`redirect`, `path`, `csp` (`csp` only with `idp_hint`); `where` the domain, DNS name or host that showed it;
 `what` the matched value (MX host, SPF include, CNAME or DKIM target,
-redirect target, `host/path` of a login). For TXT records only the name of
+redirect target, `host/path` of a login, the host named in the
+Content-Security-Policy). For TXT records only the name of
 the record (`atlassian-domain-verification`), never the token. Verifications
 for web tools (search console, ad accounts) are not dependencies and do not
 appear.
@@ -432,7 +533,10 @@ applications, no value). Defined in `config/model.toml`: `checks` = share of hos
 Trust & Sovereignty Posture checks (pass 1, partial ½); `mail` = the mail value of
 the entity as rated (docs/RATING.md, Mail: weighted checks per domain, mean of
 the domains; decision 24.11.2026, before that the unweighted share of checks); `deps` = share of Swiss providers among the
-dependencies found; `none` = not measured yet.
+dependencies found; `none` = not measured yet. Every block carries `v`,
+`m` and `n`, with `n` the number of objects the value rests on (hosts for
+`checks`, mail domains for `mail`, providers or hosts for `ch_share`,
+applications for `count`); for `none`, `v` is `null` and `n` is `0`.
 
 ## Missing and unknown values
 
@@ -458,12 +562,16 @@ per field as follows. «–» means the kind cannot occur for the field.
 | Check value (evidence `chk[2]`, mail `value`, service cell `value`) | `""` (cell: `null`) | `""` (cell: `null`) | `""`, or the known part (MV-3) | text of the error as `value` or `detail` |
 | `hosts[].knockout` | `null` | `null` | `null` | – |
 | evidence `ips[i][1..3]` (ASN, AS name, country) | – | `""` | `""` | `""` |
-| evidence `cert` | `null` (no certificate in CT) | `null` | `cert.val` `"unknown"`; `cert.org` `""` | – |
+| evidence `cert` | `null` (no certificate in CT and none served) | `null` | `cert.val` `"unknown"`; `cert.org` `""`; `cert.src`, `cert.id`, `cert.exp` `""` (no certificate in CT, the served one known) | – |
 | `canton` | `null` (levels `federal`, `office`) | – | – | – |
 | `uid`, `uid_name` | – | `null` | `null` | – |
-| `sector`, `subsector`, `place` | `null` (levels other than `organisation`) | `null` | `null` | – |
+| `sector`, `subsector`, `place` | `null` (levels other than `organisation` and `education`) | `null` | `null` | – |
 | `carried_from` | `null` (entity measured in this snapshot) | – | – | – |
 | `layers.*.*` with `m` `none` | – | `v` `null` | – | – |
+
+The text values `canton`, `uid`, `uid_name`, `sector`, `subsector` and
+`place` of `entities/*.json` and the corresponding cells of `index.json`
+shall not be the empty string; a missing value is `null`.
 
 A score of `0` is a measured value (no check met, or a knock-out); it shall
 not represent a missing value. The check status `n/a` combines not
@@ -500,11 +608,35 @@ values are kept as emitted (they are identifiers, not text).
 | Check status letter (`hosts[].status`, one per check in `meta.json` `check_order`) | `p`, `h`, `f`, `-` | pass, partial, fail, n/a |
 | Service cell `status` (`services[].cells.*`) | `pass`, `partial`, `fail`, `null` | `null`: the shown host has no assessable result |
 | `m` in `overview.json` cells | `share`, `count`, `none` | `share`: object-weighted share 0–100; `count`: number of objects, `v` `null`; `none`: not measured, `v` `null` |
-| `m` in `entities/*.json` `layers` | `checks`, `mail`, `ch_share`, `count`, `none` | `checks`: share of hosts meeting the block's checks; `mail`: mail value of the entity; `ch_share`: share of Swiss providers among the dependencies found; `count`: number of applications, `v` `null`; `none`: not measured, `v` `null` |
+| `m` in `entities/*.json` `layers` | `checks`, `mail`, `ch_share`, `count`, `none` | `checks`: share of hosts meeting the block's checks; `mail`: mail value of the entity; `ch_share`: share of Swiss providers among the dependencies found; `count`: number of applications, `v` `null`; `none`: not measured, `v` `null`, `n` `0` |
+| `part` in `dependencies.via` | `mail`, `send`, `saas`, `idp`, `idp_hint` | section «Dependencies» |
+| `kind` of a proof in `dependencies.via[].ev` | `mx`, `spf`, `txt`, `dkim`, `cname`, `redirect`, `path`, `csp` | section «Dependencies» |
+| evidence `cert.src` | `crtsh`, `certspotter`, `""` | `""`: no certificate of the host in Certificate Transparency |
+| `usage.unit` (`infrastructure.json`) | `participants`, `entries`, `holders` | entry `infrastructure.json` |
+| register service `kind` (`infrastructure.json`) | `certificates`, `remote_qscd`, `timestamp`, `delivery`, `vlei`, `swiyu` | entry `infrastructure.json` |
 
 The two `m` enumerations are distinct: an overview cell aggregates entities
 and states only whether `v` is a share, a count or absent.
 
 Conformity: `tests/test_contract_values.py` checks the published output
-against MV-3 and this table.
+against MV-3 and this table. The JSON Schemas in `docs/schema/` (one per file
+type, draft 2020-12, identical in both repositories) are the machine-readable
+form of this document; `tools/check_repo.py` (`check_schemas`) validates every
+published file against them (BL-032). Where this document and a schema differ,
+this document prevails and the schema is corrected.
+
+## Change record
+
+| Date | Section | Change | Kind |
+| --- | --- | --- | --- |
+| 2026-12-08 | «Measures per building block», «Closed enumerations» | Every block carries `n`; for `none` `n` is `0` (the producer omitted `n`) | normative |
+| 2026-12-08 | `entities`, `services` | Every service carries all five functions; `resolve` and `registrar` of `mail` are `null` (the producer omitted them) | normative |
+| 2026-12-08 | MV-2; `entities`, `index.json` | A missing `canton`, `uid`, `uid_name`, `sector`, `subsector`, `place` is `null`, never `""` (the producer emitted `""`) | normative |
+| 2026-12-08 | MV-2 | `sector`, `subsector`, `place` apply to `organisation` and `education` (contradiction with the entry `index.json` resolved) | clarification |
+| 2026-12-08 | `evidence` | `cert` is `null` without any certificate data (the producer emitted an object of empty values); `cert.src` `""` defined; `iss`, `org`, `val` from the served certificate where one was served; `at` and `served[].src` `null`; types of the check `value` | normative (`cert` `null`), clarification (rest) |
+| 2026-12-08 | «Dependencies», «Closed enumerations» | `via` part `idp_hint` and proof kind `csp` | clarification |
+| 2026-12-08 | `meta.json` | Translations: languages `de`, `fr`, `it`, `en` and where each occurs (source texts English since 27.11.2026); members of `cfg` and `model` | clarification |
+| 2026-12-08 | `infrastructure.json` | `usage.unit` `holders`; sedex and I14Y `summary` and tile `detail`; register service kinds `delivery`, `vlei`, `swiyu`; missing register `uid` is `null` (the producer emitted `""` for swiyu); `src` of evidence `null` for observed kinds | clarification; normative for `uid` |
+| 2026-12-08 | `entities` | `schema`; `posture.lights`, `posture.distribution`; `mail.detail[].domain`, `.overall`; `stack` (members; unknown country `""`, the producer's `??` no longer published); `hosts[].cats`; `uses[].evidence` | clarification; normative for `stack` country |
+| 2026-12-08 | `uid/<digits>.json`, `places.json`, `providers.json`, `governance.json`, `benchmarks.json` | `null` for `town`, `canton`, `bfs`, `lei`, `hr`; BFS numbers are strings; `operator` `null`; `canton` `null` for federal law; `n` in benchmarks | clarification |
 

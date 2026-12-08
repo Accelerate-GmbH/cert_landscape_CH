@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "meta.schema.json",
+  "title": "meta.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `meta.json`.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "built": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "data_generated": {
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "cfg": {
+      "type": "object",
+      "properties": {
+        "category_weights": {
+          "type": "object",
+          "properties": {
+            "ownership": {
+              "type": "number"
+            },
+            "sovereignty": {
+              "type": "number"
+            },
+            "security": {
+              "type": "number"
+            },
+            "privacy": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "ownership",
+            "sovereignty",
+            "security",
+            "privacy"
+          ],
+          "additionalProperties": false
+        },
+        "checks": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/checkId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "critical_resource_weight": {
+          "type": "number"
+        },
+        "green": {
+          "type": "number"
+        },
+        "yellow": {
+          "type": "number"
+        },
+        "min_orgs_per_sector": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_scts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "points": {
+          "type": "object",
+          "properties": {
+            "pass": {
+              "type": "number"
+            },
+            "partial": {
+              "type": "number"
+            },
+            "fail": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "pass",
+            "partial",
+            "fail"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "category_weights",
+        "checks",
+        "critical_resource_weight",
+        "green",
+        "yellow",
+        "min_orgs_per_sector",
+        "min_scts",
+        "points"
+      ],
+      "additionalProperties": false,
+      "description": "Rating weights and thresholds (members of [trust_posture] in config/settings.toml)."
+    },
+    "check_order": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/checkId"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "layer": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "group": {
+                "type": "string",
+                "minLength": 1
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "checks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/checkId"
+                      }
+                    },
+                    "mail": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/checkId"
+                      }
+                    },
+                    "deps": {
+                      "enum": [
+                        "cloud",
+                        "saas",
+                        "idp",
+                        "apps"
+                      ]
+                    },
+                    "none": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "oneOf": [
+                    {
+                      "required": [
+                        "checks"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "mail"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "deps"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "blocks"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "benchmark": {
+          "type": "object",
+          "properties": {
+            "top_share": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "min_group": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "top_share",
+            "min_group"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "layer",
+        "benchmark"
+      ],
+      "additionalProperties": false
+    },
+    "counts": {
+      "$ref": "common.schema.json#/$defs/levelCounts"
+    },
+    "months": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/month"
+      }
+    },
+    "run": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "complete": {
+              "type": "boolean"
+            },
+            "batches_expected": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "batch_sources": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "override": {
+              "type": "object",
+              "properties": {
+                "missing": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "carried_from": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "common.schema.json#/$defs/date"
+                  }
+                },
+                "carry_run": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "missing",
+                "carried_from",
+                "carry_run"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "complete",
+            "batches_expected",
+            "batch_sources"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mail_weights": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/checkId"
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "checked": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "rating": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https?://"
+            },
+            "i18n": {
+              "$ref": "common.schema.json#/$defs/i18n"
+            }
+          },
+          "required": [
+            "title",
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "checks": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/checkId"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^https?://"
+                },
+                "i18n": {
+                  "$ref": "common.schema.json#/$defs/i18n"
+                }
+              },
+              "required": [
+                "title",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "use": {
+                "type": "string",
+                "minLength": 1
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/blockKey"
+                }
+              },
+              "i18n": {
+                "$ref": "common.schema.json#/$defs/i18n"
+              }
+            },
+            "required": [
+              "title",
+              "url",
+              "use",
+              "blocks"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "checked",
+        "rating",
+        "checks",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "built",
+    "data_generated",
+    "cfg",
+    "check_order",
+    "model",
+    "counts",
+    "months",
+    "run",
+    "mail_weights",
+    "sources"
+  ],
+  "additionalProperties": false
+}

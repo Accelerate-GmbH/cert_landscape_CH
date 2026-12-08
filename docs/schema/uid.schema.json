@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "uid.schema.json",
+  "title": "uid/<digits>.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `uid/<digits>.json`.",
+  "type": "object",
+  "properties": {
+    "uid": {
+      "type": "string",
+      "pattern": "^CHE-[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "town": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "canton": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/canton"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bfs": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lei": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hr": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checked": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "src": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "measured": {
+      "type": "boolean"
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "entity"
+              },
+              "key": {
+                "$ref": "common.schema.json#/$defs/key"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "level": {
+                "$ref": "common.schema.json#/$defs/level"
+              },
+              "value": {
+                "$ref": "common.schema.json#/$defs/scoreOrNull"
+              }
+            },
+            "required": [
+              "kind",
+              "key",
+              "name",
+              "level",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "provider"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "provider_kind": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "name",
+              "provider_kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "zertes",
+                  "delivery"
+                ]
+              },
+              "block": {
+                "$ref": "common.schema.json#/$defs/blockKey"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "services": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "kind": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "since": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "kind",
+                    "since"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "block",
+              "name",
+              "services"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "swiyu"
+              },
+              "block": {
+                "$ref": "common.schema.json#/$defs/blockKey"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "env": {
+                "enum": [
+                  "production",
+                  "sandbox"
+                ]
+              },
+              "did": {
+                "type": "string",
+                "minLength": 1
+              },
+              "src": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "state_actor": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "block",
+              "name",
+              "env",
+              "did",
+              "src",
+              "state_actor"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "uid",
+    "name",
+    "town",
+    "canton",
+    "bfs",
+    "lei",
+    "hr",
+    "checked",
+    "src",
+    "measured",
+    "roles"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "places.schema.json",
+  "title": "places.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `places.json`.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "places": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/key"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "places"
+  ],
+  "additionalProperties": false
+}
