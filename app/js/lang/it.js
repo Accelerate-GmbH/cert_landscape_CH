@@ -575,6 +575,8 @@ export default {
   gov_for_block: "Basi legali",
   loading: "Caricamento …",
   load_error: "Non è stato possibile caricare i dati ({e}).",
+  version_unsupported: "I dati pubblicati sono di una versione che questa pagina non può visualizzare (trovata: {v}).",
+  version_unknown: "sconosciuta",
   uid_title: "Iscrizione nel registro IDI",
   bar_label: "valore proprio {o}, {b} {v}",
   nav_start: "Panoramica",

@@ -329,3 +329,4 @@ table.reg[data-regtable] td:nth-child(8) { min-width: 180px; }
 .fbbtn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .fbbtn:hover, .fbbtn:focus-visible { filter: brightness(1.1); }
 @media print { .fbbtn, .fb { display: none !important; } }
+.notice { border-left: 4px solid var(--bad); padding: .6em .9em; }

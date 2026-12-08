@@ -58,6 +58,12 @@ async function route() {
   const r = parse();
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === r.name));
   view.innerHTML = `<p class="muted">${esc(t("loading"))}</p>`;
+  // no data view for data of a version this page cannot display (ADR-024, item 8)
+  const c = await data.compat();
+  if (!c.ok) {
+    view.innerHTML = `<p class="notice" role="alert" id="version-notice">${esc(t("version_unsupported", { v: c.found || t("version_unknown") }))}</p>`;
+    return;
+  }
   try {
     if (r.sub === "report") await report.render(view, r.params, roleSel.value);
     else if (r.sub === "plan") await plan.render(view, r.params);
@@ -83,7 +89,7 @@ window.addEventListener("hashchange", route);
 const q = document.getElementById("q"), sugg = document.getElementById("sugg");
 let rows = [], active = -1;
 const norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-data.index().then((ix) => { rows = ix.rows.map((r) => [...r, norm(r[1] + " " + (r[4] || ""))]); });
+data.compat().then((c) => c.ok && data.index()).then((ix) => { if (!ix) return; rows = ix.rows.map((r) => [...r, norm(r[1] + " " + (r[4] || ""))]); });
 function show(list) {
   sugg.innerHTML = list.map((r, i) => `<li role="option" id="s${i}" data-key="${esc(r[0])}"${i === active ? ' aria-selected="true"' : ""}>
     <b>${esc(r[1])}</b> <span class="muted">${esc(LEVEL_ONE[r[0].split(":")[0]])}${r[2] ? " · " + esc(r[2]) : ""}${r[5] ? " · " + esc(r[0].startsWith("education:") ? t("edu_" + r[5]) : r[5]) : ""}</span></li>`).join("");
@@ -112,5 +118,5 @@ sugg.addEventListener("mousedown", (ev) => { const li = ev.target.closest("li");
 function go(key) { q.value = ""; current = []; show([]); location.hash = `#/org/${encodeURIComponent(key)}`; }
 
 let asof = "";
-data.meta().then((m) => { asof = (m.data_generated || "").slice(0, 10); document.getElementById("asof").textContent = asof; });
+data.compat().then((c) => c.ok && data.meta()).then((m) => { if (!m) return; asof = (m.data_generated || "").slice(0, 10); document.getElementById("asof").textContent = asof; });
 route();

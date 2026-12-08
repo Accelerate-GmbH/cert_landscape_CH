@@ -575,6 +575,8 @@ export default {
   gov_for_block: "Legal bases",
   loading: "Loading …",
   load_error: "The data could not be loaded ({e}).",
+  version_unsupported: "The published data are of a version this page cannot display (found: {v}).",
+  version_unknown: "unknown",
   uid_title: "Entry in the UID register",
   bar_label: "own value {o}, {b} {v}",
   nav_start: "Overview",

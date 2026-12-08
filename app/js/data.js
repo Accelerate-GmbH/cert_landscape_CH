@@ -15,6 +15,25 @@ async function get(path) {
 }
 
 export const meta = () => get("meta.json");
+
+// Data-contract MAJOR versions this frontend renders (docs/adr/ADR-024.md, item 6
+// in the private repository; docs/DATA_CONTRACT.md, entry meta.json).
+export const SUPPORTED_MAJOR = [2];
+const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+// Compatibility of a parsed meta.json: the MAJOR comes from versions.contract,
+// or from the integer schema where that member is absent or malformed (item 7).
+// Unknown MINOR and PATCH of a supported MAJOR are rendered (item 9).
+export function check(m) {
+  const v = m && m.versions && m.versions.contract;
+  const sv = typeof v === "string" && SEMVER.test(v) ? v : null;
+  const major = sv ? Number(sv.split(".")[0]) : (m && Number.isInteger(m.schema) ? m.schema : null);
+  return { ok: major !== null && SUPPORTED_MAJOR.includes(major), found: sv || (major !== null ? String(major) : null) };
+}
+
+// A meta.json that cannot be loaded or parsed is not renderable (item 8).
+export const assess = (p) => Promise.resolve(p).then(check, () => ({ ok: false, found: null }));
+export const compat = () => assess(meta());
 export const overview = () => get("overview.json");
 export const benchmarks = () => get("benchmarks.json");
 export const index = () => get("index.json");

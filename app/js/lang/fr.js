@@ -575,6 +575,8 @@ export default {
   gov_for_block: "Bases légales",
   loading: "Chargement …",
   load_error: "Les données n'ont pas pu être chargées ({e}).",
+  version_unsupported: "Les données publiées sont d'une version que cette page ne peut pas afficher (trouvée : {v}).",
+  version_unknown: "inconnue",
   uid_title: "Inscription au registre IDE",
   bar_label: "valeur propre {o}, {b} {v}",
   nav_start: "Vue d'ensemble",
