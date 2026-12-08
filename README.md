@@ -26,8 +26,11 @@ This repository holds no data. Data collection, rating and all results are
 maintained in a separate, non-public repository. After every monthly run it
 starts the workflow `publish map` here, which reads the files the website
 loads from that repository at build time and deploys them with the code from
-`main` to GitHub Pages; nothing of it is committed here. `publish map` and the
-Dependabot rule for its actions are the only automation kept here. The git
+`main` to GitHub Pages; nothing of it is committed here. Further workflows
+here: `feedback intake` (writes a contribution from the radar's feedback form
+to the non-public repository with the secret `REPO_TOKEN`) and `footer
+cleanup` (edits issue and pull-request texts); Dependabot keeps the actions
+current. The git
 history of this repository up to 21 November 2026 still contains the earlier
 pipeline and its output.
 
