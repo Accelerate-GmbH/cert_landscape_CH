@@ -45,7 +45,7 @@ if (/^https?:\/\//.test(ARG)) {
 
 const ORIGIN = new URL(BASE).origin;
 const CODE = /\b(own|sov|sec|prv|mail)\.[a-z0-9]+\b/g;
-const KEY = /\b[a-z]{2,8}_[a-z]{2,}(?:_[a-z]+)*\b/g;
+const KEY = /(?<![.\w])[a-z]{2,8}_[a-z]{2,}(?:_[a-z]+)*\b/g;
 const browser = await chromium.launch();
 const results = [];
 for (const j of journeys) {
@@ -83,10 +83,10 @@ for (const j of journeys) {
   const skip = (k) => (ignore?.tokens || []).some((x) => k.startsWith(x));
   const keys = [...new Set((text.match(KEY) || []).filter((k) => !skip(k)))];
   const hints = [];
-  if (failed && j.target && j.proposal) hints.push(`Vorschlag umsetzen: ${j.proposal}`);
+  if (failed && j.target && j.proposal) hints.push(`Implement the proposal: ${j.proposal}`);
   if (foreign.length) hints.push(`Requests to other origins (${foreign.length}): ${[...new Set(foreign.map((u) => new URL(u).origin))].join(", ")}; serve them from the site.`);
   else if (failed && !j.target) hints.push(`Journey breaks at step ${failed.step}; check the view or the selector.`);
-  if (errors.length) hints.push(`Fehler im Browser beheben: ${errors[0]}`);
+  if (errors.length) hints.push(`Fix the browser error: ${errors[0]}`);
   if (who.max_clicks && clicks > who.max_clicks) hints.push(`Shorten the journey: ${clicks} clicks, at most ${who.max_clicks} for this group.`);
   if (who.role === "lay" && codes.length) hints.push(`Replace abbreviations in the lay view by names: ${codes.slice(0, 4).join(", ")}.`);
   if (keys.length) hints.push(`Untranslated text keys (${who.lang}): ${keys.slice(0, 4).join(", ")}.`);
