@@ -575,6 +575,8 @@ export default {
   "gov_for_block": "Rechtsgrundlagen",
   "loading": "Lade …",
   "load_error": "Die Daten konnten nicht geladen werden ({e}).",
+  "version_unsupported": "Die veröffentlichten Daten haben eine Version, die diese Seite nicht anzeigen kann (gefunden: {v}).",
+  "version_unknown": "unbekannt",
   "uid_title": "Eintrag im UID-Register",
   "bar_label": "eigener Wert {o}, {b} {v}",
   "nav_start": "Überblick",

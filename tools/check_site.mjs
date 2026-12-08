@@ -12,6 +12,7 @@
 // requests anything from another origin (script, link, img, iframe, source, CSS url(),
 // fetch(), import(), Worker, src/href assignments): the site loads nothing from third
 // parties when a page is opened (project rule; BL-015). Links (<a href>) are not requests.
+// The data-contract version check of app/js/data.js refuses unsupported versions (ADR-024).
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
@@ -168,6 +169,36 @@ for (const f of files) {
   if (/\.(png|jpg|gz|xlsx)$/.test(f)) continue;
   const text = fs.readFileSync(path.join(ROOT, f), "utf8");
   if (word.test(text) || word.test(f)) fail(`${f}: names an AI tool`);
+}
+
+// 8. version check of the data contract (docs/adr/ADR-024.md of the private repository):
+// the published meta.json is renderable; unsupported, missing or unparsable versions are refused.
+{
+  const d = await import(path.join(ROOT, "app/js/data.js"));
+  const pubMeta = JSON.parse(fs.readFileSync(path.join(PUB, "v2", "meta.json"), "utf8"));
+  const cases = [
+    ["published meta.json", pubMeta, true],
+    ["supported MAJOR", { schema: 2, versions: { contract: "2.1.0" } }, true],
+    ["unknown MINOR and PATCH", { schema: 2, versions: { contract: "2.9.7" } }, true],
+    ["unknown members ignored", { schema: 2, versions: { contract: "2.1.0", other: "x" }, extra: 1 }, true],
+    ["versions absent, schema 2", { schema: 2 }, true],
+    ["versions malformed, schema 2", { schema: 2, versions: { contract: "2.1" } }, true],
+    ["unsupported MAJOR", { schema: 3, versions: { contract: "3.0.0" } }, false],
+    ["versions absent, schema 3", { schema: 3 }, false],
+    ["no version at all", {}, false],
+    ["meta.json not an object", null, false],
+  ];
+  for (const [name, m, ok] of cases) if (d.check(m).ok !== ok) fail(`version check: ${name}: expected ${ok ? "render" : "notice"}`);
+  if (d.check({ schema: 3, versions: { contract: "3.0.0" } }).found !== "3.0.0") fail("version check: notice does not name the version found");
+  for (const [name, p] of [["missing meta.json", Promise.reject(new Error("meta.json: 404"))],
+                           ["unparsable meta.json", Promise.reject(new SyntaxError("Unexpected token"))]]) {
+    const r = await d.assess(p);
+    if (r.ok || r.found !== null) fail(`version check: ${name}: expected notice with version «unknown»`);
+  }
+  for (const l of LANGS) {
+    const txt = (await import(path.join(ROOT, `app/js/lang/${l}.js`))).default.ui || {};
+    if (!txt.version_unsupported || !txt.version_unsupported.includes("{v}") || !txt.version_unknown) fail(`app/js/lang/${l}.js: version notice text missing`);
+  }
 }
 
 for (const p of problems) console.log("✗", p);

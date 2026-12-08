@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2)
+# Public data for the web app (schema 2, version 2.1.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -21,7 +21,7 @@ results, CSV and Excel exports stay in the pipeline repository.
 ## Files
 
 `meta.json`
-: `schema`, `built`, `data_generated`, `cfg` (rating weights and thresholds),
+: `schema`, `versions`, `built`, `data_generated`, `cfg` (rating weights and thresholds),
   `check_order`, `model` (layers and benchmark from `config/model.toml`; levers, implementations and aspects only in `infrastructure.json`, after approval and with sources), `counts`
   per level, `months` (the months with a run, `YYYY-MM`, oldest first),
   `run` (completeness of the snapshot, docs/adr/ADR-020.md; `null` for
@@ -35,6 +35,15 @@ results, CSV and Excel exports stay in the pipeline repository.
   `{check: [{"title", "url"}]}` the standard or rule each check applies,
   `data` `[{"title", "url", "use", "blocks"}]` the data sources and the
   building blocks they feed).
+  `versions` (docs/adr/ADR-024.md) shall carry `contract`, `rating` and
+  `pipeline`, each a string MAJOR.MINOR.PATCH (Semantic Versioning 2.0.0):
+  the version of this contract (first line of this file), of the rating
+  rules (`rating_version` of `config/settings.toml`) and of the pipeline
+  (`pyproject.toml`). `schema` shall equal the MAJOR of `contract`. A consumer
+  shall not render data of a contract MAJOR it does not support, shall take the
+  MAJOR from `schema` where `versions.contract` is absent or malformed, and
+  shall render an unknown MINOR or PATCH of a supported MAJOR and ignore
+  members it does not know.
   `cfg` shall carry exactly the members of `[trust_posture]` in
   `config/settings.toml` that the rating uses: `category_weights`
   (`{category: weight}` for `ownership`, `sovereignty`, `security`,
@@ -627,16 +636,16 @@ this document prevails and the schema is corrected.
 
 ## Change record
 
-| Date | Section | Change | Kind |
-| --- | --- | --- | --- |
-| 2026-12-08 | «Measures per building block», «Closed enumerations» | Every block carries `n`; for `none` `n` is `0` (the producer omitted `n`) | normative |
-| 2026-12-08 | `entities`, `services` | Every service carries all five functions; `resolve` and `registrar` of `mail` are `null` (the producer omitted them) | normative |
-| 2026-12-08 | MV-2; `entities`, `index.json` | A missing `canton`, `uid`, `uid_name`, `sector`, `subsector`, `place` is `null`, never `""` (the producer emitted `""`) | normative |
-| 2026-12-08 | MV-2 | `sector`, `subsector`, `place` apply to `organisation` and `education` (contradiction with the entry `index.json` resolved) | clarification |
-| 2026-12-08 | `evidence` | `cert` is `null` without any certificate data (the producer emitted an object of empty values); `cert.src` `""` defined; `iss`, `org`, `val` from the served certificate where one was served; `at` and `served[].src` `null`; types of the check `value` | normative (`cert` `null`), clarification (rest) |
-| 2026-12-08 | «Dependencies», «Closed enumerations» | `via` part `idp_hint` and proof kind `csp` | clarification |
-| 2026-12-08 | `meta.json` | Translations: languages `de`, `fr`, `it`, `en` and where each occurs (source texts English since 27.11.2026); members of `cfg` and `model` | clarification |
-| 2026-12-08 | `infrastructure.json` | `usage.unit` `holders`; sedex and I14Y `summary` and tile `detail`; register service kinds `delivery`, `vlei`, `swiyu`; missing register `uid` is `null` (the producer emitted `""` for swiyu); `src` of evidence `null` for observed kinds | clarification; normative for `uid` |
-| 2026-12-08 | `entities` | `schema`; `posture.lights`, `posture.distribution`; `mail.detail[].domain`, `.overall`; `stack` (members; unknown country `""`, the producer's `??` no longer published); `hosts[].cats`; `uses[].evidence` | clarification; normative for `stack` country |
-| 2026-12-08 | `uid/<digits>.json`, `places.json`, `providers.json`, `governance.json`, `benchmarks.json` | `null` for `town`, `canton`, `bfs`, `lei`, `hr`; BFS numbers are strings; `operator` `null`; `canton` `null` for federal law; `n` in benchmarks | clarification |
-
+| Date | Section | Change | Kind | Version |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | «Measures per building block», «Closed enumerations» | Every block carries `n`; for `none` `n` is `0` (the producer omitted `n`) | normative | 2.1.0 |
+| 2026-12-08 | `entities`, `services` | Every service carries all five functions; `resolve` and `registrar` of `mail` are `null` (the producer omitted them) | normative | 2.1.0 |
+| 2026-12-08 | MV-2; `entities`, `index.json` | A missing `canton`, `uid`, `uid_name`, `sector`, `subsector`, `place` is `null`, never `""` (the producer emitted `""`) | normative | 2.1.0 |
+| 2026-12-08 | MV-2 | `sector`, `subsector`, `place` apply to `organisation` and `education` (contradiction with the entry `index.json` resolved) | clarification | 2.1.0 |
+| 2026-12-08 | `evidence` | `cert` is `null` without any certificate data (the producer emitted an object of empty values); `cert.src` `""` defined; `iss`, `org`, `val` from the served certificate where one was served; `at` and `served[].src` `null`; types of the check `value` | normative (`cert` `null`), clarification (rest) | 2.1.0 |
+| 2026-12-08 | «Dependencies», «Closed enumerations» | `via` part `idp_hint` and proof kind `csp` | clarification | 2.1.0 |
+| 2026-12-08 | `meta.json` | Translations: languages `de`, `fr`, `it`, `en` and where each occurs (source texts English since 27.11.2026); members of `cfg` and `model` | clarification | 2.1.0 |
+| 2026-12-08 | `infrastructure.json` | `usage.unit` `holders`; sedex and I14Y `summary` and tile `detail`; register service kinds `delivery`, `vlei`, `swiyu`; missing register `uid` is `null` (the producer emitted `""` for swiyu); `src` of evidence `null` for observed kinds | clarification; normative for `uid` | 2.1.0 |
+| 2026-12-08 | `entities` | `schema`; `posture.lights`, `posture.distribution`; `mail.detail[].domain`, `.overall`; `stack` (members; unknown country `""`, the producer's `??` no longer published); `hosts[].cats`; `uses[].evidence` | clarification; normative for `stack` country | 2.1.0 |
+| 2026-12-08 | `meta.json` | `versions` (contract, rating rules, pipeline) and the consumer behaviour of docs/adr/ADR-024.md; version stated in the first line | normative (additive) | 2.1.0 |
+| 2026-12-08 | `uid/<digits>.json`, `places.json`, `providers.json`, `governance.json`, `benchmarks.json` | `null` for `town`, `canton`, `bfs`, `lei`, `hr`; BFS numbers are strings; `operator` `null`; `canton` `null` for federal law; `n` in benchmarks | clarification | 2.1.0 |

@@ -8,6 +8,30 @@
     "schema": {
       "$ref": "common.schema.json#/$defs/schemaVersion"
     },
+    "versions": {
+      "type": "object",
+      "description": "docs/adr/ADR-024.md: versions of the data contract, the rating rules and the pipeline.",
+      "properties": {
+        "contract": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+        },
+        "rating": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+        },
+        "pipeline": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+        }
+      },
+      "required": [
+        "contract",
+        "rating",
+        "pipeline"
+      ],
+      "additionalProperties": false
+    },
     "built": {
       "$ref": "common.schema.json#/$defs/dateTime"
     },
@@ -419,7 +443,8 @@
     "months",
     "run",
     "mail_weights",
-    "sources"
+    "sources",
+    "versions"
   ],
   "additionalProperties": false
 }
