@@ -229,6 +229,9 @@
             "min_group": {
               "type": "integer",
               "minimum": 0
+            },
+            "tie_rule": {
+              "enum": ["all", "one"]
             }
           },
           "required": [

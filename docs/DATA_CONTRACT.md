@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.1.1)
+# Public data for the web app (schema 2, version 2.2.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -58,7 +58,7 @@ results, CSV and Excel exports stay in the pipeline repository.
   "checks" | "mail" | "deps" | "none"}]}]`, where a block carries exactly one
   of `checks` (check ids), `mail` (mail check ids), `deps` (`cloud`, `saas`,
   `idp` or `apps`) and `none` (`true`) (section «Measures per building
-  block»); `benchmark` `{"top_share", "min_group"}` (section
+  block»); `benchmark` `{"top_share", "min_group", "tie_rule"}` (`tie_rule` optional, `all` or `one`) (section
   `benchmarks.json`).
   Translations: an object with a text field can carry `i18n` `{lang:
   {field: text}}`. Language codes are `de`, `fr`, `it` and `en`; `i18n`
@@ -369,9 +369,12 @@ results, CSV and Excel exports stay in the pipeline repository.
 : values 0–100 with one decimal; per level and series (`overall`, `cat:<category>`, `chk:<check>`, `mail`,
   `blk:<layer>.<block>`): with at least 40 entities the best 5 % by rank,
   `{"mode": "top", "share": 0.05, "value": <lowest in the group>, "mean": …, "group": n, "examples": [keys], "n": …}`;
-  otherwise the single best, `{"mode": "best", "value": …, "examples": [key], "n": …}`.
+  otherwise the single best, `{"mode": "best", "value": …, "examples": [keys], "n": …}`.
   `n` is the number of entities of the level with a value in the series
-  (the ranked population); `examples` lists up to 5 keys of the group.
+  (the ranked population); `examples` lists up to 5 keys of the group. In mode
+  `best`, `examples` lists the entities that reach the highest value, ordered by
+  key, at most 5; with `tie_rule = "one"` in `config/model.toml` only the first
+  (tie rule provisional, docs/adr/ADR-027.md, P-05).
   Series without any value are left out.
 
 `entities/<level>-<id>.json`
@@ -654,3 +657,4 @@ this document prevails and the schema is corrected.
 | 2026-12-08 | `meta.json` | `versions` (contract, rating rules, pipeline) and the consumer behaviour of docs/adr/ADR-024.md; version stated in the first line | normative (additive) | 2.1.0 |
 | 2026-12-08 | `uid/<digits>.json`, `places.json`, `providers.json`, `governance.json`, `benchmarks.json` | `null` for `town`, `canton`, `bfs`, `lei`, `hr`; BFS numbers are strings; `operator` `null`; `canton` `null` for federal law; `n` in benchmarks | clarification | 2.1.0 |
 | 2026-12-08 | «Missing and unknown values» | In every published text value the local part of an e-mail address is replaced by «…» (e.g. DMARC `rua=mailto:…@example.ch`); the domain stays (project rule «never publish personal data»; THR-003 of the threat model) | clarification | 2.1.1 |
+| 2026-12-08 | `benchmarks.json` | Mode `best`: `examples` lists every entity reaching the highest value (at most 5, by key) instead of one; `meta.json` `model.benchmark.tie_rule` (optional) (tie rule, docs/adr/ADR-027.md P-05, provisional) | normative (relaxation; addition) | 2.2.0 |
