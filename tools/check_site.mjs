@@ -111,7 +111,10 @@ for (const [dir, file] of [["web", "index.html"], ["app", "index.html"]]) {
   const html = fs.readFileSync(path.join(ROOT, dir, file), "utf8");
   for (const [, ref] of html.matchAll(/(?:src|href)="([^":#?]+)(?:\?[^"]*)?"/g)) {
     if (ref.startsWith("http") || ref.startsWith("data/") || ref.startsWith("../") || ref.startsWith("#")) continue;
-    if (!fs.existsSync(path.join(ROOT, dir, ref))) fail(`${dir}/${file} references missing ${ref}`);
+    // the former map links /v2, which pages.yml builds from app/ (app/index.html)
+    const local = dir === "web" && ref.startsWith("v2/") ? path.join(ROOT, "app", ref.slice(3) || "index.html") : path.join(ROOT, dir, ref);
+    if (!fs.existsSync(local) || (fs.statSync(local).isDirectory() && !fs.existsSync(path.join(local, "index.html"))))
+      fail(`${dir}/${file} references missing ${ref}`);
   }
 }
 
