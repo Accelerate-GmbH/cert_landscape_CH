@@ -599,6 +599,11 @@ export default {
   "draft": "Entwurf v2",
   "footer_data": "Daten",
   "footer_old": "bisherige Karte",
+  "footer_terms": "Nutzung: CC BY 4.0",
+  "terms_title": "Nutzungsbedingungen",
+  "terms_text": "Werte, Daten und Grafiken dieser Website stehen unter der Lizenz",
+  "terms_attr": "Namensnennung bei Weiterverwendung: «Trust & Sovereignty Posture Radar, Accelerate GmbH», Link auf die Seite und Datum der Daten. Daten Dritter behalten ihre eigenen Lizenzen (NOTICE im öffentlichen Repository).",
+  "terms_nowarranty": "Keine Gewähr: Die Werte sind Messungen und Bewertungen ohne Gewähr für Richtigkeit oder Vollständigkeit.",
   "footer_method": "Methode und Quellen",
   "language": "Sprache"
  },

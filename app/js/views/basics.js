@@ -51,5 +51,7 @@ export async function render(el) {
     <section><h2>${esc(t("data_sources"))}</h2><div class="scroll"><table class="basics"><tbody>${sources}</tbody></table></div></section>
     ${inf.source ? `<section><h2>${esc(t("dpi_title"))}</h2><p>${esc(t("dpi_text"))} ${link(inf.source)}${(inf.aspect_sources || []).length ? " · " + inf.aspect_sources.map(link).join(" · ") : ""}</p></section>` : ""}
     <section><h2>${esc(t("limits_title"))}</h2><p>${esc(t("limits_text"))}</p></section>
-    <section><h2>${esc(t("raw_title"))}</h2><p>${esc(t("raw_text"))}</p></section>`;
+    <section><h2>${esc(t("raw_title"))}</h2><p>${esc(t("raw_text"))}</p></section>
+    <section id="terms"><h2>${esc(t("terms_title"))}</h2><p>${esc(t("terms_text"))} <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a></p>
+      <p class="muted small">${esc(t("terms_attr"))}</p><p class="muted small">${esc(t("terms_nowarranty"))}</p></section>`;
 }
