@@ -99,6 +99,13 @@
     },
     {
      "expect": ".block.red"
+    },
+    {
+     "outcome": ".verdict",
+     "match": "\\d"
+    },
+    {
+     "outcome": ".block.red"
     }
    ],
    "persona": "gemeinde"
@@ -115,6 +122,9 @@
     },
     {
      "expect": "table.deps a[href^='#/anbieter/']"
+    },
+    {
+     "outcome": "table.deps a[href^='#/anbieter/']"
     }
    ],
    "persona": "gemeinde"
@@ -131,6 +141,10 @@
     },
     {
      "expect": "table.cmp"
+    },
+    {
+     "outcome": "table.cmp",
+     "match": "\\d"
     }
    ],
    "persona": "gemeinde"
@@ -147,6 +161,10 @@
     },
     {
      "expect": ".report"
+    },
+    {
+     "outcome": ".report .sub",
+     "match": "\\d{1,2}\\.\\d{1,2}\\.\\d{4}"
     }
    ],
    "persona": "gemeinde"
@@ -169,6 +187,9 @@
     },
     {
      "expect": "#blkdetail tr.evrow"
+    },
+    {
+     "outcome": "#blkdetail tr.evrow a[href^='https://']"
     }
    ],
    "persona": "gemeinde"
@@ -182,9 +203,13 @@
     },
     {
      "expect": "svg.chmap"
+    },
+    {
+     "outcome": "svg.chmap path"
     }
    ],
-   "persona": "kanton"
+   "persona": "kanton",
+   "interview": "REQ-Q-009"
   },
   {
    "id": "K2",
@@ -195,6 +220,10 @@
     },
     {
      "expect": "a[href^='#/anbieter/']"
+    },
+    {
+     "outcome": "table.prov tbody tr",
+     "match": "%"
     }
    ],
    "persona": "kanton"
@@ -208,9 +237,13 @@
     },
     {
      "expect": "a[href^='#/org/office']"
+    },
+    {
+     "outcome": "a[href^='#/org/office']"
     }
    ],
-   "persona": "bund"
+   "persona": "bund",
+   "interview": "REQ-Q-009"
   },
   {
    "id": "B2",
@@ -227,6 +260,9 @@
     },
     {
      "expect": "[data-users-map]"
+    },
+    {
+     "outcome": "[data-users-map]"
     }
    ],
    "persona": "bund",
@@ -244,6 +280,10 @@
     },
     {
      "expect": "#blkdetail .bd-card"
+    },
+    {
+     "outcome": "#blkdetail .bd-card",
+     "match": "\\d"
     }
    ],
    "persona": "bund"
@@ -259,7 +299,8 @@
      "expect": "[data-provider-posture]"
     },
     {
-     "text": "Betrieb des Dienstes"
+     "outcome": "[data-provider-posture]",
+     "match": "\\d"
     }
    ],
    "persona": "privat"
@@ -279,6 +320,10 @@
     },
     {
      "expect": "table.cmp"
+    },
+    {
+     "outcome": "table.cmp",
+     "match": "\\d"
     }
    ],
    "persona": "privat"
@@ -291,7 +336,7 @@
      "go": "#/org/organisation:che-105-956-490"
     },
     {
-     "text": "Genutzte Dienste der Bausteine"
+     "outcome": "table[data-uses] tr"
     }
    ],
    "persona": "privat"
@@ -308,6 +353,10 @@
     },
     {
      "expect": "[data-provider-customers]"
+    },
+    {
+     "outcome": "[data-provider-customers]",
+     "match": "\\d"
     }
    ],
    "persona": "beschaffung"
@@ -323,7 +372,7 @@
      "expect": "[data-svc]"
     },
     {
-     "text": "Nutzung"
+     "outcome": "[data-svc-use]"
     }
    ],
    "persona": "beschaffung"
@@ -337,6 +386,10 @@
     },
     {
      "expect": "a[href^='#/anbieter/']"
+    },
+    {
+     "outcome": "table.prov tbody tr",
+     "match": "%"
     }
    ],
    "persona": "kritisch"
@@ -350,6 +403,10 @@
     },
     {
      "expect": "table.prov tbody tr"
+    },
+    {
+     "outcome": "table.prov tbody tr",
+     "match": "\\d"
     }
    ],
    "persona": "pki"
@@ -366,6 +423,9 @@
     },
     {
      "expect": "tr.evrow"
+    },
+    {
+     "outcome": "tr.evrow a[href^='https://']"
     }
    ],
    "persona": "fach"
@@ -379,6 +439,10 @@
     },
     {
      "expect": "main h1"
+    },
+    {
+     "outcome": "table.basics td.num",
+     "match": "\\d"
     }
    ],
    "persona": "fach"
@@ -392,9 +456,14 @@
     },
     {
      "expect": ".model"
+    },
+    {
+     "outcome": ".model",
+     "match": "\\d"
     }
    ],
-   "persona": "medien"
+   "persona": "medien",
+   "interview": "REQ-Q-010"
   },
   {
    "id": "M2",
@@ -411,6 +480,9 @@
     },
     {
      "expect": "[data-users-map]"
+    },
+    {
+     "outcome": "[data-users-map]"
     }
    ],
    "persona": "medien",
@@ -434,9 +506,13 @@
     },
     {
      "expect": ".verdict"
+    },
+    {
+     "outcome": ".verdict"
     }
    ],
-   "persona": "buerger"
+   "persona": "buerger",
+   "interview": "REQ-Q-012"
   },
   {
    "id": "U1",
@@ -450,6 +526,10 @@
     },
     {
      "expect": "[data-uid-page]"
+    },
+    {
+     "outcome": "[data-uid-page]",
+     "match": "CHE"
     }
    ],
    "persona": "privat",
@@ -467,6 +547,10 @@
     },
     {
      "expect": "[data-uid-page]"
+    },
+    {
+     "outcome": "[data-uid-page]",
+     "match": "CHE"
     }
    ],
    "persona": "privat",
@@ -481,6 +565,9 @@
     },
     {
      "expect": "#map .leaflet-interactive"
+    },
+    {
+     "outcome": "#map .leaflet-interactive"
     }
    ],
    "persona": "privat"

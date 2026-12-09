@@ -210,8 +210,8 @@ export async function render(el, params) {
   // the block lists its services; posture, use and map are on the page of each service
   const one = (i) => `<section class="imp" data-svc="${esc(i.id)}"><h3 class="imp-name"><a href="#/dienst/${encodeURIComponent(i.id)}">${esc(i.name)}</a></h3>${envBadge(i)}
       <p class="sub">${esc(tx(i, "operator") || "")}${i.role ? " · " + linkSwiyu(tx(i, "role"), i.id) : ""}</p>
-      <p><span class="muted">${esc(t("svc_posture"))}:</span> ${i.hosts ? `${dot(light(i.overall, cfg))} <b>${fmt(i.overall)}</b> ${esc(t("mean_of_hosts", { n: i.hosts }))}` : `<span class="muted">${esc(t("no_hosts"))}</span>`}</p>
-      <p><span class="muted">${esc(t("svc_use"))}:</span> ${users(i.users)}</p>
+      <p data-svc-posture><span class="muted">${esc(t("svc_posture"))}:</span> ${i.hosts ? `${dot(light(i.overall, cfg))} <b>${fmt(i.overall)}</b> ${esc(t("mean_of_hosts", { n: i.hosts }))}` : `<span class="muted">${esc(t("no_hosts"))}</span>`}</p>
+      <p data-svc-use><span class="muted">${esc(t("svc_use"))}:</span> ${users(i.users)}</p>
       <p><a href="#/dienst/${encodeURIComponent(i.id)}">${esc(t("svc_page"))} ›</a></p></section>`;
   // the identity block in its aspects: identity, authentication, authority, agency are distinct functions
   const aspects = key === "dpi.identity"
