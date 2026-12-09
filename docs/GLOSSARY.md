@@ -382,6 +382,72 @@
 | Decision | None (standard term). |
 | Notes | The country codes used for domicile are RIR registration data (RES-DOM section 4). |
 
+#### local
+
+| | |
+|---|---|
+| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Definition | Property of an operator or network that serves a building block of an organisation: its country code (domicile) is `CH`, or it is the organisation's own network (its operator name matches the organisation). |
+| Source | Implemented behaviour: `src/tlsmap/posture.py` `_local()` (country code `CH` or operator key in the organisation's own tokens); `docs/RATING.md` §B («local (own or Swiss)», «the organisation's own network counted as local»). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | None. |
+| Notes | Liechtenstein (`LI`) is not local under this definition; whether it should be is open. |
+
+#### jurisdiction
+
+| | |
+|---|---|
+| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Definition | In the rule of `sov.dns`: the group to which an independent operator is assigned: «local» for a local operator; one group for all EU/EEA countries (`eea_countries` of `config/settings.toml`); otherwise its country code. |
+| Source | Implemented behaviour: `src/tlsmap/posture.py` `dns_status()`; `docs/RATING.md` §B, rule of `sov.dns` («the EU/EEA counts as one»). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | None. |
+| Notes | A legal meaning (the authority of a state's courts or laws over the operator) is not measured; the country code is RIR registration data (see «domicile»). |
+
+#### seat (in the rating rules)
+
+| | |
+|---|---|
+| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Definition | In «counts with the seat»: the organisation's own network is treated as local, whatever country the network is registered in. No register seat is read for this rule. |
+| Source | `docs/RATING.md` §B («A network that belongs to the rated organisation itself … counts with the organisation's seat»); implemented behaviour `src/tlsmap/posture.py` `_local()`. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | None. |
+| Notes | Different from the seat recorded in the UID register (`tlsmap uiddetails`; seat municipality used for map points), which is a register entry and not used in the rating. |
+
+#### Swiss control
+
+| | |
+|---|---|
+| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Definition | State of a building block of an organisation in which every operator and network that serves it is local; for the measured blocks, the sovereignty checks of the block are «pass». |
+| Source | Derived from «local» (this glossary) and the pass conditions of `sov.ca`, `sov.dns`, `sov.hosting`, `sov.registrar` in `docs/RATING.md` §B. |
+| Deprecated synonyms | «Schweizer Kontrolle», «in der Schweiz kontrolliert» (German source texts). |
+| Machine-readable names kept | None. |
+| Notes | A building block without sovereignty check (e.g. SaaS) has no measured Swiss control; the levers of the control layer describe what the organisation must hold instead. |
+
+#### control layer
+
+| | |
+|---|---|
+| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Definition | A view across all layers of the model, not a layer of its own: per building block, the lever an organisation must hold to act on its own and the checks that show whether it holds it. |
+| Source | `config/model.toml`, comment on `[[control]]` («The control layer is a view across all layers …»); answers AQ-018 (view, not layer). |
+| Deprecated synonyms | «Kontrollschicht». |
+| Machine-readable names kept | None. |
+| Notes | Entries are published only with sources, a check date and approval (REQ-CON-003; review #63). |
+
+#### lever
+
+| | |
+|---|---|
+| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Definition | An arrangement under an organisation's own authority that lets it act without the consent of its provider: switch the provider, revoke access, or decide who may act in its name. |
+| Source | `config/model.toml`, comment on `[[control]]`; review #63 («what an organisation must hold in order to act on its own»). |
+| Deprecated synonyms | «Hebel». |
+| Machine-readable names kept | None. |
+| Notes | The levers per building block are drafts (`approved = false`) under review in #63. |
+
 ### 3.5 Identity, verification and assessment
 
 The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27000, ISO/IEC 17000, ISO 9000) could not be verified (section 1, item 5). Where RFC 4949 (Informational) defines the term, its definition was verified and is quoted; the ISO candidate remains «source to be verified».
@@ -779,7 +845,7 @@ The following terms are not defined. They shall not be used in normative text un
 
 | Id | Term | Status | Owner | Open questions |
 |---|---|---|---|---|
-| RES-TERM-01 | «Swiss control» («Schweizer Kontrolle», «in der Schweiz kontrolliert»), «control layer» («Kontrollschicht»), «lever» («Hebel»), «replaceability», «working method» | Research item opened by ADR-023 section 3, item 3. Not defined; no normative use until resolved. Requirements that depend on these terms (sovereignty concepts in `docs/PRODUCT.md`) cannot be written in verifiable form until then (ADR-023 section 6). | Daniel Saeuberli | AQ-018, AQ-022, AQ-084 |
+| RES-TERM-01 | «Swiss control» («Schweizer Kontrolle», «in der Schweiz kontrolliert»), «control layer» («Kontrollschicht»), «lever» («Hebel»), «replaceability», «working method» | Research item opened by ADR-023 section 3, item 3. Not defined; no normative use until resolved. Requirements that depend on these terms (sovereignty concepts in `docs/PRODUCT.md`) cannot be written in verifiable form until then (ADR-023 section 6). | Daniel Saeuberli | AQ-018, AQ-022, AQ-084 Definitions of «Swiss control», «control layer» and «lever» proposed 09.12.2026 (section 3.4; ADR-030 item F); «replaceability» and «working method» open. |
 | OT-01 | «private» («Bei Privaten»): private-sector organisations, private-sector operators or private individuals | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-010 |
 | OT-02 | «Grundbaustein» (basic building block) and «Grunddienste» (basic services): synonymous or distinct | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-025 |
 | OT-03 | «Werteaustausch» (value exchange): definition; whether it equals digital payments. Distinct from «value» (ADR-009 section 10, R-3). | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-158 |
@@ -788,7 +854,7 @@ The following terms are not defined. They shall not be used in normative text un
 | OT-06 | «Security» and «Gesamtwert» (overall score) in issue #114: category value of connection security or overall value | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-243 |
 | OT-07 | «authority» («Autorität»), «agency», «delegation», «representation» | Not decided by ADR-023 (section 3, item 4 lists neither). Recorded here so that the terms are not used normatively without definition. | Daniel Saeuberli | AQ-141 |
 | OT-08 | Canonical display name of each category and check (variants recorded under STD-12) | Not decided by ADR-009 or ADR-023. | Daniel Saeuberli | STD-12 (no AQ) |
-| OT-09 | «seat», «jurisdiction», «local» in the sovereignty rules | Not defined (STD-03; `docs/RATING.md:52,61-63,69,80`). | Daniel Saeuberli | AQ-022 (related) |
+| OT-09 | «seat», «jurisdiction», «local» in the sovereignty rules | Definitions proposed 09.12.2026 (section 3.4; ADR-030 item F); approval pending (STD-03). | Daniel Saeuberli | AQ-022 (related) |
 
 OT-07 to OT-09 are additions of this glossary to the list of ADR-023 section 3, item 9; their identifiers are local to this document.
 
