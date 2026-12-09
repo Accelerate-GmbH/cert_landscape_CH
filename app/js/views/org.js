@@ -197,7 +197,7 @@ export async function render(el, params, role) {
       <td>${u.service_posture === null || u.service_posture === undefined ? `<span class="muted small">${esc(t("no_hosts"))}</span>` : `${dot(light(u.service_posture, cfg))} ${fmt(u.service_posture)} <span class="muted small">${esc(t("uses_posture", { n: u.service_hosts || 0 }))}</span>`}
       ${u.evidence.map(evLine).join("")}${u.assessment ? `<div class="muted small">${esc(t("use_assess_" + u.id))}</div>` : ""}</td></tr>`).join("");
   const usesTbl = (d.uses || []).length ? `<h3>${esc(t("uses_title"))}</h3><p class="muted small">${esc(t("uses_sub"))}</p>
-    <table class="deps"><tbody>${useRows(d.uses)}</tbody></table>` : "";
+    <table class="deps" data-uses><tbody>${useRows(d.uses)}</tbody></table>` : "";
   // detail of one building block: how its value is computed and the evidence
   // behind it, each with a place to check it by hand
   const DNSQ = { spf: "TXT", txt: "TXT", mx: "MX", dkim: "CNAME", cname: "CNAME" };
@@ -212,7 +212,7 @@ export async function render(el, params, role) {
     const share = (k) => { const n = (k.pass || 0) + (k.partial || 0) + (k.fail || 0); return n ? (100 * ((k.pass || 0) + 0.5 * (k.partial || 0))) / n : null; };
     let desc = "", how = "", parts = "";
     const bu = usesOf(key);
-    const useSec = !bu.length ? "" : sec(t("uses_title"), `<p class="muted small">${esc(t("uses_sub"))}</p><table class="deps"><tbody>${useRows(bu)}</tbody></table>`);
+    const useSec = !bu.length ? "" : sec(t("uses_title"), `<p class="muted small">${esc(t("uses_sub"))}</p><table class="deps" data-uses><tbody>${useRows(bu)}</tbody></table>`);
     if (v.m === "none") {
       desc = t(bu.length ? "blk_desc_use" : "blk_desc_none");
       if (key === "trust.swiyu" && !bu.length) parts = sec(t("org_swiyu"), (d.swiyu || []).length

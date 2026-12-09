@@ -70,7 +70,19 @@ for (const j of journeys) {
     if (new URL(u).origin !== ORIGIN) foreign.push(u);
   });
   let failed = null, clicks = 0, loadMs = 0;
+  // outcome steps (BL-026): {"outcome": selector, "match": regular expression on its text}; they assert the
+  // story outcome and are reported apart from reachability (the other steps)
+  let outcome = null;
   for (const [i, s] of j.steps.entries()) {
+    if (s.outcome) {
+      try {
+        const el = page.locator(s.outcome).first();
+        await el.waitFor({ state: "visible", timeout: 3000 });
+        if (s.match && !new RegExp(s.match).test(await el.innerText())) throw new Error("no match");
+        if (outcome !== false) outcome = true;
+      } catch { outcome = false; }
+      continue;
+    }
     try {
       if (s.go) { const t0 = Date.now(); await page.goto(BASE + s.go); await page.waitForLoadState("networkidle"); loadMs = Date.now() - t0; }
       else if (s.fill) { await page.fill(s.fill[0], s.fill[1]); await page.waitForTimeout(700); }
@@ -98,17 +110,22 @@ for (const j of journeys) {
   if (keys.length) hints.push(`Untranslated text keys (${who.lang}): ${keys.slice(0, 4).join(", ")}.`);
   if (loadMs > 3000) hints.push(`Load time ${Math.round(loadMs / 100) / 10} s; reduce the data or load it later.`);
   // a request to another origin fails the journey (project rule: no third-party requests; finding VER-11)
-  results.push({ ...j, who, ok: !failed && !foreign.length, failed, errors, clicks, loadMs, hints });
+  if (outcome === false) hints.push("The story outcome is not shown; check the content of the page.");
+  results.push({ ...j, who, ok: !failed && outcome !== false && !foreign.length, failed, outcome: failed ? null : outcome, errors, clicks, loadMs, hints });
   await ctx.close();
 }
 await browser.close();
 if (server) server.close();
 
 const status = (r) => (r.ok ? (r.target ? "met (target)" : "met") : r.target ? "target open" : "gap");
+const reach = (r) => (r.failed ? (r.failed.step ? `no (step ${r.failed.step})` : "no (other origin)") : "yes");
+const outc = (r) => (r.outcome === true ? "verified" : r.outcome === false ? "not shown" : "not asserted")
+  + (r.interview ? `; ${r.interview}: interview not performed, not verified` : "");
 const out = [`# User group harness`, ``, `Website: ${BASE} · browser: ${ENGINE_LABEL} · run: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`, ``,
-  `| ID | User group (role, language) | Story | Status | Clicks | Suggestions |`, `|---|---|---|---|---|---|`,
-  ...results.map((r) => `| ${r.id} | ${r.who.name} (${r.who.role}, ${r.who.lang}) | ${r.story} | ${status(r)} | ${r.clicks} | ${r.hints.join(" ") || "–"} |`)];
+  `| ID | User group (role, language) | Story | Reachable | Outcome | Status | Clicks | Suggestions |`, `|---|---|---|---|---|---|---|---|`,
+  ...results.map((r) => `| ${r.id} | ${r.who.name} (${r.who.role}, ${r.who.lang}) | ${r.story} | ${reach(r)} | ${outc(r)} | ${status(r)} | ${r.clicks} | ${r.hints.join(" ") || "–"} |`)];
 const sum = (f) => results.filter(f).length;
+out.push("", `Reachable ${sum((r) => !r.failed)} of ${results.length}; outcome verified ${sum((r) => r.outcome === true)}, not shown ${sum((r) => r.outcome === false)}, not asserted ${sum((r) => !r.failed && r.outcome === null)}; interview-verified stories not verified: ${sum((r) => r.interview)}.`);
 out.push("", `Met ${sum((r) => r.ok && !r.target)} of ${sum((r) => !r.target)} stories of the current state; targets of the proposal met ${sum((r) => r.ok && r.target)} of ${sum((r) => r.target)}; suggestions ${results.reduce((a, r) => a + r.hints.length, 0)}.`);
 const md = out.join("\n");
 console.log(md);
