@@ -88,4 +88,8 @@ through the issue tracker: https://github.com/Accelerate-GmbH/cert_landscape_CH/
 - **RDAP** of [SWITCH](https://rdap.nic.ch/) and the registries in the [IANA bootstrap](https://data.iana.org/rdap/dns.json).
 - [Leaflet](https://leafletjs.com) and [swiss-maps](https://github.com/interactivethings/swiss-maps).
 
-License: see `LICENSE` and `NOTICE`.
+License: the code of this repository is under the MIT licence (`LICENSE`).
+Values, data and graphics published on the website are under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (attribution:
+«Trust & Sovereignty Posture Radar, Accelerate GmbH», link to the page, date of
+the data; no warranty). Third-party data keep their licences (`NOTICE`).
