@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.2.1)
+# Public data for the web app (schema 2, version 2.3.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -567,9 +567,11 @@ This section is normative (BL-031). «Shall» states a requirement on
 `tlsmap public` (the producer); a consumer shall not depend on any
 representation not stated here.
 
-MV-4 (since 2.1.1): in every published text value, `tlsmap public` shall
-replace the local part of an e-mail address by «…» and keep the domain
-(e.g. DMARC `rua=mailto:…@example.ch`).
+MV-4 (since 2.3.0, replacing the rule of 2.1.1): an e-mail address in a
+published text value is published as observed in its public source (e.g.
+DMARC `rua=mailto:dmarc@example.ch` from public DNS); decision of Daniel
+Saeuberli, 09.12.2026 (`docs/adr/ADR-026.md`, amendment D-DISC-R1). Files
+published under 2.1.1 with «…» in place of the local part remain conforming.
 
 **MV-1 (presence).** Every field listed in section «Files» for a file shall
 be present in every instance of that file, with the value `null` where this
@@ -670,3 +672,4 @@ this document prevails and the schema is corrected.
 | 2026-12-08 | «Missing and unknown values» | In every published text value the local part of an e-mail address is replaced by «…» (e.g. DMARC `rua=mailto:…@example.ch`); the domain stays (project rule «never publish personal data»; THR-003 of the threat model) | clarification | 2.1.1 |
 | 2026-12-08 | `benchmarks.json` | Mode `best`: `examples` lists every entity reaching the highest value (at most 5, by key) instead of one; `meta.json` `model.benchmark.tie_rule` (optional) (tie rule, docs/adr/ADR-027.md P-05, provisional) | normative (relaxation; addition) | 2.2.0 |
 | 2026-12-08 | «Classification of published fields» (new) | Every published member classified R1 or R2 through `x-origin` in the JSON Schemas; R2 members are not published; no member is R2 (docs/adr/ADR-026.md, BL-014) | clarification | 2.2.1 |
+| 2026-12-09 | «Missing and unknown values», MV-4 | E-mail addresses in published values are published as observed; the replacement of the local part (2.1.1) is withdrawn (decision 09.12.2026, ADR-026 amendment D-DISC-R1) | normative (relaxation) | 2.3.0 |
