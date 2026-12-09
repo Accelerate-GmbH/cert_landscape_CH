@@ -848,7 +848,7 @@ The following deviations of existing artefacts from the decided terms were found
 1. ISO candidate sources (ISO/IEC 24760-1, ISO/IEC 27000, ISO/IEC 17000, ISO 9000) and ISO 17442: edition and clause not verified; entries carry «source to be verified».
 2. UIDG article defining the UID, ZertES title, swiyu naming source, CA/Browser Forum Baseline Requirements clauses, W3C DID and KERI sources: not verified.
 3. Complete list of German official names with English glosses (ADR-017 L5): not compiled.
-4. Copy to the public repository and the identity check of `tools/check_repo.py` (ADR-023 V2): not performed with this version.
+4. Copy to the public repository and the identity check of `tools/check_repo.py` (ADR-023 V2): performed; `check_glossary()` verifies that both copies are identical (status corrected 09.12.2026).
 5. Owner review of the proposal in the entry «review» (AQ-159) and of the open terms OT-07 to OT-09.
 
 ## 10 Change record
