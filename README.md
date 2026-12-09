@@ -65,6 +65,11 @@ run it locally before pushing changes to `web/` or `app/`.
 Corrections and missing services are welcome as issues: name the service,
 what is wrong and a source.
 
+The measurements identify themselves with the `User-Agent`
+`tlsmap/<version> (+https://github.com/Accelerate-GmbH/cert_landscape_CH)`.
+Operators of a contacted service can report concerns about the measurements
+through the issue tracker: https://github.com/Accelerate-GmbH/cert_landscape_CH/issues
+
 ## Credits
 
 - **MXmap** by David Huser and the MXmap project
