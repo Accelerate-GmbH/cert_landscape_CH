@@ -60,7 +60,7 @@ window.I18N = {
     national: "Alle gezeigten Einheiten", total_hosts: "Hostnamen in Betrieb",
     data_note: "Daten: Certificate Transparency, CCADB, DNS, TLS-Prüfungen. Stand {date}.",
     lag_note: "Die CT-Quelle lag {lag} Tage hinter den Logs.",
-    to_v2: "Neue Version (Entwurf v2)", method: "Methode", rating_doc: "Bewertung", data_link: "Daten zum Herunterladen (GitHub, output/latest)", critical_list: "Kritische Dienste: Liste und Methode", source: "Quellcode", close: "Schliessen", table: "Tabelle",
+    draft: "Entwurf", to_v2: "Neue Version v2, noch nicht freigegeben", method: "Methode", rating_doc: "Bewertung", data_link: "Daten zum Herunterladen (GitHub, output/latest)", critical_list: "Kritische Dienste: Liste und Methode", source: "Quellcode", close: "Schliessen", table: "Tabelle",
   },
   fr: {
     dim: "Regroupement", dim_sektor: "Secteur", dim_teilsektor: "Sous-secteur", dim_service_typ: "Type de service", dim_kanton: "Canton (siège)", no_sector: "sans secteur SKI", conf_low: "Fiabilité faible", list_source: "Source de la liste et méthode", linked_note: "{n} hôtes appartiennent à des cantons ou communes et y sont mesurés (liés).", agg_only: "Agrégats uniquement : les hôtes individuels de cette liste ne sont pas affichés.", m_crit_seat: "Services critiques avec siège dans le canton", m_crit_seat_d: "Trust & Sovereignty Posture des services critiques de la liste, selon le siège de l’exploitant. Dès cinq organisations par canton.", st_login: "Login", st_kundenportal: "Portail client", st_transaktion: "Transaction", st_api: "API", st_fernzugriff: "Accès à distance", st_email: "E-mail", st_website: "Site web",
@@ -122,7 +122,7 @@ window.I18N = {
     national: "Toutes les entités affichées", total_hosts: "Noms d’hôte en service",
     data_note: "Données : Certificate Transparency, CCADB, DNS, contrôles TLS. État au {date}.",
     lag_note: "La source CT avait {lag} jours de retard sur les journaux.",
-    to_v2: "Nouvelle version (projet v2)", method: "Méthode", rating_doc: "Évaluation", data_link: "Données à télécharger (GitHub, output/latest)", critical_list: "Services critiques : liste et méthode", source: "Code source", close: "Fermer", table: "Tableau",
+    draft: "Projet", to_v2: "Nouvelle version v2, pas encore validée", method: "Méthode", rating_doc: "Évaluation", data_link: "Données à télécharger (GitHub, output/latest)", critical_list: "Services critiques : liste et méthode", source: "Code source", close: "Fermer", table: "Tableau",
   },
   it: {
     dim: "Raggruppamento", dim_sektor: "Settore", dim_teilsektor: "Sottosettore", dim_service_typ: "Tipo di servizio", dim_kanton: "Cantone (sede)", no_sector: "senza settore SKI", conf_low: "Affidabilità bassa", list_source: "Fonte dell’elenco e metodo", linked_note: "{n} host appartengono a cantoni o comuni e sono misurati lì (collegati).", agg_only: "Solo aggregati: i singoli host di questo elenco non sono mostrati.", m_crit_seat: "Servizi critici con sede nel cantone", m_crit_seat_d: "Trust & Sovereignty Posture dei servizi critici dell’elenco, secondo la sede del gestore. Da cinque organizzazioni per cantone.", st_login: "Login", st_kundenportal: "Portale clienti", st_transaktion: "Transazione", st_api: "API", st_fernzugriff: "Accesso remoto", st_email: "E-mail", st_website: "Sito web",
@@ -184,7 +184,7 @@ window.I18N = {
     national: "Tutte le unità mostrate", total_hosts: "Nomi host in uso",
     data_note: "Dati: Certificate Transparency, CCADB, DNS, controlli TLS. Stato al {date}.",
     lag_note: "La fonte CT era in ritardo di {lag} giorni rispetto ai log.",
-    to_v2: "Nuova versione (bozza v2)", method: "Metodo", rating_doc: "Valutazione", data_link: "Dati da scaricare (GitHub, output/latest)", critical_list: "Servizi critici: elenco e metodo", source: "Codice sorgente", close: "Chiudi", table: "Tabella",
+    draft: "Bozza", to_v2: "Nuova versione v2, non ancora rilasciata", method: "Metodo", rating_doc: "Valutazione", data_link: "Dati da scaricare (GitHub, output/latest)", critical_list: "Servizi critici: elenco e metodo", source: "Codice sorgente", close: "Chiudi", table: "Tabella",
   },
   en: {
     dim: "Group by", dim_sektor: "Sector", dim_teilsektor: "Sub-sector", dim_service_typ: "Service type", dim_kanton: "Canton (seat)", no_sector: "no CIP sector", conf_low: "Low confidence", list_source: "Source of the list and method", linked_note: "{n} hosts belong to cantons or municipalities and are measured there (linked).", agg_only: "Aggregates only: individual hosts of this list are not shown.", m_crit_seat: "Critical services seated in the canton", m_crit_seat_d: "Trust & Sovereignty Posture of the listed critical services, by the operator's seat. From five organisations per canton.", st_login: "Login", st_kundenportal: "Customer portal", st_transaktion: "Transaction", st_api: "API", st_fernzugriff: "Remote access", st_email: "E-mail", st_website: "Website",
@@ -246,7 +246,7 @@ window.I18N = {
     national: "All entities shown", total_hosts: "Hostnames in use",
     data_note: "Data: Certificate Transparency, CCADB, DNS, TLS checks. As of {date}.",
     lag_note: "The CT source lagged the logs by {lag} days.",
-    to_v2: "New version (draft v2)", method: "Method", rating_doc: "Rating", data_link: "Download the data (GitHub, output/latest)", critical_list: "Critical services: list and method", source: "Source code", close: "Close", table: "Table",
+    draft: "Draft", to_v2: "New version v2, not yet released", method: "Method", rating_doc: "Rating", data_link: "Download the data (GitHub, output/latest)", critical_list: "Critical services: list and method", source: "Source code", close: "Close", table: "Table",
   },
 };
 

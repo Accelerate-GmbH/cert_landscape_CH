@@ -213,6 +213,7 @@ header .titles { flex: 1; min-width: 260px; }
   border: 1px solid var(--border); background: var(--surface-1); padding: 4px 12px; border-radius: 6px; }
 .ghbtn:hover { border-color: var(--text-primary); }
 .ghbtn svg { width: 16px; height: 16px; }
+.draftbadge { font-size: 0.75em; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; background: #b45309; color: #fff; }
 #sectorfilter { max-width: 200px; }
 .searchwrap #search { width: 260px; }
 #metric { max-width: 210px; }
