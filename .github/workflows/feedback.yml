@@ -22,6 +22,7 @@ jobs:
   intake:
     if: startsWith(github.event.issue.title, '[Feedback]') || contains(github.event.issue.labels.*.name, 'feedback')
     runs-on: ubuntu-latest
+    timeout-minutes: 5   # provisional: about 3 x the longest of the last runs, at least 5 (docs/MONITORING.md; ADR-010 sets no value)
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
