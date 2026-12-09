@@ -231,7 +231,10 @@
               "minimum": 0
             },
             "tie_rule": {
-              "enum": ["all", "one"]
+              "enum": [
+                "all",
+                "one"
+              ]
             }
           },
           "required": [
@@ -433,6 +436,27 @@
         "data"
       ],
       "additionalProperties": false
+    },
+    "provisional": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(chk|agg):[A-Za-z0-9_.:-]+$"
+          },
+          "review": {
+            "type": "string",
+            "pattern": "^https://github\\.com/"
+          }
+        },
+        "required": [
+          "id",
+          "review"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -447,7 +471,8 @@
     "run",
     "mail_weights",
     "sources",
-    "versions"
+    "versions",
+    "provisional"
   ],
   "additionalProperties": false
 }

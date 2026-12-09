@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.3.0)
+# Public data for the web app (schema 2, version 2.4.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -30,7 +30,11 @@ results, CSV and Excel exports stay in the pipeline repository.
   (`{batch id: "run" | <run id of reuse_run> | "carried:<run id>"}`),
   `override` (only when used: `missing`, `carried_from` `{batch id:
   YYYY-MM-DD}`, `carry_run`),
-  `mail_weights` (weight per mail check), `sources` (from
+  `mail_weights` (weight per mail check), `provisional` (since 2.4.0: rating
+  rules in use before their review is completed, from `[review] provisional`
+  of `config/settings.toml`; `[{"id", "review"}]` with `id` a check id
+  (`chk:<check>`) or an aggregation rule (`agg:<rule>`) and `review` the URL of
+  the review issue; `[]` when none), `sources` (from
   `config/sources.toml`: `checked`, `rating` `{"title", "url"}`, `checks`
   `{check: [{"title", "url"}]}` the standard or rule each check applies,
   `data` `[{"title", "url", "use", "blocks"}]` the data sources and the
@@ -673,3 +677,4 @@ this document prevails and the schema is corrected.
 | 2026-12-08 | `benchmarks.json` | Mode `best`: `examples` lists every entity reaching the highest value (at most 5, by key) instead of one; `meta.json` `model.benchmark.tie_rule` (optional) (tie rule, docs/adr/ADR-027.md P-05, provisional) | normative (relaxation; addition) | 2.2.0 |
 | 2026-12-08 | «Classification of published fields» (new) | Every published member classified R1 or R2 through `x-origin` in the JSON Schemas; R2 members are not published; no member is R2 (docs/adr/ADR-026.md, BL-014) | clarification | 2.2.1 |
 | 2026-12-09 | «Missing and unknown values», MV-4 | E-mail addresses in published values are published as observed; the replacement of the local part (2.1.1) is withdrawn (decision 09.12.2026, ADR-026 amendment D-DISC-R1) | normative (relaxation) | 2.3.0 |
+| 2026-12-09 | `meta.json` | `provisional`: rating rules in use before their review (decision 09.12.2026, ADR-030 item G; BL-006 criterion 2) | normative (addition) | 2.4.0 |
