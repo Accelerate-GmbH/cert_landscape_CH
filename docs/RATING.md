@@ -217,15 +217,15 @@ later.
 ## 8. Open questions for the standard's owners
 
 1. **Weights.** Should sovereignty weigh as much as ownership, and privacy less while ECH is rare? (Privacy: #281.)
-2. **EEA partial credit.** Is an EU/EEA provider half as good as a Swiss one, or should only Swiss count?
-3. **DV with automation.** Should automated short-lived DV certificates earn partial identity credit?
-4. **Hyperscaler regions.** Should Swiss regions of foreign clouds count as Swiss for hosting, given contractual or legal assurances?
-5. **TLD.** Should `.li` (Liechtenstein, same registry operator) count?
-6. **Revocation unknown.** When no OCSP responder or CRL is reachable, is that n/a (current proposal) or a fail?
-7. **PQ "preferred".** The test requires the server to choose the hybrid group when the client lists X25519 first. Is "enabled" enough for v1?
-8. **Thresholds.** Green from 80 or from 90?
+2. **EEA partial credit.** Is an EU/EEA provider half as good as a Swiss one, or should only Swiss count? (#287.)
+3. **DV with automation.** Should automated short-lived DV certificates earn partial identity credit? (#288.)
+4. **Hyperscaler regions.** Should Swiss regions of foreign clouds count as Swiss for hosting, given contractual or legal assurances? (#289.)
+5. **TLD.** Should `.li` (Liechtenstein, same registry operator) count? (#290.)
+6. **Revocation unknown.** When no OCSP responder or CRL is reachable, is that n/a (current proposal) or a fail? (#291.)
+7. **PQ "preferred".** The test requires the server to choose the hybrid group when the client lists X25519 first. Is "enabled" enough for v1? (#292.)
+8. **Thresholds.** Green from 80 or from 90? (#293.)
 9. **Incomplete chains.** In the first Zug run, 15 of 313 endpoints did not send their intermediate certificate. Knock-out, a failed check, or report only (current proposal)? (#232.)
-10. **Critical services.** Should DV on a critical service turn the ownership category red regardless of the other checks?
+10. **Critical services.** Should DV on a critical service turn the ownership category red regardless of the other checks? (#294.)
 
 
 ## Mail (from November 2026)
