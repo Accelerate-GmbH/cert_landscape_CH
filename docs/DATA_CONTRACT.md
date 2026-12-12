@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.4.0)
+# Public data for the web app (schema 2, version 2.4.1)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -284,7 +284,11 @@ results, CSV and Excel exports stay in the pipeline repository.
   is not published and not measured),
   or `swiyu` (trust infrastructure: participants of the swiyu Trust Registry,
   `data/swiyu/trust_registry.json`, read from the public API of production
-  and sandbox; per provider also `env` (`production` | `sandbox`), `did`,
+  and sandbox. Authenticity (since 2.4.1): the pipeline decodes the trust
+  statements (JWS-signed JWT) without verifying their signatures; the published
+  values rest only on the TLS connection to the registry host. A statement
+  altered at the registry or on a compromised path would be published as
+  read (residual risk; `docs/research/RES-SWIYU-TP.md`); per provider also `env` (`production` | `sandbox`), `did`,
   `state_actor`, `src` (the API query returning the statement), `roles`
   (`issuer` with a protected issuance authorisation, `verifier` with a
   verification query or protected verification authorisation, else
@@ -678,3 +682,4 @@ this document prevails and the schema is corrected.
 | 2026-12-08 | «Classification of published fields» (new) | Every published member classified R1 or R2 through `x-origin` in the JSON Schemas; R2 members are not published; no member is R2 (docs/adr/ADR-026.md, BL-014) | clarification | 2.2.1 |
 | 2026-12-09 | «Missing and unknown values», MV-4 | E-mail addresses in published values are published as observed; the replacement of the local part (2.1.1) is withdrawn (decision 09.12.2026, ADR-026 amendment D-DISC-R1) | normative (relaxation) | 2.3.0 |
 | 2026-12-09 | `meta.json` | `provisional`: rating rules in use before their review (decision 09.12.2026, ADR-030 item G; BL-006 criterion 2) | normative (addition) | 2.4.0 |
+| 2026-12-12 | `infrastructure.json`, register `swiyu` | Authenticity of swiyu trust statements: signatures are not verified; published values rest on the TLS connection to the registry (BL-056) | clarification | 2.4.1 |
