@@ -98,6 +98,20 @@ for (const j of journeys) {
       else if (s.click) { clicks++; const t0 = Date.now(); await page.locator(s.click).first().click({ timeout: 3000 }); await page.waitForLoadState("networkidle"); await page.waitForTimeout(300); loadMs = Date.now() - t0; }
       else if (s.expect) { await page.locator(s.expect).first().waitFor({ state: "visible", timeout: 3000 }); }
       else if (s.text) { await page.locator("main").getByText(s.text, { exact: false }).first().waitFor({ timeout: 3000 }); }
+      // download step (private #310): click the selector, wait for a download, and match its content against
+      // each regular expression of «match»; «{asof}» in an expression stands for the date of the data shown
+      // in the footer (#asof). HARNESS_DOWNLOADS, where set, names a folder that keeps a copy of each download.
+      else if (s.download) {
+        clicks++;
+        const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 5000 }), page.locator(s.download).first().click({ timeout: 3000 })]);
+        const body = fs.readFileSync(await dl.path(), "utf8");
+        if (process.env.HARNESS_DOWNLOADS) await dl.saveAs(path.join(process.env.HARNESS_DOWNLOADS, dl.suggestedFilename()));
+        const asof = ((await page.locator("#asof").textContent()) || "").trim();
+        const quote = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const miss = (s.match || []).filter((m) => (m.includes("{asof}") && !asof) || !new RegExp(m.replaceAll("{asof}", quote(asof))).test(body));
+        if (miss.length) { outcome = false; failed = { step: i + 1, what: `download ${dl.suggestedFilename()} lacks ${miss.join(", ")}` }; break; }
+        if (outcome !== false) outcome = true;
+      }
     } catch {
       failed = { step: i + 1, what: JSON.stringify(s) };
       break;

@@ -5,6 +5,7 @@ import { LAYERS, BLOCKS, BLOCK_WHAT, LEVEL_ONE, LEVEL_MANY, LEVEL_DAT, APPS, CAT
 import { esc, fmt, light, dot, bar, cc, uidRef, store, HOME_KEY, LIGHT_WORD } from "../ui.js";
 import * as trend from "./trend.js";
 import * as evid from "./evidence.js";
+import * as exp from "../export.js";
 
 const ORDER = ["apps", "dpi", "ext", "trust", "cloud", "net"];
 const share = (k) => {
@@ -213,6 +214,17 @@ export async function render(el, params, role) {
   const verify = (k, where) => DNSQ[k] ? `https://dns.google/query?name=${encodeURIComponent(where)}&type=${DNSQ[k]}`
     : (k === "redirect" || k === "path") ? `https://${where}` : "";
   const blockOf = (key) => { const [lid, bid] = key.split("."); const L = meta.model.layer.find((x) => x.id === lid); return L && L.blocks.find((x) => x.id === bid); };
+  // what the detail head shows instead of a value (and the export states)
+  const stateText = (v, bu) => t(v.m === "none" ? (bu.length ? "use_only" : "not_measured") : v.m === "ch_share" ? "no_provider_found" : "no_data_yet");
+  // content of the exported image of one building block (private #310): the same value, traffic light
+  // or state as the detail head, the date of the data and the stable address of this view
+  const exportOf = (key) => {
+    const [lid, bid] = key.split("."), v = (d.layers[lid] || {})[bid] || {};
+    const val = v.v === null || v.v === undefined ? null : v.v;
+    return { org: d.office ? tx(d.office, "name") : d.name, kind: LEVEL_ONE[d.kind] || d.kind, layer: (LAYERS[lid] || {}).name || lid,
+      block: BLOCKS[key] || key, value: val, light: light(val, cfg), state: val === null ? stateText(v, usesOf(key)) : "",
+      asof: (meta.data_generated || "").slice(0, 10), source: exp.sourceAddress(d.key, key) };
+  };
   const blockDetail = async (key) => {
     const b = blockOf(key) || {}, [lid, bid] = key.split("."), v = (d.layers[lid] || {})[bid] || {};
     const val = v.v === null || v.v === undefined ? null : v.v;
@@ -276,10 +288,11 @@ export async function render(el, params, role) {
     }
     return `<div class="bd-head"><div><div class="kind">${esc(t("blk_kind"))} · ${esc((LAYERS[lid] || {}).name || lid)}</div><h2>${esc(BLOCKS[key] || key)}</h2>
         ${BLOCK_WHAT[key] ? `<p class="sub">${esc(BLOCK_WHAT[key])}</p>` : ""}</div>
-      <div class="bd-val">${val === null ? `<span class="muted">${esc(t(v.m === "none" ? (bu.length ? "use_only" : "not_measured") : v.m === "ch_share" ? "no_provider_found" : "no_data_yet"))}</span>` : `${dot(light(val, cfg))} <b>${fmt(val)}</b>${bb ? `<div class="muted small">${bestLabel(bb)} ${fmt(bestVal(bb))}</div>` : ""}`}</div>
+      <div class="bd-val">${val === null ? `<span class="muted">${esc(stateText(v, bu))}</span>` : `${dot(light(val, cfg))} <b>${fmt(val)}</b>${bb ? `<div class="muted small">${bestLabel(bb)} ${fmt(bestVal(bb))}</div>` : ""}`}</div>
       <button class="link" data-blkclose aria-label="${esc(t("blk_close"))}">✕</button></div>
       ${desc ? sec(t("blk_sec_what"), `<p>${esc(desc)}</p>`) : ""}${how ? sec(t("blk_sec_how"), `<p>${esc(how)}</p>`) : ""}${useSec}${parts}
-      <p class="bd-foot muted small"><a href="#/baustein/${encodeURIComponent(key)}">${esc(t("blk_block_page"))}</a>${src.aggregation ? ` · <a href="${esc(src.aggregation)}" rel="noopener">${esc(t("src_agg"))}</a>` : ""}</p>`;
+      <p class="bd-foot muted small"><a href="#/baustein/${encodeURIComponent(key)}">${esc(t("blk_block_page"))}</a>${src.aggregation ? ` · <a href="${esc(src.aggregation)}" rel="noopener">${esc(t("src_agg"))}</a>` : ""}
+        · <button class="link" data-export="svg" title="${esc(t("blk_export_title"))}">${esc(t("blk_export"))}</button> · <button class="link" data-export="png" title="${esc(t("blk_export_title"))}">${esc(t("blk_export_png"))}</button></p>`;
   };
 
   el.innerHTML = head + verdict + trend.render(hist, cfg) +
@@ -322,6 +335,9 @@ export async function render(el, params, role) {
     panel.innerHTML = `<p class="muted">${esc(t("loading"))}</p>`;
     panel.innerHTML = await blockDetail(x.dataset.blk);
     evid.wire(panel, d.key, kos);
+    panel.querySelectorAll("[data-export]").forEach((btn) => btn.addEventListener("click", () => {
+      exp.run(btn.dataset.export, exportOf(x.dataset.blk), d.key, x.dataset.blk).catch(() => { btn.textContent = t("blk_export_fail"); });
+    }));
     panel.querySelector("[data-blkclose]").addEventListener("click", () => { panel.hidden = true; x.classList.remove("on"); x.focus(); });
     panel.querySelectorAll("[data-pfail]").forEach((btn) => btn.addEventListener("click", async () => {
       const c = btn.dataset.pfail, tb = panel.querySelector("#bdrows"), note = panel.querySelector("#bdnote");
@@ -336,6 +352,8 @@ export async function render(el, params, role) {
     panel.scrollIntoView({ block: "start" });
   }));
   el.querySelectorAll('div[role="button"]').forEach((x) => x.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); x.click(); } }));
+  // stable address of a building block of this organisation (#/org/<key>?blk=<block>): opens its detail
+  if (params.blk) [...el.querySelectorAll("[data-blk]")].find((x) => x.dataset.blk === params.blk)?.click();
   el.querySelector("[data-home]").addEventListener("click", (ev) => {
     const k = ev.currentTarget.dataset.home;
     store.set(HOME_KEY, store.get(HOME_KEY) === k ? null : k);
