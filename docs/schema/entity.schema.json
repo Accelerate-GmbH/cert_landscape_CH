@@ -15,8 +15,7 @@
       "$ref": "common.schema.json#/$defs/level"
     },
     "id": {
-      "type": "string",
-      "minLength": 1
+      "$ref": "common.schema.json#/$defs/entityId"
     },
     "name": {
       "type": "string",
@@ -42,8 +41,7 @@
     "uid": {
       "anyOf": [
         {
-          "type": "string",
-          "minLength": 1
+          "$ref": "common.schema.json#/$defs/uid"
         },
         {
           "type": "null"
@@ -1287,8 +1285,7 @@
             "minLength": 1
           },
           "did": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "common.schema.json#/$defs/did"
           },
           "src": {
             "type": "string",
@@ -1314,8 +1311,7 @@
           "type": "object",
           "properties": {
             "lei": {
-              "type": "string",
-              "minLength": 1
+              "$ref": "common.schema.json#/$defs/lei"
             },
             "name": {
               "type": "string",
@@ -1359,8 +1355,7 @@
                       "$ref": "common.schema.json#/$defs/date"
                     },
                     "qvi": {
-                      "type": "string",
-                      "minLength": 1
+                      "$ref": "common.schema.json#/$defs/lei"
                     },
                     "src": {
                       "type": "string",

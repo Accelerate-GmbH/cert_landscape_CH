@@ -6,8 +6,7 @@
   "type": "object",
   "properties": {
     "uid": {
-      "type": "string",
-      "pattern": "^CHE-[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}$"
+      "$ref": "common.schema.json#/$defs/uid"
     },
     "name": {
       "type": "string",
@@ -37,8 +36,7 @@
     "bfs": {
       "anyOf": [
         {
-          "type": "string",
-          "pattern": "^[0-9]+$"
+          "$ref": "common.schema.json#/$defs/bfsMunicipality"
         },
         {
           "type": "null"
@@ -48,8 +46,7 @@
     "lei": {
       "anyOf": [
         {
-          "type": "string",
-          "minLength": 1
+          "$ref": "common.schema.json#/$defs/lei"
         },
         {
           "type": "null"
@@ -124,8 +121,7 @@
                 "const": "provider"
               },
               "id": {
-                "type": "string",
-                "minLength": 1
+                "$ref": "common.schema.json#/$defs/providerId"
               },
               "name": {
                 "type": "string",
@@ -221,8 +217,7 @@
                 ]
               },
               "did": {
-                "type": "string",
-                "minLength": 1
+                "$ref": "common.schema.json#/$defs/did"
               },
               "src": {
                 "type": "string",

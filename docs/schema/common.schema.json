@@ -20,9 +20,64 @@
       ]
     },
     "key": {
-      "description": "Entity key `<level>:<id>` (docs/DATA_CONTRACT.md, `index.json`).",
+      "description": "Entity key `<level>:<id>` (docs/DATA_CONTRACT.md, «Identifiers», ID-10): the id of each level in the syntax of ID-10; an id contains no «/», «:» or control character and is in Unicode normalisation form NFC (ID-11, not expressible as a pattern).",
       "type": "string",
-      "pattern": "^(federal|office|canton|municipality|organisation|education):.+$"
+      "pattern": "^(federal:[A-Z]+|office:[A-Z]+-[^/:\\u0000-\\u001f\\u007f]+|canton:([1-9]|1[0-9]|2[0-6])|municipality:[1-9][0-9]*|organisation:[a-z0-9]+(-[a-z0-9]+)*|education:[a-z0-9]+(-[a-z0-9]+)*)$"
+    },
+    "entityId": {
+      "description": "Id of an entity, the part of the key after the first «:» (docs/DATA_CONTRACT.md, ID-10).",
+      "type": "string",
+      "pattern": "^[^/:\\u0000-\\u001f\\u007f]+$"
+    },
+    "uid": {
+      "description": "UID in its published form CHE-ddd.ddd.ddd (docs/DATA_CONTRACT.md, «Identifiers», ID-2; Art. 5 UIDV, SR 431.031). The check digit is not verified by the producer.",
+      "type": "string",
+      "pattern": "^CHE-[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}$"
+    },
+    "uidOrNull": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/uid"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "uidDigits": {
+      "description": "The nine digits of a UID without prefix and separators (docs/DATA_CONTRACT.md, ID-3).",
+      "type": "string",
+      "pattern": "^[0-9]{9}$"
+    },
+    "lei": {
+      "description": "LEI, 20 characters (docs/DATA_CONTRACT.md, «Identifiers», ID-4; Art. 8a UIDV; ISO 17442). The check digits are not verified by the producer.",
+      "type": "string",
+      "pattern": "^[A-Z0-9]{18}[0-9]{2}$"
+    },
+    "leiOrNull": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lei"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bfsMunicipality": {
+      "description": "BFS municipality number as a string of digits without leading zero (docs/DATA_CONTRACT.md, «Identifiers», ID-6).",
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "did": {
+      "description": "Decentralized identifier (docs/DATA_CONTRACT.md, «Identifiers», ID-13; DID Core 1.0, section 3.1, ABNF `did`).",
+      "type": "string",
+      "pattern": "^did:[a-z0-9]+:(?:(?:[A-Za-z0-9._-]|%[0-9A-Fa-f]{2})*:)*(?:[A-Za-z0-9._-]|%[0-9A-Fa-f]{2})+$"
+    },
+    "providerId": {
+      "description": "Provider id (docs/DATA_CONTRACT.md, «Identifiers», ID-12): a key of config/stack.toml or `x-` followed by a slug of at most 60 characters.",
+      "type": "string",
+      "pattern": "^([a-z0-9_]+|x-[a-z0-9-]{1,60})$"
     },
     "checkId": {
       "description": "Identifier of a check of docs/RATING.md, e.g. `sov.ca`, `mail.dmarc`.",
@@ -79,7 +134,7 @@
       "pattern": "^[0-9]{4}-[0-9]{2}$"
     },
     "country": {
-      "description": "ISO 3166-1 alpha-2 code.",
+      "description": "ISO 3166-1 alpha-2 code (docs/DATA_CONTRACT.md, «Identifiers», ID-17).",
       "type": "string",
       "pattern": "^[A-Z]{2}$"
     },
@@ -89,7 +144,7 @@
       "pattern": "^([A-Z]{2})?$"
     },
     "canton": {
-      "description": "Canton code.",
+      "description": "Canton code (docs/DATA_CONTRACT.md, «Identifiers», ID-8): the abbreviation of the canton in the BFS register of municipalities (level 1, `ShortName`).",
       "enum": [
         "ZH",
         "BE",
@@ -429,8 +484,7 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "#/$defs/providerId"
         },
         "name": {
           "type": "string",
@@ -445,8 +499,7 @@
               "type": "object",
               "properties": {
                 "lei": {
-                  "type": "string",
-                  "minLength": 1
+                  "$ref": "#/$defs/lei"
                 },
                 "name": {
                   "type": "string",
@@ -465,8 +518,7 @@
                       "type": "object",
                       "properties": {
                         "lei": {
-                          "type": "string",
-                          "minLength": 1
+                          "$ref": "#/$defs/lei"
                         },
                         "name": {
                           "type": "string",
@@ -592,6 +644,17 @@
               "minimum": 0
             }
           }
+        },
+        "counts_all": {
+          "description": "Distinct entities per level over all functions `{level: n}` (docs/DATA_CONTRACT.md 2.6.0, `providers.json`).",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/level"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       },
       "required": [
@@ -604,7 +667,8 @@
         "parent_source",
         "kind",
         "counts",
-        "hosts"
+        "hosts",
+        "counts_all"
       ]
     }
   }

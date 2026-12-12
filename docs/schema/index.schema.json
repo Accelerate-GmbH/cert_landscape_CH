@@ -36,8 +36,7 @@
           {
             "anyOf": [
               {
-                "type": "string",
-                "minLength": 1
+                "$ref": "common.schema.json#/$defs/uid"
               },
               {
                 "type": "null"

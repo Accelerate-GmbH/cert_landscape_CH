@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.5.0)
+# Public data for the web app (schema 2, version 2.6.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -39,6 +39,46 @@ results, CSV and Excel exports stay in the pipeline repository.
   `{check: [{"title", "url"}]}` the standard or rule each check applies,
   `data` `[{"title", "url", "use", "blocks"}]` the data sources and the
   building blocks they feed).
+  `batches` (since 2.6.0; issues #350 and #175): the measuring toolchain and
+  the probe status of each raw batch of the snapshot, `{batch id:
+  {"toolchain", "probe"}}`, read from `run.json` of the snapshot
+  (`batch_provenance`, `batch_probe`; docs/ARCHITECTURE.md section 4.7.3).
+  The batch ids are those of `batch_provenance` and `batch_probe`; for a
+  snapshot merged under the gate they equal the members of
+  `run.batch_sources`. `batches` shall be `null` where `run.json` holds
+  neither `batch_provenance` nor `batch_probe` (snapshots merged before raw
+  format 2 and before 2.6.0, among them the snapshot of 3.12.2026); the
+  consumer shall then treat toolchain and probe status of every batch as
+  unknown. `toolchain` is `{"python", "implementation", "openssl",
+  "openssl_cli"}`, copied from the `provenance` object the measuring job wrote
+  into the batch (`src/tlsmap/cli.py`, `provenance`): `python` the interpreter
+  version (`platform.python_version()`), `implementation` the interpreter
+  implementation (`platform.python_implementation()`), `openssl` the OpenSSL
+  library linked by the `ssl` module (`ssl.OPENSSL_VERSION`), `openssl_cli`
+  the first line of `openssl version` (the command used by the post-quantum
+  fallback) (informative example, values of the build environment of
+  12.12.2026: `3.13.18`, `CPython`, `OpenSSL 3.5.9 29 Sep 2026`, `OpenSSL
+  3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)`); each a non-empty string as recorded, or `null` where the job
+  recorded none (for `openssl_cli`: no `openssl` command in the job).
+  `toolchain` is `null` for a batch without `provenance` (raw format 1).
+  `probe` is `{"ran", "canary"}`: `ran` (boolean) whether the live probe of
+  the batch's endpoints ran, `canary` (closed enumeration, section «Closed
+  enumerations») the result of the interception guard of the batch
+  (`src/tlsmap/probe.py`, `check_network`, classified by `canary_result`):
+  `pass` (every canary host that served a certificate was served one whose
+  issuer matches an entry of `config/ca_registry.toml`; the probe then ran),
+  `fail` (a canary host was served a certificate whose issuer matches no
+  entry: interception suspected; the probe did not run), `unreachable` (no
+  canary host served a certificate; the probe did not run) or `not_run` (live
+  probing was not requested for the batch); both are `null` where `run.json`
+  records no probe status for the batch (merges before 2.6.0). The canary
+  check compares issuer names, not pinned keys or fingerprints (requirement of
+  issue #175 criterion 1, not implemented). The text of the guard
+  (`probe_note`), which can name the issuer of an intercepting proxy, is not
+  published. Commit, workflow run and lockfile digest of `provenance` are not
+  published. The toolchain is published under ADR-013 R-RT-2 (decision of
+  07.12.2026); it describes the producer's measuring jobs, not a measured
+  service.
   `versions` (docs/adr/ADR-024.md) shall carry `contract`, `rating` and
   `pipeline`, each a string MAJOR.MINOR.PATCH (Semantic Versioning 2.0.0):
   the version of this contract (first line of this file), of the rating
@@ -76,7 +116,7 @@ results, CSV and Excel exports stay in the pipeline repository.
   frontend shows `i18n[lang][field]`, else the object's own field.
 
 `uids.json`
-: `{"schema": 2, "uids": ["105956490", …]}`: the UIDs (digits only) that
+: `{"schema": 2, "uids": ["105956490", …]}`: the UIDs (nine digits, ID-3) that
   have a page; the frontend links a UID only when it is listed here.
 
 `uid/<digits>.json`
@@ -158,10 +198,19 @@ results, CSV and Excel exports stay in the pipeline repository.
 
 `providers.json`
 : the provider directory for the view «Abhängigkeiten»:
-  `{"schema": 2, "functions": {function: {"model", "swap"}}, "rows": [row, …]}`.
+  `{"schema": 2, "functions": {function: {"model", "swap"}}, "rows": [row, …], "groups": [group, …]}`.
   `function` is one of `mail`, `send`, `saas`, `idp`, `cloud`, `ca`, `dns`.
   A row: `{"id", "name", "country", "operator", "parent", "parent_country", "parent_source", "kind",
-  "counts": {level: {function: n_entities}}, "hosts": {level: {function: n_hosts}}}`.
+  "counts": {level: {function: n_entities}}, "counts_all": {level: n_entities}, "hosts": {level: {function: n_hosts}}}`.
+  `counts` is the number of entities of the level that depend on the provider
+  for the function; `counts_all` (since 2.6.0, issue #353) is the number of
+  distinct entities of the level that depend on it for at least one function,
+  i.e. the number of distinct keys of the level in the union of the lists of
+  `entities` of `providers/<id>.json` over all functions. `counts_all` is not
+  the sum and not the maximum of `counts`: an entity that depends on the
+  provider for several functions counts once (e.g. 2 entities for `mail`
+  and 2 for `dns` with one entity in both give `counts_all` 3). A level
+  without any dependent entity is absent from `counts` and `counts_all`.
   `id` is the key in `config/stack.toml` where the provider is listed there,
   else `x-<slug of the name>` (networks, CAs and DNS operators by name);
   `operator`: the company operating the product, where `config/stack.toml`
@@ -183,6 +232,23 @@ results, CSV and Excel exports stay in the pipeline repository.
   `assessment` (`true`: the texts are an assessment, shown as such). Only
   entries approved and checked are published. From `[functions]` in
   `config/stack.toml`; texts in German.
+  `groups` (since 2.6.0, issue #353): the providers per controlling company,
+  `{"lei", "name", "country", "src", "providers", "counts", "counts_all"}`.
+  The controlling company of a provider is the ultimate parent of its
+  `operator` as GLEIF reports it (`operator.parent`), else the `operator`
+  itself; `lei`, `name`, `country` and `src` are those of that company. A
+  provider with `operator` `null` belongs to no group. `providers` lists the
+  ids of the rows of the group in the order of `rows`; `counts` `{level:
+  {function: n}}` is the number of distinct entities of the level that depend
+  on at least one provider of the group for the function; `counts_all`
+  `{level: n}` the number of distinct entities of the level that depend on at
+  least one provider of the group for at least one function. Groups are
+  sorted by the sum of `counts_all` over the levels, most first, then by
+  `name` and `lei`. A group has one member where GLEIF reports no further
+  provider of the same company. Host counts (`hosts`) are not aggregated per
+  group. The denominator of a share is `meta.json` `counts` of the level (the
+  entities listed for the level, e.g. 2 110 municipalities in the snapshot of 3.12.2026), not
+  the number of municipalities of Switzerland.
 
 `providers/<id>.json`
 : one provider: the row above plus `"entities": {function: [key, …]}`, the
@@ -304,7 +370,11 @@ results, CSV and Excel exports stay in the pipeline repository.
   `{"kind", "source", "rules",
   "issued", "sequence", "next_update", "providers": [{"name", "uid",
   "trade_names", "services": [{"name", "kind", "for", "since"}], "withdrawn"}]}`;
-  `uid` is `null` where the register gives none;
+  `uid` is `null` where the register gives none or gives a value that is not
+  a UID in an accepted representation (ID-2); `uid_received` (since 2.6.0,
+  present only where the register gave a UID value that differs from the
+  published `uid`) is that value as received (e.g. swiyu sandbox
+  `CHE274893645`, published as `uid` `CHE-274.893.645`);
   the service `kind` (closed enumeration) is, in a `zertes` register,
   `certificates` (qualified certificates, `for` `signatures` and/or
   `seals`), `remote_qscd` or `timestamp`, and equals the register `kind` in
@@ -662,6 +732,7 @@ values are kept as emitted (they are identifiers, not text).
 | evidence `cert.src` | `crtsh`, `certspotter`, `""` | `""`: no certificate of the host in Certificate Transparency |
 | `usage.unit` (`infrastructure.json`) | `participants`, `entries`, `holders` | entry `infrastructure.json` |
 | register service `kind` (`infrastructure.json`) | `certificates`, `remote_qscd`, `timestamp`, `delivery`, `vlei`, `swiyu` | entry `infrastructure.json` |
+| `batches.*.probe.canary` (`meta.json`, since 2.6.0) | `pass`, `fail`, `unreachable`, `not_run`, `null` | entry `meta.json`; `null`: not recorded |
 
 The two `m` enumerations are distinct: an overview cell aggregates entities
 and states only whether `v` is a share, a count or absent.
@@ -820,7 +891,8 @@ Count fields: `entities`: `posture.checks.*.*`, `posture.resources`,
 `history`: `hosts`, `knockouts`; `overview.json`: `entities`, `rated`,
 `objects`, `lights.*`; `benchmarks.json`: `group`, `n`; `meta.json`:
 `counts.*`; `providers.json` and `providers/<id>.json`: `counts.*.*`,
-`hosts.*.*`; `infrastructure.json`: `hosts`, `host_roles.*`, `checks.*.*`,
+`hosts.*.*`, `counts_all.*`, `groups[].counts.*.*`,
+`groups[].counts_all.*`; `infrastructure.json`: `hosts`, `host_roles.*`, `checks.*.*`,
 `rests_on.*[].hosts`, `users.*`, `alternatives[].users.*`, in `usage`
 `summary.*`, `tiles[].n` and the numbers of `tiles[].detail` (`cantons.*`,
 `message_types`, `counts.*`, `publishers[].n`, `domains[][1]`, `oor`),
@@ -864,6 +936,235 @@ Conformity: `tests/test_numbers_dates.py` checks the rounding rule at
 boundary values and checks every file of `output/public/v2/` against SER-1,
 SER-2, SER-4, SER-6, NUM-3 and DT-1.
 
+## Identifiers
+
+This section is normative (issue #344; RES-INTEROP gap G-04, evidence
+`docs/research/RES-INTEROP.md` section 5). «Shall» states a requirement on
+`tlsmap public` (the producer) unless a consumer is named. Sources were
+retrieved on 12.12.2026 unless another date is stated.
+
+**ID-1 (general).** An identifier is a JSON string, except the register
+`sequence` (an integer, NUM-3). Two identifiers are equal when their UTF-8
+encodings are equal octet by octet: comparison is case-sensitive, and no
+consumer shall apply case folding or Unicode normalisation before comparing.
+Identifiers are machine values: they are not translated (docs/adr/ADR-017.md)
+and are kept as emitted (section «Closed enumerations»). Each identifier below
+is either *normalised* (the producer converts every accepted representation
+received from its source to the published form) or *published as received*
+(the producer copies the value of the source unchanged, and its syntax is
+guaranteed only as far as stated). A missing identifier is `null` (MV-2)
+unless the entry of its file states `""`.
+
+**ID-2 (UID).** Fields: `uid` in `entities/*.json`, the fifth cell of an
+`index.json` row, `uid` in `uid/<digits>.json`, register `providers[].uid` in
+`infrastructure.json`. Published form: `CHE-ddd.ddd.ddd`, pattern
+`^CHE-[0-9]{3}\.[0-9]{3}\.[0-9]{3}$` (`common.schema.json` `uid`).
+Authoritative source: Art. 5 UIDV (Verordnung über die
+Unternehmens-Identifikationsnummer, SR 431.031, version applicable from
+15.07.2026), «Die UID besteht aus: a. dem Präfix «CHE»; b. einer nach dem
+Zufallsprinzip zugeteilten achtstelligen Zahl; c. einer Prüfziffer.»
+(https://www.fedlex.admin.ch/eli/cc/2011/81/de#art_5); legal basis Art. 3
+Abs. 1 Bst. a UIDG (SR 431.03, version applicable from 01.09.2023), «UID:
+nichtsprechende und unveränderliche Nummer, die eine UID-Einheit eindeutig
+identifiziert» (https://www.fedlex.admin.ch/eli/cc/2010/705/de#art_3). The
+separators of the published form are not defined by UIDV or UIDG; they are
+the notation of the register operator: «Die UID besteht aus dem Länderkürzel
+«CHE» und neun Ziffern (zum Beispiel CHE-123.456.789).» (BFS, «Unternehmens-
+Identifikationsnummer UID», https://www.bfs.admin.ch/de/unternehmensidentifikation-uid).
+The ESTV lists other representations of the same number, among them
+`CHE123456789` («Beispiele anderer Darstellungen»,
+https://www.estv.admin.ch/de/unternehmens-identifikationsnummer-uid).
+Normalised: the producer shall publish a received value that matches
+`CHE[- ]?[0-9]{3}[. ]?[0-9]{3}[. ]?[0-9]{3}` after removal of leading and
+trailing white space in the published form (`src/tlsmap/uidreg.py`,
+`canonical_uid`). In a register of `infrastructure.json`, a received value
+that differs from the published `uid` is also published in `uid_received`
+(entry `infrastructure.json`); a received value that does not match is
+published as `uid` `null` with the value in `uid_received`. In the other
+fields such a value is `null`. The producer does not verify the check digit
+(its algorithm is not stated in UIDV; not identified). Stability: unchanged
+across runs (Art. 3 Abs. 1 Bst. a UIDG); a UID can be deleted and its deletion
+reversed (Art. 7 UIDV).
+
+**ID-3 (UID, digits).** Fields: the members of `uids.json` and the file names
+`uid/<digits>.json`. Published form: the nine digits of the UID of ID-2,
+without prefix and separators, pattern `^[0-9]{9}$`. Derived from ID-2 by
+removing every character that is not a digit (`src/tlsmap/uiddetails.py`,
+`digits`). The UID-derived entity id of level `organisation` is ID-10.
+
+**ID-4 (LEI).** Fields: `identity.lei` and `identity.vlei.qvi` (the LEI of
+the issuer) in `entities/*.json`; `lei` in `uid/<digits>.json`;
+`operator.lei` and `operator.parent.lei` in `providers.json` and
+`providers/<id>.json`; register `providers[].lei` and `usage` holder `lei` in
+`infrastructure.json`. Published form: 20 characters, pattern
+`^[A-Z0-9]{18}[0-9]{2}$` (`common.schema.json` `lei`). Authoritative source:
+Art. 8a UIDV, «Die einheitliche internationale Identifikationsnummer (Legal
+Entity Identifyer, LEI) besteht aus 20 Zeichen und setzt sich wie folgt
+zusammen: a. dem vierstelligen Präfix, das jeder LEI-Vergabestelle einheitlich
+zugewiesen wird; b. zwei Reservezeichen; c. dem alphanumerischen 12-stelligen
+Teil, […]; d. zwei Kontrollziffern.»
+(https://www.fedlex.admin.ch/eli/cc/2011/81/de#art_8_a); international
+standard ISO 17442. The LEI Regulatory Oversight Committee names «ISO
+17442:2012, Financial Services - Legal Entity Identifier (LEI)» and states
+characters 5 and 6 as «Two reserved characters set to zero» and the check
+digits as ISO/IEC 7064 (MOD 97-10) (https://www.leiroc.org/lei.htm); the
+edition of ISO 17442 now in force was not verified (iso.org not accessible).
+Published as received from GLEIF (https://api.gleif.org/api/v1/lei-records)
+or from the UID register; the producer does not verify the check digits and
+does not require characters 5 and 6 to be `00`. The `qvi` of a `usage` holder
+in `infrastructure.json` is the name of the issuer, not an LEI. Record of an
+LEI: `https://search.gleif.org/#/record/<lei>`.
+
+**ID-5 (commercial register number).** Field: `hr` in `uid/<digits>.json`.
+Published as received from the UID register (`data/uid/details.json`, Public
+Services `GetByUID`). Observed on 12.12.2026: 271 values, each `CH` followed
+by eleven digits. The clause that defines this form was not identified
+(open item); no pattern beyond a non-empty string is guaranteed.
+
+**ID-6 (BFS municipality number).** Fields: the id of level `municipality`
+(ID-10), `bfs` in `uid/<digits>.json`, register `providers[].seat.bfs` in
+`infrastructure.json`, the values of `places.json`. Published form: a string
+of decimal digits without leading zero, pattern `^[1-9][0-9]*$`
+(`common.schema.json` `bfsMunicipality`). Authoritative source: the BFS
+register of municipalities («Amtliches Gemeindeverzeichnis der Schweiz»),
+`BfsCode` of the entries of level 3 in the snapshot service
+(https://www.agvchapp.bfs.admin.ch/api/communes/snapshot?date=12-12-2026);
+on 12.12.2026 each of the 2 110 municipality ids of `index.json` was a
+`BfsCode` of level 3 there. The radar's list `data/municipalities_ch.json` is
+derived from mxmap-ch (secondary source). Published as received. Stability:
+a municipality that merges into another ceases; the successor's number is
+taken from the mutations of the register (`history`, `predecessors`).
+
+**ID-7 (BFS canton number).** Field: the id of level `canton` (ID-10).
+Published form: `1` to `26`, pattern `^([1-9]|1[0-9]|2[0-6])$`. Authoritative
+source: `BfsCode` of the entries of level 1 of the snapshot service of ID-6
+(1 `ZH` to 26 `JU`; on 12.12.2026 the number and code of each of the 26 canton
+entities matched). Set in `config/entities.toml`.
+
+**ID-8 (canton code).** Fields: `canton` of entities, `index.json`,
+`uid/<digits>.json`, `governance.json`, register `seat`. Published form: one
+of the 26 values of the closed enumeration `canton` of `common.schema.json`.
+Authoritative source: `ShortName` of the entries of level 1 of the snapshot
+service of ID-6. Set in `config/entities.toml` and taken from the UID
+register.
+
+**ID-9 (country code).** Fields: `country`, `parent_country` and the country
+of MV-3 values, `dependencies` and `stack`. Published form: ISO 3166-1
+alpha-2, pattern `^[A-Z]{2}$`, or `""` where the entry of the file admits an
+unknown country. Published as received from GLEIF, from the network
+registries (via Team Cymru) and from `config/`; the producer does not check
+that a code is assigned. The edition of ISO 3166-1 was not verified (iso.org
+not accessible).
+
+**ID-10 (entity key and id).** Fields: `key` and `id` of every per-entity
+file, the first cell of an `index.json` row, `parent`, `parts[].key`, the
+members of `scores.json` `rows`, of `places.json`, of `providers/<id>.json`
+`entities`, of `benchmarks.json` `examples`, `map_keys`, `users_list[].key`,
+`service_hosts[].key`, `roles[].key`. The key is `<level>:<id>` with the
+levels of entry `index.json`; the id is defined per level:
+
+| Level | Id | Pattern | Source |
+| --- | --- | --- | --- |
+| `federal` | abbreviation of the department or of the Federal Chancellery | `[A-Z]+` | `config/entities.toml` |
+| `office` | `<department id>-<abbreviation of the unit>`; the abbreviation as published in Annex 1 of the RVOV (`data/federal/units.json`), which can contain a space and non-ASCII letters (e.g. `BK-EDÖB`, `EDI-Pro Helvetia`) | `[A-Z]+-` followed by one or more characters other than `/`, `:` and the control characters U+0000 to U+001F and U+007F | entry `index.json`; RVOV Annex 1 (`src/tlsmap/rvov.py`) |
+| `canton` | BFS canton number (ID-7) | `([1-9]\|1[0-9]\|2[0-6])` | ID-7 |
+| `municipality` | BFS municipality number (ID-6) | `[1-9][0-9]*` | ID-6 |
+| `organisation` | the UID of the host list (`data/hosts_ch.csv`, column `uid`) or, without one, the organisation name, lower-cased, with ä, ö, ü, é, è, à, ç replaced by ae, oe, ue, e, e, a, c, every other run of characters outside `a-z0-9` replaced by `-`, leading and trailing `-` removed, cut to 60 characters (`src/tlsmap/config.py`, `_slug`); a UID gives `che-ddd-ddd-ddd` | `[a-z0-9]+(-[a-z0-9]+)*` | radar convention |
+| `education` | column `id` of `data/education/institutions.csv` | `[a-z0-9]+(-[a-z0-9]+)*` | radar convention |
+
+The pattern of `common.schema.json` `key` combines these rows. Stability
+(inference from the derivations above): keys of levels `federal`, `canton`
+and `education` change only by an edit of the configuration; a municipality
+key ceases at a merger (ID-6); an `office` key changes when Annex 1 of the
+RVOV changes the abbreviation; an `organisation` key derived from a name
+changes when the name changes or a UID is added to the host list. A changed
+key starts a new time series; the producer does not link it to the old one,
+apart from municipality mergers.
+
+**ID-11 (key, file name and URL).** The stem of the per-entity files
+`entities/`, `evidence/`, `history/` and `rss/` is the key with its first `:`
+replaced by `-` (`office:BK-EDÖB` → `entities/office-BK-EDÖB.json`;
+`src/tlsmap/public.py`, `file_stem`). An id shall be in Unicode normalisation
+form NFC (Unicode Standard Annex #15) and shall contain neither `/`, `:` nor a
+control character; the producer stops with an error on a key that violates
+this or ID-10's level list, and the folder left is incomplete and not
+conforming. File names are the UTF-8 encoding of the NFC string. A consumer
+that forms the URL of such a file shall percent-encode every octet of the
+UTF-8 encoding of the file name that is not an unreserved character (RFC 3986
+sections 2.1 and 2.3), e.g. `entities/office-BK-ED%C3%96B.json` and
+`entities/office-EDI-Pro%20Helvetia.json`; the form `office-BK-EDO%CC%88B`
+(NFD) does not name a published file (RES-INTEROP section 4). Links in RSS
+feeds: SER-4 and SER-6. `uid/<digits>.json`: ID-3. `providers/<id>.json`:
+ID-12. Entity ids are not restricted to a character set that needs no
+encoding; such a restriction would remove ids now published (MAJOR,
+docs/adr/ADR-008.md) and requires a decision (issue #344, precondition).
+
+**ID-12 (provider id).** Fields: `id` of `providers.json` rows and
+`providers/<id>.json`, `dependencies.via[].provider`, `providers` of an
+implementation, `alternatives[].id`, provider `roles[].id` in
+`uid/<digits>.json`; file name `providers/<id>.json`. Published form: the key
+of the provider in `config/stack.toml` (pattern `[a-z0-9_]+`) or, for a
+provider not listed there, `x-` followed by the slug of its name (CAs: of
+`ca ` and the name): lower-cased, ä, ö, ü replaced by ae, oe, ue, every run of
+characters outside `a-z0-9` replaced by `-`, leading and trailing `-` removed,
+cut to 60 characters, `unknown` where empty (`src/tlsmap/public.py`,
+`_slug`); pattern `^([a-z0-9_]+|x-[a-z0-9-]{1,60})$` (`common.schema.json`
+`providerId`). A radar convention; an `x-` id changes when the name of the
+network, CA or DNS operator changes at its source.
+
+**ID-13 (DID).** Fields: `did` in `entities/*.json` (`swiyu`),
+`uid/<digits>.json` (`roles`) and `infrastructure.json` (register `providers`,
+`verifiers`), `where` of evidence kind `registry`. Published form: a DID per
+«Decentralized Identifiers (DIDs) v1.0», W3C Recommendation 19 July 2022,
+section 3.1, ABNF rule `did` (https://www.w3.org/TR/did-core/#did-syntax);
+pattern in `common.schema.json` `did`. Published as received from the swiyu
+Trust Registry; observed methods `webvh` and `tdw`. The method specifications
+were not read; the producer does not resolve DIDs.
+
+**ID-14 (vLEI SAID).** Field: `identity.vlei.said` in `entities/*.json`.
+Published as received from GLEIF's vLEI index (https://vlei.gleif.org/api/v1);
+the specification that defines the form was not read (open item); no pattern
+beyond a non-empty string is guaranteed.
+
+**ID-15 (sedex ID).** Field: `where` of evidence kind `sedex_id`. Published as
+received from the sedex participant directory; the assignment scheme is not
+documented by its operator (entry `entities`, `uses`, `assessment`).
+
+**ID-16 (certificate id).** Field: evidence `cert.id`. The identifier of the
+certificate at the Certificate Transparency source named by `cert.src`
+(crt.sh: the certificate id of `https://crt.sh/?id=<id>`; Cert Spotter: the
+issuance id), published as received, `""` where `cert.src` is `""`.
+
+**ID-17 (check id, aggregation rule id, building-block key).** Check ids
+`<category>.<check>` (pattern `^[a-z]+\.[a-z0-9_]+$`, `common.schema.json`
+`checkId`) are defined by docs/RATING.md section 2 and listed in `meta.json`
+`check_order`; aggregation rule ids `agg:<rule>` and check references
+`chk:<check>` of `provisional` by `[review]` of `config/settings.toml`
+(pattern `^(chk|agg):[A-Za-z0-9_.:-]+$`); building-block keys
+`<layer>.<block>` (`common.schema.json` `blockKey`) by `config/model.toml`, as
+published in `meta.json` `model`. Implementation ids (`^[a-z0-9-]+$`) are
+`id` in `config/model.toml` or the name lower-cased with every run of other
+characters replaced by `-` (entry `infrastructure.json`).
+
+**ID-18 (language tags).** The members of `i18n` and the keys of texts per
+language are ISO 639-1 two-letter codes `de`, `fr`, `it`, `en` and, in swiyu
+purposes and `governance.json` `languages`, `rm` as received; each is a
+two-character primary language subtag of a BCP 47 language tag, assigned
+according to ISO 639-1 (RFC 5646 section 2.2.1, rule 1).
+RSS `language` is the BCP 47 tag `de-CH` (SER-6).
+
+**ID-19 (other identifiers from sources).** Published as received, without a
+syntax guarantee beyond the type stated in the schema: `ref` of
+`governance.json` (SR, BBl or cantonal systematic number, from
+`config/governance.toml`), register `sequence` (Trusted List sequence
+number), sedex domain names and message types, I14Y publisher identifiers in
+`src` URLs, the GLEIF reporting exception `parent_reason`.
+
+Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13 wherever the
+field occurs; `tools/check_repo.py` (`check_schemas`) validates the output;
+`tests/test_identifiers.py` checks ID-2 normalisation and marking, ID-10 and
+ID-11 on the output and `file_stem`.
+
 ## Change record
 
 | Date | Section | Change | Kind | Version |
@@ -891,3 +1192,7 @@ SER-2, SER-4, SER-6, NUM-3 and DT-1.
 | 2026-12-12 | «Dates and times» | `fetched` of sedex and I14Y usage, `checked` of `uid/<digits>.json` and of `office.via` are UTC dates (the producer used the local date of the build machine) | normative | 2.5.0 |
 | 2026-12-12 | `contributions.json` (new entry) | Specified in docs/PRODUCT.md section 15, not implemented: not written by `tlsmap public`, not in `output/public/v2/`; a consumer shall not expect it; content, source, contact address and review notes never published (BL-060, finding ARC-10, #180) | clarification | 2.5.0 |
 | 2026-12-12 | `rss` | The key in `link` and the file name in `atom:link href` are percent-encoded (RFC 3986 section 2.1); the producer emitted a space and non-ASCII characters unencoded (#342) | normative | 2.5.0 |
+| 2026-12-12 | «Identifiers» (new); JSON Schemas | Syntax, authoritative source with clause, normalisation and stability of every identifier namespace; key → file name → URL mapping; patterns for UID, LEI, BFS municipality number, entity key and id, provider id and DID in every schema where the field occurs (#344, BL-083 G-04) | normative (addition) | 2.6.0 |
+| 2026-12-12 | «Identifiers» ID-2; `infrastructure.json` | A UID received in another representation is published as `CHE-ddd.ddd.ddd` and the received value in the new optional member `uid_received` of register providers (the producer published the swiyu sandbox value `CHE274893645` unchanged); matching by UID (entities, UID register, UID pages) uses the published form; in the snapshot of 3.12.2026 this gives the swiyu sandbox participant `CHE-274.893.645` a `uid/274893645.json` page and a `seat` | normative | 2.6.0 |
+| 2026-12-12 | `meta.json` | `batches`: Python and OpenSSL versions of the measuring job and probe status (probe run, canary result) per raw batch, `null` where `run.json` records neither; closed enumeration `canary` (#350, ADR-013 R-RT-2; #175 criterion 2) | normative (addition) | 2.6.0 |
+| 2026-12-12 | `providers.json`, `providers/<id>.json` | Row member `counts_all` (distinct entities per level over all functions) and `groups` per controlling company (distinct entities per level and function, and over all functions); `counts` unchanged (#353) | normative (addition) | 2.6.0 |
