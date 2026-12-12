@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.9.0)
+# Public data for the web app (schema 2, version 2.10.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -473,7 +473,7 @@ results, CSV and Excel exports stay in the pipeline repository.
 `evidence/<level>-<id>.json`
 : the evidence behind the values of one entity, loaded only when a host is
   opened: `{"schema": 2, "key", "hosts": {host: {"at", "ips", "cert",
-  "chk", "product"}}}`, only for hosts listed in its entity file. `at` the time of the
+  "chk", "product", "discovered"}}}`, only for hosts listed in its entity file. `at` the time of the
   first live measurement (UTC), `null` where no address of the host was
   measured live, `ips` `[[ip, asn, as_name, country], …]`,
   `cert` `{"src", "id", "iss", "org", "val", "exp"}` or `null`,
@@ -495,6 +495,11 @@ results, CSV and Excel exports stay in the pipeline repository.
   `val` are those of the certificate served at the live measurement where an
   address served one, else those of the certificate found in Certificate
   Transparency; `val` is `unknown` where neither gives the validation level.
+  A host with `discovered` `dns-standard` carries, where Certificate
+  Transparency holds a current wildcard certificate for its parent name
+  (`*.<domain>` for `<label>.<domain>`), that certificate in `src`, `id` and
+  `exp`; otherwise `src`, `id` and `exp` are `""` as for a listed host
+  without a certificate in Certificate Transparency.
   `cert` is `null` where neither Certificate Transparency nor the live
   measurement gave a certificate. Where an address serves a
   certificate that does not validate, `served` lists it per address:
@@ -509,6 +514,21 @@ results, CSV and Excel exports stay in the pipeline repository.
   identification of the host's HTTPS response, `{"method", "server",
   "x_powered_by", "withheld", "ip", "at"}`, or `null` where none was recorded;
   specified in section «Product identification» (PI-1 to PI-4).
+  `discovered` (since 2.10.0; issue #321; closed enumeration): how the host
+  came into the radar's scope. `ct`: its name appears in a current
+  certificate in Certificate Transparency under a domain of the entity;
+  `dns-standard`: its name is one of the standard names `www`, `mail`,
+  `webmail`, `autodiscover`, `mta-sts`, `login`, `portal` under a domain of
+  the entity, not found by name in Certificate Transparency, resolving to an
+  address in public DNS and not a DNS wildcard answer (pipeline repository
+  `docs/ARCHITECTURE.md` section 4.7.5, SND-1 to SND-12); `listed`: the host
+  is listed for the organisation in the host list of critical services.
+  Every host of an organisation is `listed`; standard names are resolved
+  only for entities that are not organisations and have no shared domain.
+  Hosts measured before 2.10.0 are `listed` for organisations and `ct`
+  otherwise (the only sources at the time). The resolution of standard
+  names is disabled in the pipeline until enabled by decision (review #45);
+  while it is disabled no host is `dns-standard`.
 
 `rss/<level>-<id>.xml`
 : RSS 2.0 feed of one entity, one item per month (newest first): value,
@@ -955,6 +975,7 @@ values are kept as emitted (they are identifiers, not text).
 | `part` in `dependencies.via` | `mail`, `send`, `saas`, `idp`, `idp_hint` | section «Dependencies» |
 | `kind` of a proof in `dependencies.via[].ev` | `mx`, `spf`, `txt`, `dkim`, `cname`, `redirect`, `path`, `csp` | section «Dependencies» |
 | evidence `cert.src` | `crtsh`, `certspotter`, `""` | `""`: no certificate of the host in Certificate Transparency |
+| evidence `discovered` (since 2.10.0) | `ct`, `dns-standard`, `listed` | entry `evidence/<level>-<id>.json` |
 | `usage.unit` (`infrastructure.json`) | `participants`, `entries`, `holders` | entry `infrastructure.json` |
 | register service `kind` (`infrastructure.json`) | `certificates`, `remote_qscd`, `timestamp`, `delivery`, `vlei`, `swiyu` | entry `infrastructure.json` |
 | `batches.*.probe.canary` (`meta.json`, since 2.6.0) | `pass`, `fail`, `unreachable`, `not_run`, `null` | entry `meta.json`; `null`: not recorded |
@@ -1447,3 +1468,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-12 | «Product identification» (new); `evidence`; `entities` `mail.detail`; «Classification of published fields»; MV-2; «Closed enumerations»; DT-2 | Product identification published with its source: evidence member `product` (HTTP `Server` and `X-Powered-By` of the HTTPS probe) and `mail.detail[].mx` (first line of the SMTP greeting); length limit 120 code points, removal of control and format characters, values that may contain an e-mail address withheld (PI-1 to PI-4); product identification is R1 (ADR-036 D1, issue #372) | normative (addition) | 2.7.0 |
 | 2026-12-12 | `meta.json`; «Identifiers» ID-20 (new) | `producer`: run identifier, run attempt and workflow name of the GitHub Actions run that wrote the public data, and the commit it ran from (`null` outside a workflow run); the publication commit is identified outside the published data by tag `publication-YYYYMMDDTHHMMSSZ` (BL-050 criterion 2, issue #170). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.8.0 |
 | 2026-12-12 | «Origin of country values» (new); `providers.json`, `providers/<id>.json`; `evidence` `chk` method of `sov.registrar`; «Closed enumerations»; ID-9 | Every published country value states its origin (OC-1 to OC-3): row members `country_origin`, `country_sources`, `country_checked`; group member `country_origin`; the method of `sov.registrar` names the origin of the registrar country (the producer wrote `rdap` for every origin, including the table `config/registrars.json`); curated values without sources are published as `assessment` (BL-078, issue #198) | normative (addition) | 2.9.0 |
+| 2026-12-12 | `evidence`; «Closed enumerations» | Evidence member `discovered` per host (`ct`, `dns-standard`, `listed`): the discovery source of the host; `cert` of a `dns-standard` host from a covering wildcard certificate in Certificate Transparency or with `src` `""`; hosts measured before 2.10.0 are `listed` (organisations) or `ct`. The second discovery source (standard names through DNS, pipeline `docs/ARCHITECTURE.md` section 4.7.5) is disabled until decided (issue #321, review #45) | normative (addition) | 2.10.0 |
