@@ -82,6 +82,13 @@
           "country": {
             "$ref": "common.schema.json#/$defs/countryOrEmpty"
           },
+          "country_origin": {
+            "description": "Since 2.9.0: origin of `country`: always `gleif` (legal address of the controlling company in GLEIF); `null` where `country` is `\"\"`.",
+            "enum": [
+              "gleif",
+              null
+            ]
+          },
           "src": {
             "anyOf": [
               {
@@ -133,6 +140,7 @@
           "lei",
           "name",
           "country",
+          "country_origin",
           "src",
           "providers",
           "counts",

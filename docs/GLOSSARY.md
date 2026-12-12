@@ -356,7 +356,7 @@
 | Definition | The country of the registrar of an organisation's domain, read from the RDAP service of the registry (rdap.nic.ch for .ch and .li, IANA bootstrap otherwise) or, for generic top-level domains, from the registrar's RDAP record or `config/registrars.json`. |
 | Source | Project definition (ADR-023 section 3, item 7(b)); `docs/RATING.md:53`. Registrar: «A service provider that acts as a go-between for registrants and registries» (RFC 9499, section 9). |
 | Deprecated synonyms | «domicile of the registrar». |
-| Machine-readable names kept | Check `sov.registrar`; method `rdap`; `config/registrars.json`. |
+| Machine-readable names kept | Check `sov.registrar`; methods `rdap` (no country), `rdap-address`, `registrar-table`, `registrar-table-assessment`, `unrecorded` (origin of the country, docs/DATA_CONTRACT.md section «Origin of country values», since 2.9.0); `config/registrars.json`. |
 | Decision | ADR-023 section 3, item 7(b). |
 | Notes | An unknown registrar country yields «not assessed» for `sov.registrar`. |
 
