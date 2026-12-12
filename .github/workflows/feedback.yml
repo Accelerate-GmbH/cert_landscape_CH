@@ -24,6 +24,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5   # provisional: about 3 x the longest of the last runs, at least 5 (docs/MONITORING.md; ADR-010 sets no value)
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/feedback_limits.cjs
+          sparse-checkout-cone-mode: false
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           DATA_TOKEN: ${{ secrets.REPO_TOKEN || secrets.DATA_REPO_TOKEN }}
@@ -51,7 +56,21 @@ jobs:
               page: ctx.page || "", lang: ctx.lang || "", role: ctx.role || "", data: ctx.data || "",
               settings: ctx.settings || "", evidence: ctx.evidence || "", checks,
             };
-            if (!rec.text) { core.setFailed("no text in the issue"); return; }
+            // abuse controls (BL-057): sizes, form conformance, contributions per account in 24 hours
+            const limits = require(`${process.env.GITHUB_WORKSPACE}/tools/feedback_limits.cjs`);
+            const since = new Date(Date.now() - 24 * 3600 * 1000);
+            const mine = await github.paginate(github.rest.issues.listForRepo, { owner: context.repo.owner, repo: context.repo.repo,
+              creator: issue.user.login, labels: "feedback", state: "all", since: since.toISOString(), per_page: 100 });
+            const recent = mine.filter((i) => new Date(i.created_at) >= since).length;
+            const refused = limits.check({ kind: rec.kind, text: rec.text, source: rec.source, context: ctxText }, recent);
+            if (refused) {
+              const repo = { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number };
+              await github.rest.issues.update({ ...repo, body: `Not accepted: ${refused}. Nothing was stored. The text has been removed here.`,
+                state: "closed", state_reason: "not_planned" });
+              await github.rest.issues.lock({ ...repo, lock_reason: "resolved" });
+              core.notice(`contribution refused: ${refused}`);
+              return;
+            }
             const content = Buffer.from(JSON.stringify(rec, null, 1) + "\n").toString("base64");
             const api = "https://api.github.com/repos/Accelerate-GmbH/cert_landscape_CH_data";
             const hdr = { authorization: `Bearer ${process.env.DATA_TOKEN}`, accept: "application/vnd.github+json", "content-type": "application/json" };
