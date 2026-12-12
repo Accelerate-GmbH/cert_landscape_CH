@@ -38,6 +38,7 @@ export default {
   deps_intro: "Quels fournisseurs portent combien d'organisations, par fonction. Pour chaque fonction, il est indiqué si elle passe par un protocole ouvert ou par une plateforme.",
   deps_note: "D'après les entrées DNS publiques, les réseaux, les certificats et les redirections. Ce qui est utilisé en interne n'est pas visible.",
   cluster_lead: "Le plus grand fournisseur, {name}, porte {p} % de tous les {lv} ({f}).",
+  union_unavailable: "Nombre d’organisations distinctes non disponible dans ces données",
   any_function: "toutes les fonctions",
   by_group: "regrouper par groupe",
   group: "Groupe ou fournisseur",

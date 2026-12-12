@@ -252,11 +252,16 @@
      "expect": "a[href^='#/anbieter/']"
     },
     {
-     "outcome": "table.prov tbody tr",
-     "match": "%"
+     "outcome": "table.prov tbody tr:has(a[href^='#/anbieter/swisscom']) td.num b",
+     "match": "^497$"
+    },
+    {
+     "outcome": "table.prov tbody tr:has(a[href^='#/anbieter/microsoft365']) td.num b",
+     "match": "^1630$"
     }
    ],
-   "persona": "kanton"
+   "persona": "kanton",
+   "note": "Distinct municipalities over all functions (providers.json counts_all, contract 2.6.0); values of the snapshot of 3.12.2026: Swisscom 497 (not the per-function maximum 319), Microsoft 365 1630; update after a new snapshot."
   },
   {
    "id": "B1",

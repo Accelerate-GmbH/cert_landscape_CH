@@ -37,36 +37,47 @@ export async function renderList(el, params) {
   const [dir, meta] = await Promise.all([data.providers(), data.meta()]);
   const level = levelOf(params), f = FUNCS.includes(params.f) ? params.f : "", byGroup = params.konzern === "1";
   const total = (meta.counts || {})[level] || 0;
+  // distinct entities (docs/DATA_CONTRACT.md 2.6.0 «providers.json»: counts per function, counts_all over all
+  // functions, groups per controlling company). An export without counts_all has no union: the row then shows
+  // its per-function counts only and is ordered by the largest of them, never labelled as a distinct total.
+  const perFn = (c) => Object.values(c || {}).reduce((a, b) => Math.max(a, b), 0);
   const count = (r) => {
     const c = r.counts[level] || {};
-    return f ? c[f] || 0 : Object.values(c).reduce((a, b) => Math.max(a, b), 0);
+    if (f) return { n: c[f] || 0, exact: true };
+    const all = r.counts_all && r.counts_all[level];
+    return Number.isInteger(all) ? { n: all, exact: true } : { n: perFn(c), exact: false };
   };
-  // by group: providers of the same controlling company together (the largest count per function, not a sum,
-  // because one entity can use several products of the same group)
-  let rows = dir.rows.map((r) => ({ ...r, n: count(r) })).filter((r) => r.n > 0);
+  let rows = dir.rows.map((r) => ({ ...r, ...count(r) })).filter((r) => r.n > 0);
   if (byGroup) {
-    const g = new Map();
+    // only groups published by the export (controlling company from GLEIF); other providers stay single rows
+    const groups = dir.groups || [], byId = new Map();
+    for (const g of groups) for (const id of g.providers || []) byId.set(id, g);
+    const g = new Map(), single = [];
     for (const r of rows) {
-      const k = r.parent || r.name;
-      const cur = g.get(k) || { id: r.parent ? "" : r.id, name: k, country: r.parent ? r.parent_country : r.country, members: [], n: 0 };
-      cur.members.push(r);
-      cur.n = Math.max(cur.n, r.n);
-      g.set(k, cur);
+      const grp = byId.get(r.id);
+      if (!grp) { single.push(r); continue; }
+      if (!g.has(grp.lei)) {
+        const c = (grp.counts || {})[level] || {};
+        const all = grp.counts_all && grp.counts_all[level];
+        g.set(grp.lei, { id: "", name: grp.name, country: grp.country, members: [], counts: grp.counts,
+          n: f ? c[f] || 0 : all || 0, exact: f ? true : Number.isInteger(all) });
+      }
+      g.get(grp.lei).members.push(r);
     }
-    rows = [...g.values()];
+    rows = [...g.values(), ...single.map((r) => ({ ...r, members: [r] }))].filter((r) => r.n > 0);
   }
   rows.sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   const n = params.n === "all" ? rows.length : PAGE;
   const keep = { level, f, konzern: byGroup ? "1" : "" };
   const top = rows[0];
-  const lead = top ? t("cluster_lead", { name: top.name, p: pctText(top.n, total), lv: LEVEL_MANY[level], f: f ? fname(f) : t("any_function") }) : "";
+  const lead = top && top.exact ? t("cluster_lead", { name: top.name, p: pctText(top.n, total), lv: LEVEL_MANY[level], f: f ? fname(f) : t("any_function") }) : "";
 
   const line = (r, i) => {
     const link = r.id ? `<a href="${hash("anbieter/" + encodeURIComponent(r.id), { level })}">${esc(r.name)}</a>` : esc(r.name);
     const fns = byGroup ? r.members.map((m) => (m.id ? `<a href="${hash("anbieter/" + encodeURIComponent(m.id), { level })}">${esc(m.name)}</a>` : esc(m.name))).join(", ")
       : FUNCS.filter((x) => (r.counts[level] || {})[x]).map((x) => `<span class="fn${x === f ? " on" : ""}">${esc(fname(x))} ${(r.counts[level] || {})[x]}</span>`).join(" ");
     return `<tr><td class="rk">${i + 1}</td><td>${link} ${cc(r.country)}${!byGroup && r.parent ? `<div class="small muted">${esc(r.parent)}</div>` : ""}</td>
-      <td class="num"><b>${r.n}</b> <span class="muted small">${pctText(r.n, total)} %</span><div class="share"><span style="width:${pct(r.n, total)}%"></span></div></td>
+      <td class="num">${r.exact ? `<b>${r.n}</b> <span class="muted small">${pctText(r.n, total)} %</span><div class="share"><span style="width:${pct(r.n, total)}%"></span></div>` : `<span class="muted small" data-union="unavailable">${esc(t("union_unavailable"))}</span>`}</td>
       <td class="fns">${fns}</td></tr>`;
   };
   el.innerHTML = `<section class="lead"><h1>${esc(t("deps_title"))}</h1><p>${esc(t("deps_intro"))}</p>

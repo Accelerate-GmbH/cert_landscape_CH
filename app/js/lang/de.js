@@ -38,6 +38,7 @@ export default {
   "deps_intro": "Welche Anbieter wie viele Organisationen tragen, aufgeteilt nach Funktion. Pro Funktion steht, ob sie über ein offenes Protokoll oder eine Plattform läuft.",
   "deps_note": "Aus öffentlichen DNS-Einträgen, Netzwerken, Zertifikaten und Weiterleitungen. Was intern genutzt wird, ist nicht sichtbar.",
   "cluster_lead": "Der grösste Anbieter, {name}, trägt {p} % aller {lv} ({f}).",
+  "union_unavailable": "Anzahl verschiedener Organisationen in diesen Daten nicht verfügbar",
   "any_function": "alle Funktionen",
   "by_group": "nach Konzern zusammenfassen",
   "group": "Konzern oder Anbieter",
