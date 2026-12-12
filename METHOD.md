@@ -11,7 +11,8 @@ under the national CIP strategy, is described in
 
 Every rule below is implemented in `src/tlsmap/` and every number is set in
 `config/settings.toml` or `config/ca_registry.toml`. Results can be
-recomputed from the published `hostnames.csv`.
+recomputed from `hostnames.csv` of each run; the file is kept in the
+non-public pipeline repository (`output/latest/`) and is not published.
 
 ## 1. Entities and domains
 
