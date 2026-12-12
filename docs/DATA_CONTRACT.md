@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.6.0)
+# Public data for the web app (schema 2, version 2.6.1)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -63,17 +63,34 @@ results, CSV and Excel exports stay in the pipeline repository.
   `toolchain` is `null` for a batch without `provenance` (raw format 1).
   `probe` is `{"ran", "canary"}`: `ran` (boolean) whether the live probe of
   the batch's endpoints ran, `canary` (closed enumeration, section «Closed
-  enumerations») the result of the interception guard of the batch
-  (`src/tlsmap/probe.py`, `check_network`, classified by `canary_result`):
-  `pass` (every canary host that served a certificate was served one whose
-  issuer matches an entry of `config/ca_registry.toml`; the probe then ran),
-  `fail` (a canary host was served a certificate whose issuer matches no
-  entry: interception suspected; the probe did not run), `unreachable` (no
-  canary host served a certificate; the probe did not run) or `not_run` (live
-  probing was not requested for the batch); both are `null` where `run.json`
-  records no probe status for the batch (merges before 2.6.0). The canary
-  check compares issuer names, not pinned keys or fingerprints (requirement of
-  issue #175 criterion 1, not implemented). The text of the guard
+  enumerations») the result of the interception guard of the batch, classified
+  by `canary_result` (`src/tlsmap/probe.py`). For a batch that records the
+  member `probe_integrity` (docs/REQUIREMENTS.md REQ-SEC-032), the guard is the
+  pinned canary check (`check_network`, REQ-SEC-030): each canary host is
+  connected to directly, its chain is validated against the default trust
+  store with host name verification, and the SHA-256 digests of the
+  SubjectPublicKeyInfo of the validated chain (RFC 7469, section 2.4) are
+  compared with the pin set configured for that host
+  (`config/settings.toml`, `[probe.canary_pins]`). The values are: `pass` (no
+  canary host failed and at least one was verified; the probe then ran;
+  `probe_integrity.state` `probed`), `fail` (a canary host's chain matched no
+  configured pin, did not validate, or has no configured pin: interception
+  suspected; the probe did not run; state `refused` with a canary of status
+  `pin_mismatch`, `untrusted` or `no_pins`), `unreachable` (no canary host could
+  be verified and none failed; the probe did not run; state `refused`
+  otherwise) or `not_run` (live probing was not requested; state
+  `not_requested`). A batch whose check after the probe fails is void and not
+  written (REQ-SEC-033); it does not occur in `batches`. For a batch written
+  before `probe_integrity` existed (raw format 1 or 2, before 2.6.1), `canary`
+  is classified from the note of the former issuer-name guard (member `probe`
+  of the batch): `pass` (every canary host that served a certificate was served
+  one whose issuer matches an entry of `config/ca_registry.toml`), `fail` (a
+  canary host was served a certificate whose issuer matches no entry),
+  `unreachable` (no canary host served a certificate) or `not_run` (live
+  probing was not requested); that former check compared issuer names, not
+  pinned keys. `ran` and `canary` are both `null` where `run.json` records no
+  probe status for the batch (merges before 2.6.0) or the batch records
+  neither member. The text of the guard
   (`probe_note`), which can name the issuer of an intercepting proxy, is not
   published. Commit, workflow run and lockfile digest of `provenance` are not
   published. The toolchain is published under ADR-013 R-RT-2 (decision of
@@ -1196,3 +1213,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-12 | «Identifiers» ID-2; `infrastructure.json` | A UID received in another representation is published as `CHE-ddd.ddd.ddd` and the received value in the new optional member `uid_received` of register providers (the producer published the swiyu sandbox value `CHE274893645` unchanged); matching by UID (entities, UID register, UID pages) uses the published form; in the snapshot of 3.12.2026 this gives the swiyu sandbox participant `CHE-274.893.645` a `uid/274893645.json` page and a `seat` | normative | 2.6.0 |
 | 2026-12-12 | `meta.json` | `batches`: Python and OpenSSL versions of the measuring job and probe status (probe run, canary result) per raw batch, `null` where `run.json` records neither; closed enumeration `canary` (#350, ADR-013 R-RT-2; #175 criterion 2) | normative (addition) | 2.6.0 |
 | 2026-12-12 | `providers.json`, `providers/<id>.json` | Row member `counts_all` (distinct entities per level over all functions) and `groups` per controlling company (distinct entities per level and function, and over all functions); `counts` unchanged (#353) | normative (addition) | 2.6.0 |
+| 2026-12-12 | `meta.json` | `batches.*.probe.canary`: the guard is the pinned SPKI canary check (docs/REQUIREMENTS.md REQ-SEC-030), classified from the raw batch member `probe_integrity` (REQ-SEC-032); batches written before it are classified from the note of the former issuer-name guard; the 2.6.0 text described only the issuer-name comparison; enumeration unchanged (#175 criterion 1) | clarification | 2.6.1 |

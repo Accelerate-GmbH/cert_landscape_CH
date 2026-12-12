@@ -4,7 +4,7 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.0 |
+| Version | 1.0.1 |
 | Date | 08.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
@@ -268,25 +268,25 @@
 | Deprecated synonyms | «Prüfung» in the technical sense (AQ-159); «test» for a rating check. |
 | Machine-readable names kept | Check identifiers `own.*`, `sov.*`, `sec.*`, `prv.*`, `mail.*`; file `checks.jsonl.gz`; `meta.json` `check_order`; series `chk:<check>`. |
 | Decision | Rating rules. |
-| Notes | A **check status** is one of pass (1 point), partial (0.5 points), fail (0 points) or not assessed (machine value `n/a`; letters `p`, `h`, `f`, `-`) (`config/settings.toml:163`; `docs/DATA_CONTRACT.md`, «Closed enumerations»). A check is distinct from the review of a community contribution (entry «review»). |
+| Notes | A **check status** is one of pass (1 point), partial (0.5 points), fail (0 points) or not assessed (machine value `n/a`; letters `p`, `h`, `f`, `-`) (`config/settings.toml:204`; `docs/DATA_CONTRACT.md`, «Closed enumerations»). A check is distinct from the review of a community contribution (entry «review»). |
 
 #### category
 
 | | |
 |---|---|
 | Definition | One of the four groups of web checks whose weighted results form a category value: ownership visibility and protection, technology sovereignty, connection security, connection privacy. |
-| Source | Project definition; `docs/RATING.md` sections 2 and 3; `config/settings.toml:161`. |
+| Source | Project definition; `docs/RATING.md` sections 2 and 3; `config/settings.toml:202`. |
 | Deprecated synonyms | Variant names recorded under STD-12 (e.g. «ownership & protection», `docs/RATING.md:251`); the canonical display name per category is not decided (section 6). |
 | Machine-readable names kept | Keys `ownership`, `sovereignty`, `security`, `privacy`; check prefixes `own.`, `sov.`, `sec.`, `prv.`; series `cat:<category>`. |
 | Decision | Rating rules. |
-| Notes | Weights 0.30, 0.30, 0.30, 0.10 (`config/settings.toml:161`), normalised over the categories that could be assessed. Mail checks belong to no category; they form the mail value. |
+| Notes | Weights 0.30, 0.30, 0.30, 0.10 (`config/settings.toml:202`), normalised over the categories that could be assessed. Mail checks belong to no category; they form the mail value. |
 
 #### knock-out
 
 | | |
 |---|---|
 | Definition | The condition of a host under which its overall value is set to 0 irrespective of other check results, while its category values remain shown: at least one endpoint of the host that completed a TLS handshake serves a certificate that does not validate (expired, wrong name, untrusted chain), or a certificate whose revocation status is revoked. |
-| Source | Project definition; `docs/RATING.md` section 2, «Knock-outs» (lines 127-136); implemented in `src/tlsmap/posture.py:266-277` and `src/tlsmap/pipeline.py:284-287`. |
+| Source | Project definition; `docs/RATING.md` section 2, «Knock-outs» (lines 127-136); implemented in `src/tlsmap/posture.py:266-277` and `src/tlsmap/pipeline.py:302-305`. |
 | Deprecated synonyms | «KO» in prose. |
 | Machine-readable names kept | Fields `knockout`, `knockouts`, `posture_knockout`, `posture_knockouts`, `ko`. |
 | Decision | Rating rules. |
@@ -297,7 +297,7 @@
 | | |
 |---|---|
 | Definition | The colour assigned to a value: green from 80, yellow from 50, red below 50; none for a `null` value. |
-| Source | Project definition; `docs/RATING.md` section 3; `config/settings.toml:164-166`. |
+| Source | Project definition; `docs/RATING.md` section 3; `config/settings.toml:205-207`. |
 | Deprecated synonyms | «rating colour». |
 | Machine-readable names kept | Fields `light`, `lights`, `distribution`; keys `green`, `yellow`; values `green`, `yellow`, `red`, `none`. |
 | Decision | Rating rules. |
@@ -898,14 +898,14 @@ The following deviations of existing artefacts from the decided terms were found
 | C-06 | ADR-009 section 9.2, T6 | posture defined as «the whole assessment», while «assessment» is a decided term with another meaning (ADR-023 section 3, item 4) | posture; assessment |
 | C-07 | ADR-023 section 3, item 2; `src/tlsmap/public.py:30`; `docs/DATA_CONTRACT.md` entry `index.json` | level named «services» in prose; machine value `organisation`; «services» collides with «service» (a function), `organisation` with «organisation» (every rated party) | level |
 | C-08 | ADR-023 section 3, item 5; `config/stack.toml:36-102` | `[functions.*]` is named as the key of «service», but its keys (`dns`, `ca`, `send`, `mail`, `idp`, `cloud`, `saas`) denote supply functions, not services such as website or login | service |
-| C-09 | ADR-023 section 3, item 7(b); `docs/RATING.md:237`; `config/settings.toml:203`; `src/tlsmap/mail.py:222` | `mail.mx` rates the «domicile of the mail servers' networks» with the same network data as `sov.hosting`, but ADR-023 names only `sov.hosting` and `sov.dns` | domicile |
+| C-09 | ADR-023 section 3, item 7(b); `docs/RATING.md:237`; `config/settings.toml:244`; `src/tlsmap/mail.py:222` | `mail.mx` rates the «domicile of the mail servers' networks» with the same network data as `sov.hosting`, but ADR-023 names only `sov.hosting` and `sov.dns` | domicile |
 | C-10 | `docs/PRODUCT.md:460` | building block «identity» described as «digital capacity to act», covering identity, authorisation and representation | identity |
 | C-11 | `docs/assessment/`; mandate section 19 | «assessment» for the project's review of its artefacts | assessment |
 | C-12 | `docs/PRODUCT.md:15` and further occurrences | «map» for the product | radar (ADR-009 T1) |
 | C-13 | `docs/PRODUCT.md:106, 118, 134, 157` | «commune» | municipality (ADR-023 section 3, item 9) |
 | C-14 | `docs/PRODUCT.md:700, 702, 703, 705` | «score» in the specification of user-facing texts of the widget and the browser extension | value; score (ADR-023 section 3, item 6) |
 | C-15 | `docs/DATA_CONTRACT.md:557, 576` | «Scores 0–100», «A score of `0`» in prose; `docs/DATA_CONTRACT.md` is not among the documents where «score» may appear | value |
-| C-16 | `config/settings.toml:54, 167` | «hostname», «Resource weight» in comments | host |
+| C-16 | `config/settings.toml:54, 208` | «hostname», «Resource weight» in comments | host |
 | C-17 | `docs/AGGREGATION.md:34-43` | table «Services and their objects» lists building blocks and infrastructure services (data exchange, identity (swiyu), payments) as services | service; infrastructure service |
 | C-18 | ADR-022 sections 5.1 item 7 and 10; ADR-023 sections 3 item 10 and 10 | Resolved 08.12.2026: ADR-024 to ADR-026 and the register rows for ADR-022 to ADR-026 were committed together with the ADRs (`docs/adr/README.md`). | – |
 
@@ -922,3 +922,4 @@ The following deviations of existing artefacts from the decided terms were found
 | Version | Date | Change | Kind |
 |---|---|---|---|
 | 1.0 | 08.12.2026 | First issue: terms of ADR-009 T1 to T8 and ADR-023 section 3; abbreviations; open terms; answers to the linked AQ entries; recorded conflicts. | normative |
+| 1.0.1 | 12.12.2026 | Line references into `config/settings.toml` and `src/tlsmap/pipeline.py` renumbered after the change of BL-055 (issue #175); statements unchanged. | editorial |

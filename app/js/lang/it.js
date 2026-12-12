@@ -518,6 +518,7 @@ export default {
   map_title: "Carta",
   show: "Mostrare",
   no_value: "nessun valore",
+  map_no_municipality: "Territorio senza comune (p. es. foresta cantonale o comunanza)",
   lg_green: "da {g}",
   lg_yellow: "da {y} a meno di {g}",
   lg_red: "meno di {y}",

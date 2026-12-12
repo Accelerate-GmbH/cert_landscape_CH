@@ -81,6 +81,8 @@ jobs:
           echo "320eeaec5a70436a87c193f83c944435b0b4a35b36ee6af31198e83b43125aef  site/data/ch-combined.json" | sha256sum -c -
           # the new frontend draws the map from SVG paths built here (no map library, no request to third parties)
           node tools/build_map.mjs site/data/ch-combined.json site/v2/map-ch.json
+          # boundaries and municipality directory shall match (non-municipal areas listed in the tool)
+          node tools/check_map.mjs site/v2/map-ch.json pub/v2/index.json
           cp -r pub/map/. site/data/
           # new frontend (draft) under /v2, reading only its public data folder (docs/DATA_CONTRACT.md)
           cp -r app/. site/v2/
