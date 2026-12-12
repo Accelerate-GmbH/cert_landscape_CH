@@ -59,7 +59,7 @@ export function posture(i, cfg, full = false) {
 }
 
 function postureDetail(i, cfg) {
-  const share = (k) => { const n = k.pass + k.partial + k.fail; return n ? Math.round(100 * (k.pass + 0.5 * k.partial) / n) : null; };
+  const share = (k) => { const n = k.pass + k.partial + k.fail; return n ? (100 * (k.pass + 0.5 * k.partial)) / n : null; };
   const cats = Object.entries(i.categories || {}).map(([c, v]) => `<tr><th>${esc(CATS[c] || c)}</th><td>${v === null ? `<span class="muted">${esc(t("not_checked"))}</span>` : `${dot(light(v, cfg))} <b>${fmt(v)}</b>`}</td></tr>`).join("");
   const order = Object.keys(cfg.checks || {});
   const checks = Object.entries(i.checks || {}).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([c, k]) => {

@@ -38,8 +38,8 @@ export function render(h, cfg) {
   if (!rated.length) body = `<p class="muted">${esc(t("trend_none"))}</p>`;
   else if (rated.length === 1) body = `<p>${dot(light(rated[0].overall, cfg))} <b>${fmt(rated[0].overall)}</b> · ${esc(t("trend_one", { m: monthName(rated[0].month) }))}</p>`;
   else {
-    const first = rated[0], last = rated[rated.length - 1], d = Math.round(last.overall - first.overall);
-    body = `<p class="sub">${esc(t("change", { d: (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d), m: monthName(first.month) }))}</p>${chart(pts, cfg)}${table(pts)}`;
+    const first = rated[0], last = rated[rated.length - 1], d = Math.round((last.overall - first.overall) * 10) / 10;
+    body = `<p class="sub">${esc(t("change", { d: (d > 0 ? "+" : d < 0 ? "−" : "±") + fmt(Math.abs(d)), m: monthName(first.month) }))}</p>${chart(pts, cfg)}${table(pts)}`;
   }
   const preds = (h.predecessors || []).map((p) => {
     const lp = (p.points || []).filter((x) => x.overall !== null && x.overall !== undefined).pop();

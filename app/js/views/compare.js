@@ -49,8 +49,8 @@ export async function render(el, params) {
       const ex = b ? (b.examples || []).filter((k) => k !== d.key).slice(0, 3)
         .map((k) => `${link(k)} <a class="small" href="${hash(d.key, { ...keep, mit: k })}" title="${esc(t("compare_with", { n: names[k] || k }))}">⇄</a>`).join(", ") : "";
       return `${head}<tr${s === "overall" ? ' class="total"' : ""}><th>${esc(seriesName(s))}</th>
-        <td>${v === null ? '<span class="muted">–</span>' : `${dot(light(v, cfg))} ${fmt(v)}`}</td>
-        ${d2 ? `<td>${v2 === null ? '<span class="muted">–</span>' : `${dot(light(v2, cfg))} ${fmt(v2)}`}</td>` : ""}
+        <td>${v === null ? `<span class="muted">${esc(fmt(null))}</span>` : `${dot(light(v, cfg))} ${fmt(v)}`}</td>
+        ${d2 ? `<td>${v2 === null ? `<span class="muted">${esc(fmt(null))}</span>` : `${dot(light(v2, cfg))} ${fmt(v2)}`}</td>` : ""}
         <td>${b ? `${fmt(bv)} <span class="muted small bl">${esc(bestLabel(b))}</span>` : '<span class="muted">–</span>'}</td>
         <td class="gap ${gap === null ? "" : gap >= 0 ? "pos" : "neg"}">${gap === null ? "" : (gap >= 0 ? "+" : "−") + fmt(Math.abs(gap))}</td>
         <td class="ex">${v !== null ? bar(v, bv, bestLabel(b)) : ""}${ex ? `<div class="small">${ex}</div>` : ""}</td></tr>`;
@@ -89,7 +89,7 @@ export async function render(el, params) {
   const rated = rows.filter((r) => r[1] !== null).length;
   const n = params.n === "all" ? rows.length : PAGE;
   const line = ([k, v], i) => `<tr${d && k === d.key ? ' class="me"' : ""}><td class="rk">${v === null ? "" : i + 1}</td><td>${link(k)}</td>
-    <td>${v === null ? '<span class="muted">–</span>' : `${dot(light(v, cfg))} ${fmt(v)}`}</td>
+    <td>${v === null ? `<span class="muted">${esc(fmt(null))}</span>` : `${dot(light(v, cfg))} ${fmt(v)}`}</td>
     <td>${d && k !== d.key && d.kind === level ? `<a class="small" href="${hash(d.key, { ...keep, mit: k })}" title="${esc(t("compare_with", { n: names[k] || k }))}">⇄</a>` : ""}</td></tr>`;
   const mine = d ? rows.findIndex((r) => r[0] === d.key) : -1;
   const sel = (name, opts, cur, all) => `<select data-f="${name}"><option value="">${esc(all)}</option>${opts.map((o) => `<option${o === cur ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;

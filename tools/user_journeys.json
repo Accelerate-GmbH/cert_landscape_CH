@@ -571,6 +571,74 @@
     }
    ],
    "persona": "privat"
+  },
+  {
+   "id": "NUM1",
+   "story": "A small positive share is displayed with one decimal, never as 0 (DATA_CONTRACT.md NUM-3; overview cell ext.privacy of municipalities, v = 0.3).",
+   "steps": [
+    {
+     "go": "#/?level=municipality"
+    },
+    {
+     "expect": ".block[data-key='ext.privacy']"
+    },
+    {
+     "outcome": ".block[data-key='ext.privacy'] .bv",
+     "match": "(^|\\s)0,3(\\s|$)"
+    }
+   ],
+   "persona": "fach"
+  },
+  {
+   "id": "NUM2",
+   "story": "In the ranking, a small positive value (EPFL, ext.privacy 0.2), a zero (ETH Zurich) and a missing value (HE-Arc) are displayed distinctly.",
+   "steps": [
+    {
+     "go": "#/vergleich?level=education&sort=blk%3Aext.privacy&n=all"
+    },
+    {
+     "expect": "#rank table.rank"
+    },
+    {
+     "outcome": "#rank tr:has(a[href='#/org/education%3Aepfl'])",
+     "match": "(^|\\s)0,2(\\s|$)"
+    },
+    {
+     "outcome": "#rank tr:has(a[href='#/org/education%3Aethz'])",
+     "match": "(^|\\s)0(\\s|$)"
+    },
+    {
+     "outcome": "#rank tr:has(a[href='#/org/education%3Ahe-arc'])",
+     "match": "aucune valeur"
+    }
+   ],
+   "persona": "fach"
+  },
+  {
+   "id": "NUM3",
+   "story": "On the map, a zero (Zürich), a positive value with one decimal (Cama, 33.3) and a missing value (Biberstein) are labelled distinctly, and the legend counts the areas without a value.",
+   "steps": [
+    {
+     "go": "#/karte/blk%3Aext.privacy?level=municipality"
+    },
+    {
+     "expect": "svg.chmap"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label='Zürich: 0']"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label='Cama: 33,3']"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label='Biberstein: aucune valeur']"
+    },
+    {
+     "outcome": ".legend",
+     "match": "aucune valeur : [1-9]|aucune valeur: [1-9]"
+    }
+   ],
+   "persona": "fach"
   }
  ]
 }
