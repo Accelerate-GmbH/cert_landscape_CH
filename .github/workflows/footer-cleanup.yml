@@ -1,7 +1,7 @@
 name: footer cleanup
 
 # Removes a generated-by footer that an automated writing environment appends to issue,
-# pull request and comment texts (project rule: no references to AI tools in issues,
+# pull request, comment and milestone texts (project rule: no references to AI tools in issues,
 # comments or pull requests). Runs on every new or edited text; a manual run sweeps all
 # existing issues, pull requests and comments of this repository. The edit is made with
 # the repository's own GITHUB_TOKEN; the second trigger it causes finds nothing to remove.
@@ -16,6 +16,8 @@ on:
     types: [created, edited]
   pull_request:
     types: [opened, edited]
+  milestone:
+    types: [created, edited]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +25,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: footer-cleanup-${{ github.event.issue.number || github.event.pull_request.number || 'sweep' }}
+  group: footer-cleanup-${{ github.event.issue.number || github.event.pull_request.number || github.event.milestone.number || 'sweep' }}
   cancel-in-progress: false
 
 jobs:
@@ -43,6 +45,7 @@ jobs:
               if (nb === null) return;
               if (kind === "comment") await github.rest.issues.updateComment({ owner, repo, comment_id: id, body: nb });
               else if (kind === "pull") await github.rest.pulls.update({ owner, repo, pull_number: id, body: nb });
+              else if (kind === "milestone") await github.rest.issues.updateMilestone({ owner, repo, milestone_number: id, description: nb.replace(/\n$/, "") });
               else await github.rest.issues.update({ owner, repo, issue_number: id, body: nb });
               changed++;
               core.info(`removed footer from ${kind} ${id}`);
@@ -56,6 +59,9 @@ jobs:
             } else if (context.eventName === "pull_request") {
               const { data } = await github.rest.pulls.get({ owner, repo, pull_number: ev.pull_request.number });
               await fix("pull", data.number, data.body);
+            } else if (context.eventName === "milestone") {
+              const { data } = await github.rest.issues.getMilestone({ owner, repo, milestone_number: ev.milestone.number });
+              await fix("milestone", data.number, data.description);
             } else if (context.eventName === "issues") {
               const { data } = await github.rest.issues.get({ owner, repo, issue_number: ev.issue.number });
               await fix("issue", data.number, data.body);
@@ -68,5 +74,7 @@ jobs:
               for await (const resp of github.paginate.iterator(github.rest.issues.listCommentsForRepo, { owner, repo, per_page: 100 })) {
                 for (const c of resp.data) await fix("comment", c.id, c.body);
               }
+              for (const m of await github.paginate(github.rest.issues.listMilestones, { owner, repo, state: "all", per_page: 100 }))
+                await fix("milestone", m.number, m.description);
             }
             core.info(`footers removed: ${changed}`);
