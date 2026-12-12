@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.8.0)
+# Public data for the web app (schema 2, version 2.9.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -255,8 +255,16 @@ results, CSV and Excel exports stay in the pipeline repository.
 : the provider directory for the view «Abhängigkeiten»:
   `{"schema": 2, "functions": {function: {"model", "swap"}}, "rows": [row, …], "groups": [group, …]}`.
   `function` is one of `mail`, `send`, `saas`, `idp`, `cloud`, `ca`, `dns`.
-  A row: `{"id", "name", "country", "operator", "parent", "parent_country", "parent_source", "kind",
+  A row: `{"id", "name", "country", "country_origin", "country_sources", "country_checked", "operator", "parent", "parent_country", "parent_source", "kind",
   "counts": {level: {function: n_entities}}, "counts_all": {level: n_entities}, "hosts": {level: {function: n_hosts}}}`.
+  `country_origin` (since 2.9.0, BL-078; closed enumeration) states where
+  `country` comes from, as specified in section «Origin of country values»
+  (OC-1): `curated`, `assessment`, `asn`, `ccadb`, or `null` exactly where
+  `country` is `""`. `country_sources` (`[{"title", "url"}]`, at least one)
+  and `country_checked` (date of the check, section «Dates and times») are
+  the sources and check date of the curated statement where it has them
+  (always for `curated`; for `assessment` where the entry carries sources
+  that establish less than the statement), else `null`.
   `counts` is the number of entities of the level that depend on the provider
   for the function; `counts_all` (since 2.6.0, issue #353) is the number of
   distinct entities of the level that depend on it for at least one function,
@@ -288,10 +296,12 @@ results, CSV and Excel exports stay in the pipeline repository.
   entries approved and checked are published. From `[functions]` in
   `config/stack.toml`; texts in German.
   `groups` (since 2.6.0, issue #353): the providers per controlling company,
-  `{"lei", "name", "country", "src", "providers", "counts", "counts_all"}`.
+  `{"lei", "name", "country", "country_origin", "src", "providers", "counts", "counts_all"}`.
   The controlling company of a provider is the ultimate parent of its
   `operator` as GLEIF reports it (`operator.parent`), else the `operator`
-  itself; `lei`, `name`, `country` and `src` are those of that company. A
+  itself; `lei`, `name`, `country` and `src` are those of that company;
+  `country_origin` (since 2.9.0) is `gleif` (legal address in GLEIF), `null`
+  where `country` is `""`. A
   provider with `operator` `null` belongs to no group. `providers` lists the
   ids of the rows of the group in the order of `rows`; `counts` `{level:
   {function: n}}` is the number of distinct entities of the level that depend
@@ -472,7 +482,11 @@ results, CSV and Excel exports stay in the pipeline repository.
   register entry or URL it refers to. `value` is a string, except for
   `own.ct` after a live measurement (an integer: the smallest number of SCTs
   over the addresses that served a certificate) and `own.dnssec` (a boolean:
-  whether the host's zone is DNSSEC-signed); it is not `null`.
+  whether the host's zone is DNSSEC-signed); it is not `null`. For
+  `sov.registrar` the `method` states the origin of the registrar country
+  (since 2.9.0, section «Origin of country values», OC-3): `rdap-address`,
+  `registrar-table`, `registrar-table-assessment` or `unrecorded`, and
+  `rdap` where the check is `n/a` (no country).
   `cert`: `src` (closed enumeration) is the Certificate Transparency source of
   the certificate, `crtsh` or `certspotter`, with `id` its identifier there and
   `exp` its expiry; `src` is `""` where no certificate of the host was found in
@@ -773,6 +787,76 @@ The pipeline keeps `via` out of `map.json` of the current map; it writes it
 to `output/latest/resources/deps-<level>-<id>.json`, and `tlsmap public`
 merges it into the entity file.
 
+## Origin of country values
+
+Since 2.9.0 (BL-078, issue #198). Project rule: what is not substantiated is
+marked as an assessment or not published (decision 22.11.2026). A country
+value has one of the following origins:
+
+| Origin | Source of the value | Substantiated by |
+| --- | --- | --- |
+| curated | an entry of `config/stack.toml` (`[providers.*]` `country`), `config/ca_registry.toml` (`controller`, `control_country`, `country`) or `config/registrars.json` | the entry's `sources` (links to the exact register entry or document) and check date `checked`, without `assessment = true` |
+| assessment | such an entry without sources, or with `assessment = true` | nothing beyond the entry; shown as an assessment |
+| gleif | legal address of a legal entity in GLEIF (`data/gleif/providers.json`) | the record linked in `src` |
+| asn | country of a network in the registration data of the regional Internet registry, read via Team Cymru (`asn`, `net_country` of the measurement) | the network's registration (AS number in the evidence) |
+| ccadb | `Country` of the CA owner in the CCADB report `AllCertificateRecordsCSVFormatv4` | the CCADB record of the issuing or root CA |
+| registrar RDAP | country (`cc` of the `adr` property, RFC 9083 section 5.1, RFC 6350 section 6.3.1) of the registrar entity in the RDAP response of the registry or of the registrar | the RDAP URL in `detail` |
+
+**OC-1 (provider directory).** `providers.json` rows and `providers/<id>.json`
+state the origin in `country_origin`: `curated` for a provider listed in
+`config/stack.toml` whose entry is substantiated, or for a CA whose
+`config/ca_registry.toml` entry records a controlling company elsewhere
+(`controller`) or is not covered by the CCADB, when that entry is
+substantiated; `assessment` for such an entry that is not substantiated;
+`ccadb` for every other CA row (the country is that of the CA owner in the
+CCADB; a curated `country` of a CCADB-covered entry repeats the CCADB value,
+with the CCADB report as its source); `asn` for every other row with a
+country (networks, name-server operators, logins the entity runs itself);
+`null` where `country` is `""`. A curated entry *substantiated* means: at
+least one source with an https link, a check date, and no `assessment =
+true` (`tools/check_repo.py`, `curated_statement_problems`). An entry may
+carry sources and `assessment = true` together where the sources establish
+the seat of the operating company but not its controlling company (Swiss
+commercial register entries, which do not record shareholders; GLEIF records
+with the reporting exception `NON_CONSOLIDATING`, `NON_PUBLIC` or `NO_LEI`,
+or with a lapsed registration); GLEIF establishes the controlling company
+where it reports an ultimate parent, or the reporting exception
+`NATURAL_PERSONS` or `NO_KNOWN_PERSON`. `operator.country`,
+`operator.parent.country`, `parent_country` and `groups[].country` are
+`gleif`, each with the link of its record.
+
+**OC-2 (entity files).** A country in `dependencies` (`mail`, `send`,
+`saas`, `idp`, `cloud`) and in `stack.dns` has the origin of the provider
+row of the same provider in `providers.json` (identified by `via[].provider`
+where present, else by name): the curated entry of a provider listed in
+`config/stack.toml` with `country` (`curated` or `assessment` as in that
+row), else `asn`. A country in `stack.ca` has the origin of the CA row of
+the same name (`ccadb`, or `curated`/`assessment` under OC-1). `stack.host` and the country of `ips` in `evidence` are `asn`.
+The country in the values of `sov.dns` and `sov.hosting` is `asn`; in the
+value of `sov.ca` (`owner (CC)`) and `stack.root` it is `ccadb`, except for a
+root owner whose `config/ca_registry.toml` entry records a controlling
+company elsewhere, where it is that entry's curated `control_country`.
+
+**OC-3 (registrar).** The country in the value of `sov.registrar`
+(`name (CC)`), in `evidence` and in `services[].cells.registrar.value`,
+has its origin in the evidence `method` of that check on the host:
+`rdap-address` (registrar RDAP: the registry's or the registrar's RDAP
+response), `registrar-table` (curated: a mapping of `config/registrars.json`
+that is substantiated), `registrar-table-assessment` (assessment: a mapping
+without sources) or `unrecorded` (a value measured before the pipeline
+recorded the origin, for which the stored registrar of the domain,
+`data/rdap/registrars.json`, does not give it and a key of
+`config/registrars.json` occurs in the registrar name; treated as an
+assessment). The mapping applies when neither RDAP response gives a
+country; its matching rule is proposed for docs/RATING.md under issue #45
+(`src/tlsmap/rdap.py`, `match_table`).
+
+Withholding: the producer withholds no country value; every value without
+source is published with origin `assessment`, `registrar-table-assessment`
+or `unrecorded`. Verification: `tests/test_country_origin.py`;
+`tools/check_repo.py` (`check_curated`) checks the configuration and that
+every published provider row with a country states its origin.
+
 ## Measures per building block
 
 The measure `m` of a block in `entities/*.json` (`layers`) takes the values
@@ -877,6 +961,9 @@ values are kept as emitted (they are identifiers, not text).
 | evidence `product.method` (since 2.7.0) | `https-get` | section «Product identification», PI-1 |
 | `mail.detail[].mx[].method` (since 2.7.0) | `smtp-greeting` | section «Product identification», PI-1 |
 | evidence `product.withheld[]` (since 2.7.0) | `server`, `x_powered_by` | section «Product identification», PI-3 |
+| `country_origin` of `providers.json` rows and `providers/<id>.json` (since 2.9.0) | `curated`, `assessment`, `asn`, `ccadb`, `null` | section «Origin of country values», OC-1; `null` exactly where `country` is `""` |
+| `country_origin` of `providers.json` `groups` (since 2.9.0) | `gleif`, `null` | section «Origin of country values», OC-1 |
+| evidence `chk[3]` (method) of `sov.registrar` (since 2.9.0) | `rdap-address`, `registrar-table`, `registrar-table-assessment`, `unrecorded` (country known); `rdap` (status `n/a`) | section «Origin of country values», OC-3 |
 
 The two `m` enumerations are distinct: an overview cell aggregates entities
 and states only whether `v` is a share, a count or absent.
@@ -1067,7 +1154,7 @@ classes below. A date of class C or L shall not be read as an instant.
 | I (instant, UTC) | a point in time in UTC | `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
 | U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`; `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`) |
-| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`; `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
+| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
 
 `uid/<digits>.json` `roles[].services[].since` has the class of the
 register it is taken from (C for `zertes`, L for `delivery`). Where a field
@@ -1195,7 +1282,8 @@ register.
 **ID-9 (country code).** Fields: `country`, `parent_country` and the country
 of MV-3 values, `dependencies` and `stack`. Published form: ISO 3166-1
 alpha-2, pattern `^[A-Z]{2}$`, or `""` where the entry of the file admits an
-unknown country. Published as received from GLEIF, from the network
+unknown country. The origin of every country value is specified in section
+«Origin of country values» (since 2.9.0). Published as received from GLEIF, from the network
 registries (via Team Cymru) and from `config/`; the producer does not check
 that a code is assigned. The edition of ISO 3166-1 was not verified (iso.org
 not accessible).
@@ -1358,3 +1446,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-12 | `meta.json` | `batches.*.probe.canary`: the guard is the pinned SPKI canary check (docs/REQUIREMENTS.md REQ-SEC-030), classified from the raw batch member `probe_integrity` (REQ-SEC-032); batches written before it are classified from the note of the former issuer-name guard; the 2.6.0 text described only the issuer-name comparison; enumeration unchanged (#175 criterion 1) | clarification | 2.6.1 |
 | 2026-12-12 | «Product identification» (new); `evidence`; `entities` `mail.detail`; «Classification of published fields»; MV-2; «Closed enumerations»; DT-2 | Product identification published with its source: evidence member `product` (HTTP `Server` and `X-Powered-By` of the HTTPS probe) and `mail.detail[].mx` (first line of the SMTP greeting); length limit 120 code points, removal of control and format characters, values that may contain an e-mail address withheld (PI-1 to PI-4); product identification is R1 (ADR-036 D1, issue #372) | normative (addition) | 2.7.0 |
 | 2026-12-12 | `meta.json`; «Identifiers» ID-20 (new) | `producer`: run identifier, run attempt and workflow name of the GitHub Actions run that wrote the public data, and the commit it ran from (`null` outside a workflow run); the publication commit is identified outside the published data by tag `publication-YYYYMMDDTHHMMSSZ` (BL-050 criterion 2, issue #170). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.8.0 |
+| 2026-12-12 | «Origin of country values» (new); `providers.json`, `providers/<id>.json`; `evidence` `chk` method of `sov.registrar`; «Closed enumerations»; ID-9 | Every published country value states its origin (OC-1 to OC-3): row members `country_origin`, `country_sources`, `country_checked`; group member `country_origin`; the method of `sov.registrar` names the origin of the registrar country (the producer wrote `rdap` for every origin, including the table `config/registrars.json`); curated values without sources are published as `assessment` (BL-078, issue #198) | normative (addition) | 2.9.0 |

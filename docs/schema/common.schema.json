@@ -493,6 +493,39 @@
         "country": {
           "$ref": "#/$defs/countryOrEmpty"
         },
+        "country_origin": {
+          "description": "Since 2.9.0: origin of `country` (docs/DATA_CONTRACT.md, `providers.json`, «Origin of country values»; BL-078). `null` exactly where `country` is `\"\"`.",
+          "enum": [
+            "curated",
+            "assessment",
+            "asn",
+            "ccadb",
+            null
+          ]
+        },
+        "country_sources": {
+          "description": "Since 2.9.0: sources of the curated statement (`curated`, or `assessment` with sources), else `null`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/links",
+              "minItems": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country_checked": {
+          "description": "Since 2.9.0: check date of `country_sources`, else `null`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "operator": {
           "anyOf": [
             {
@@ -661,6 +694,9 @@
         "id",
         "name",
         "country",
+        "country_origin",
+        "country_sources",
+        "country_checked",
         "operator",
         "parent",
         "parent_country",
