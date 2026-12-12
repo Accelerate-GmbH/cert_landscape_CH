@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.10.0)
+# Public data for the web app (schema 2, version 2.11.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -255,7 +255,7 @@ results, CSV and Excel exports stay in the pipeline repository.
 : the provider directory for the view «Abhängigkeiten»:
   `{"schema": 2, "functions": {function: {"model", "swap"}}, "rows": [row, …], "groups": [group, …]}`.
   `function` is one of `mail`, `send`, `saas`, `idp`, `cloud`, `ca`, `dns`.
-  A row: `{"id", "name", "country", "country_origin", "country_sources", "country_checked", "operator", "parent", "parent_country", "parent_source", "kind",
+  A row: `{"id", "name", "country", "country_origin", "country_sources", "country_checked", "operator", "parent", "parent_country", "parent_source", "ca_group", "kind",
   "counts": {level: {function: n_entities}}, "counts_all": {level: n_entities}, "hosts": {level: {function: n_hosts}}}`.
   `country_origin` (since 2.9.0, BL-078; closed enumeration) states where
   `country` comes from, as specified in section «Origin of country values»
@@ -284,7 +284,42 @@ results, CSV and Excel exports stay in the pipeline repository.
   "src"}`) or `null`, then `parent_reason` the reporting exception GLEIF
   records (e.g. `NON_CONSOLIDATING`), not interpreted. `parent`,
   `parent_country` and `parent_source` of the row repeat the ultimate parent
-  from GLEIF with the link to its record, else `null`. `hosts` only for `cloud` and `ca`. Rows sorted by the
+  from GLEIF with the link to its record, else `null`.
+  `ca_group` (since 2.11.0, issue #312): for a row of function `ca` whose
+  name is the `name` of a `[[ca]]` entry of `config/ca_registry.toml`, the
+  group parents of the CA owner, else `null`. Informative: `sov.ca` does
+  not use it (docs/RATING.md; a change of the rule is reviewed in #45).
+  `{"lei", "name", "country", "src", "direct", "ultimate", "fetched",
+  "lei_checked", "complements"}`. `lei` is the LEI the entry assigns to the
+  legal entity of the CA owner (assignment by the radar, only where legal
+  name and jurisdiction of the GLEIF record match the CA owner), `null`
+  where none is assigned (no record found, or a candidate not established;
+  the entry's `lei_note` records the searches, not published).
+  `name`, `country` and `src` are those of its GLEIF record (`null` without
+  `lei`). `direct` and `ultimate` (`null` without `lei`):
+  `{"parent", "since", "reason"}` for the relationships
+  `IS_DIRECTLY_CONSOLIDATED_BY` and `IS_ULTIMATELY_CONSOLIDATED_BY` of
+  GLEIF Level 2 data: `parent` `{"lei", "name", "country", "src"}` of the
+  parent's record where GLEIF holds a relationship record, else `null`;
+  `since` the start of its `RELATIONSHIP_PERIOD` where recorded, else
+  `null`; `reason` the reporting exception GLEIF records where it reports
+  no parent (e.g. `NATURAL_PERSONS`, `NON_CONSOLIDATING`, `NON_PUBLIC`,
+  `NO_KNOWN_PERSON`, `NO_LEI`), as received and not interpreted, `null`
+  where a parent is reported or GLEIF records neither. `fetched`: date of
+  retrieval from GLEIF (`data/gleif/ca_parents.json`), `null` without
+  `lei`; `lei_checked`: date of the GLEIF search for the entry.
+  `complements` (possibly empty): complementary primary sources where GLEIF
+  reports no LEI, no parent or a reporting exception, or contradicts another
+  source, `{"level", "name", "country", "lei", "source_type", "title",
+  "url", "checked", "note"}` from `group_sources` of the entry, in the order
+  of the entry: `level` (closed enumeration) the place in the chain the
+  source states, `name` and `country` (`null` where the source states no
+  country) the company it names, `lei` its LEI where a GLEIF record of the
+  same registration exists, else `null`, `source_type` (closed enumeration),
+  `title` and `url` the exact location, `checked` the date of retrieval,
+  `note` (or `null`) a statement of the relation to GLEIF, including any
+  contradiction. A complement is never the sole basis of a country used in
+  a rating. `hosts` only for `cloud` and `ca`. Rows sorted by the
   number of dependent entities, most first. `functions`: whether the function
   runs over an open protocol or a platform (`model`: `protocol` | `platform`),
   and, once approved, how replaceable a provider is: `swap` (`easy` |
@@ -843,7 +878,11 @@ or with a lapsed registration); GLEIF establishes the controlling company
 where it reports an ultimate parent, or the reporting exception
 `NATURAL_PERSONS` or `NO_KNOWN_PERSON`. `operator.country`,
 `operator.parent.country`, `parent_country` and `groups[].country` are
-`gleif`, each with the link of its record.
+`gleif`, each with the link of its record. In `ca_group` (since 2.11.0),
+`country`, `direct.parent.country` and `ultimate.parent.country` are
+`gleif` (the record linked in `src` of the same object), and
+`complements[].country` has the origin of its complement (the source
+linked in its `url`, of type `source_type`).
 
 **OC-2 (entity files).** A country in `dependencies` (`mail`, `send`,
 `saas`, `idp`, `cloud`) and in `stack.dns` has the origin of the provider
@@ -984,6 +1023,8 @@ values are kept as emitted (they are identifiers, not text).
 | evidence `product.withheld[]` (since 2.7.0) | `server`, `x_powered_by` | section «Product identification», PI-3 |
 | `country_origin` of `providers.json` rows and `providers/<id>.json` (since 2.9.0) | `curated`, `assessment`, `asn`, `ccadb`, `null` | section «Origin of country values», OC-1; `null` exactly where `country` is `""` |
 | `country_origin` of `providers.json` `groups` (since 2.9.0) | `gleif`, `null` | section «Origin of country values», OC-1 |
+| `ca_group.complements[].level` of `providers.json` rows and `providers/<id>.json` (since 2.11.0) | `owner` (the legal entity of the CA owner), `direct` (direct parent), `intermediate` (a parent between direct and the top of the chain), `top_of_register_chain` (the last company of a register chain, with the register's statement on its controller), `group` (a parent, directly or indirectly; level not stated by the source) | entry `providers.json`, `ca_group` |
+| `ca_group.complements[].source_type` (since 2.11.0) | `commercial_register_psc` (UK Companies House register of persons with significant control), `sec_filing` (US SEC EDGAR filing), `company_publication` (the company's own publication), `ca_cps` (the CA's certificate policy or practice statement), `enactment` (a legal enactment), `secondary` (secondary source; never sole substantiation) | entry `providers.json`, `ca_group` |
 | evidence `chk[3]` (method) of `sov.registrar` (since 2.9.0) | `rdap-address`, `registrar-table`, `registrar-table-assessment`, `unrecorded` (country known); `rdap` (status `n/a`) | section «Origin of country values», OC-3 |
 
 The two `m` enumerations are distinct: an overview cell aggregates entities
@@ -1173,9 +1214,9 @@ classes below. A date of class C or L shall not be read as an instant.
 | Class | Meaning | Fields |
 | --- | --- | --- |
 | I (instant, UTC) | a point in time in UTC | `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
-| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`; `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date) |
-| C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`) |
-| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
+| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date) |
+| C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`) |
+| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
 
 `uid/<digits>.json` `roles[].services[].since` has the class of the
 register it is taken from (C for `zertes`, L for `delivery`). Where a field
@@ -1247,7 +1288,9 @@ removing every character that is not a digit (`src/tlsmap/uiddetails.py`,
 **ID-4 (LEI).** Fields: `identity.lei` and `identity.vlei.qvi` (the LEI of
 the issuer) in `entities/*.json`; `lei` in `uid/<digits>.json`;
 `operator.lei` and `operator.parent.lei` in `providers.json` and
-`providers/<id>.json`; register `providers[].lei` and `usage` holder `lei` in
+`providers/<id>.json`; `ca_group.lei`, `ca_group.direct.parent.lei`,
+`ca_group.ultimate.parent.lei` and `ca_group.complements[].lei` in
+`providers.json` and `providers/<id>.json` (since 2.11.0); register `providers[].lei` and `usage` holder `lei` in
 `infrastructure.json`. Published form: 20 characters, pattern
 `^[A-Z0-9]{18}[0-9]{2}$` (`common.schema.json` `lei`). Authoritative source:
 Art. 8a UIDV, «Die einheitliche internationale Identifikationsnummer (Legal
@@ -1469,3 +1512,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-12 | `meta.json`; «Identifiers» ID-20 (new) | `producer`: run identifier, run attempt and workflow name of the GitHub Actions run that wrote the public data, and the commit it ran from (`null` outside a workflow run); the publication commit is identified outside the published data by tag `publication-YYYYMMDDTHHMMSSZ` (BL-050 criterion 2, issue #170). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.8.0 |
 | 2026-12-12 | «Origin of country values» (new); `providers.json`, `providers/<id>.json`; `evidence` `chk` method of `sov.registrar`; «Closed enumerations»; ID-9 | Every published country value states its origin (OC-1 to OC-3): row members `country_origin`, `country_sources`, `country_checked`; group member `country_origin`; the method of `sov.registrar` names the origin of the registrar country (the producer wrote `rdap` for every origin, including the table `config/registrars.json`); curated values without sources are published as `assessment` (BL-078, issue #198) | normative (addition) | 2.9.0 |
 | 2026-12-12 | `evidence`; «Closed enumerations» | Evidence member `discovered` per host (`ct`, `dns-standard`, `listed`): the discovery source of the host; `cert` of a `dns-standard` host from a covering wildcard certificate in Certificate Transparency or with `src` `""`; hosts measured before 2.10.0 are `listed` (organisations) or `ct`. The second discovery source (standard names through DNS, pipeline `docs/ARCHITECTURE.md` section 4.7.5) is disabled until decided (issue #321, review #45) | normative (addition) | 2.10.0 |
+| 2026-12-12 | `providers.json`, `providers/<id>.json`; «Origin of country values» OC-1; «Closed enumerations»; «Dates and times»; ID-4 | Row member `ca_group`: group parents of a certification authority of `config/ca_registry.toml` (LEI of the CA owner, direct and ultimate parent or reporting exception from GLEIF Level 2 data, retrieval and search dates, complementary primary sources with source type); `null` for every other row; informative, `sov.ca` unchanged (issue #312). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.11.0 |

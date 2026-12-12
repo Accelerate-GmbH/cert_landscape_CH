@@ -639,6 +639,17 @@
             }
           ]
         },
+        "ca_group": {
+          "description": "Since 2.10.0 (issue #312): group parents of a certification authority with an entry in config/ca_registry.toml; `null` for every other row.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/caGroup"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "kind": {
           "type": "string",
           "minLength": 1
@@ -701,11 +712,314 @@
         "parent",
         "parent_country",
         "parent_source",
+        "ca_group",
         "kind",
         "counts",
         "hosts",
         "counts_all"
       ]
+    },
+    "caGroup": {
+      "description": "Group parents of a certification authority (docs/DATA_CONTRACT.md 2.10.0, `providers.json`, `ca_group`; issue #312). Informative; not used by `sov.ca`.",
+      "type": "object",
+      "properties": {
+        "lei": {
+          "$ref": "#/$defs/leiOrNull"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/countryOrEmpty"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "src": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^https?://"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "direct": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "parent": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "lei": {
+                          "$ref": "#/$defs/lei"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "country": {
+                          "$ref": "#/$defs/countryOrEmpty"
+                        },
+                        "src": {
+                          "type": "string",
+                          "pattern": "^https?://"
+                        }
+                      },
+                      "required": [
+                        "lei",
+                        "name",
+                        "country",
+                        "src"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "since": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "parent",
+                "since",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ultimate": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "parent": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "lei": {
+                          "$ref": "#/$defs/lei"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "country": {
+                          "$ref": "#/$defs/countryOrEmpty"
+                        },
+                        "src": {
+                          "type": "string",
+                          "pattern": "^https?://"
+                        }
+                      },
+                      "required": [
+                        "lei",
+                        "name",
+                        "country",
+                        "src"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "since": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "parent",
+                "since",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fetched": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lei_checked": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "complements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "enum": [
+                  "owner",
+                  "direct",
+                  "intermediate",
+                  "top_of_register_chain",
+                  "group"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "country": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/country"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lei": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/lei"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_type": {
+                "enum": [
+                  "commercial_register_psc",
+                  "sec_filing",
+                  "company_publication",
+                  "ca_cps",
+                  "enactment",
+                  "secondary"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              "checked": {
+                "$ref": "#/$defs/date"
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "level",
+              "name",
+              "country",
+              "lei",
+              "source_type",
+              "title",
+              "url",
+              "checked",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "lei",
+        "name",
+        "country",
+        "src",
+        "direct",
+        "ultimate",
+        "fetched",
+        "lei_checked",
+        "complements"
+      ],
+      "additionalProperties": false
     }
   }
 }
