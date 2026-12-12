@@ -570,6 +570,64 @@
           "type": "null"
         }
       ]
+    },
+    "producer": {
+      "description": "docs/DATA_CONTRACT.md 2.8.0, entry `meta.json`, `producer`, and ID-20: GitHub Actions run that wrote the public data and the commit it ran from; run members null outside a workflow run (BL-050, issue #170).",
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_attempt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "workflow": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_commit": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "run_attempt",
+        "workflow",
+        "source_commit"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -586,7 +644,8 @@
     "sources",
     "versions",
     "provisional",
-    "batches"
+    "batches",
+    "producer"
   ],
   "additionalProperties": false
 }

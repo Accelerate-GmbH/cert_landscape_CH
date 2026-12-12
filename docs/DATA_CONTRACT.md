@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.7.0)
+# Public data for the web app (schema 2, version 2.8.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -96,6 +96,44 @@ results, CSV and Excel exports stay in the pipeline repository.
   published. The toolchain is published under ADR-013 R-RT-2 (decision of
   07.12.2026); it describes the producer's measuring jobs, not a measured
   service.
+  `producer` (since 2.8.0; BL-050, issue #170): the GitHub Actions run that
+  wrote this `meta.json` and the commit it ran from, `{"run_id",
+  "run_attempt", "workflow", "source_commit"}` (identifier syntax: ID-20).
+  `run_id` is the value of the environment variable `GITHUB_RUN_ID` of the
+  producing run («A unique number for each workflow run within a repository.
+  This number does not change if you re-run the workflow run.», GitHub Docs,
+  «Variables reference», section «Default environment variables»,
+  https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables,
+  retrieved 12.12.2026); `run_attempt` the value of `GITHUB_RUN_ATTEMPT` (the
+  attempt of that run, starting at 1, same source); `workflow` the value of
+  `GITHUB_WORKFLOW` (the `name` of the workflow, or the full path of the
+  workflow file where it has no `name`, same source). `source_commit` is the
+  object name of the commit of the pipeline repository from which the
+  producing process ran: `GITHUB_SHA` in a workflow run, otherwise the output
+  of `git rev-parse HEAD` in the producer's checkout. Changes of the working
+  tree after that commit are not reflected in it: in the workflow «monthly
+  snapshot» the merge job refreshes register stores and writes the output
+  before committing both; a local rebuild may run with uncommitted changes.
+  `run_id`, `run_attempt` and `workflow` shall be `null` outside a GitHub
+  Actions run (no `GITHUB_RUN_ID` of 1 to 20 decimal digits), e.g. for a
+  rebuild by `tlsmap public` on a workstation that is committed by hand;
+  `run_attempt` and `workflow` shall be `null` where the variable is missing
+  or does not meet ID-20; `source_commit` shall be `null` where neither source
+  yields 40 lowercase hexadecimal digits. The commit that contains this
+  `meta.json` (the *data commit*) is not recorded in the file: its object name
+  depends on the file's content. The immutable identifier of a published
+  snapshot is the object name of the data commit at which branch `published`
+  stood when the site was built (the *publication commit*); it is recorded
+  outside the published data, by an annotated tag
+  `publication-YYYYMMDDTHHMMSSZ` of the pipeline repository and in the
+  summaries of the runs of «publish to public site» and «rollback
+  publication» (docs/RUNBOOK.md section 6.1). A consumer shall not assume
+  that `source_commit` equals the publication commit. The run and the commit
+  belong to a non-public repository; their pages are not accessible to the
+  public. The members `commit` and `run_id` of the per-batch `provenance`
+  stay unpublished (entry `batches` above). A `meta.json` written before
+  2.8.0 has no `producer`; the consumer shall treat run and commit as
+  unknown.
   `versions` (docs/adr/ADR-024.md) shall carry `contract`, `rating` and
   `pipeline`, each a string MAJOR.MINOR.PATCH (Semantic Versioning 2.0.0):
   the version of this contract (first line of this file), of the rating
@@ -1266,7 +1304,22 @@ syntax guarantee beyond the type stated in the schema: `ref` of
 number), sedex domain names and message types, I14Y publisher identifiers in
 `src` URLs, the GLEIF reporting exception `parent_reason`.
 
-Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13 wherever the
+**ID-20 (producer run and commit).** Fields: `producer.run_id`,
+`producer.run_attempt` and `producer.source_commit` of `meta.json` (since
+2.8.0). `run_id` and `run_attempt`: 1 to 20 decimal digits, pattern
+`^[0-9]{1,20}$`; issued by GitHub Actions (source in entry `meta.json`); a
+run identifier is unique within the repository and unchanged on a re-run;
+it is a string under ID-1, not a number. `source_commit`: 40 lowercase
+hexadecimal digits, pattern `^[0-9a-f]{40}$`, the object name of a Git
+commit («The unique identifier of an object. The object name is usually
+represented by a 40 character hexadecimal string.», Git documentation,
+gitglossary, entry «object name», https://git-scm.com/docs/gitglossary,
+retrieved 12.12.2026); stable as long as the
+commit exists in the history of the pipeline repository. All three are
+published as received and not normalised; a received value that does not
+match is published as `null`.
+
+Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13 and ID-20 wherever the
 field occurs; `tools/check_repo.py` (`check_schemas`) validates the output;
 `tests/test_identifiers.py` checks ID-2 normalisation and marking, ID-10 and
 ID-11 on the output and `file_stem`.
@@ -1304,3 +1357,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-12 | `providers.json`, `providers/<id>.json` | Row member `counts_all` (distinct entities per level over all functions) and `groups` per controlling company (distinct entities per level and function, and over all functions); `counts` unchanged (#353) | normative (addition) | 2.6.0 |
 | 2026-12-12 | `meta.json` | `batches.*.probe.canary`: the guard is the pinned SPKI canary check (docs/REQUIREMENTS.md REQ-SEC-030), classified from the raw batch member `probe_integrity` (REQ-SEC-032); batches written before it are classified from the note of the former issuer-name guard; the 2.6.0 text described only the issuer-name comparison; enumeration unchanged (#175 criterion 1) | clarification | 2.6.1 |
 | 2026-12-12 | «Product identification» (new); `evidence`; `entities` `mail.detail`; «Classification of published fields»; MV-2; «Closed enumerations»; DT-2 | Product identification published with its source: evidence member `product` (HTTP `Server` and `X-Powered-By` of the HTTPS probe) and `mail.detail[].mx` (first line of the SMTP greeting); length limit 120 code points, removal of control and format characters, values that may contain an e-mail address withheld (PI-1 to PI-4); product identification is R1 (ADR-036 D1, issue #372) | normative (addition) | 2.7.0 |
+| 2026-12-12 | `meta.json`; «Identifiers» ID-20 (new) | `producer`: run identifier, run attempt and workflow name of the GitHub Actions run that wrote the public data, and the commit it ran from (`null` outside a workflow run); the publication commit is identified outside the published data by tag `publication-YYYYMMDDTHHMMSSZ` (BL-050 criterion 2, issue #170). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.8.0 |
