@@ -4,8 +4,8 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.1.0 |
-| Date | 08.12.2026 |
+| Version | 1.2.0 |
+| Date | 12.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
 | Decision references | ADR-009 (D-TERM, terms T1 to T8), ADR-023 (D-TERM-2, resolution of the open items of ADR-009); conventions: ADR-022 (D-NORM-2), ADR-017 (D-LANG) |
@@ -286,7 +286,7 @@
 | | |
 |---|---|
 | Definition | The condition of a host under which its overall value is set to 0 irrespective of other check results, while its category values remain shown: at least one endpoint of the host that completed a TLS handshake serves a certificate that does not validate (expired, wrong name, untrusted chain), or a certificate whose revocation status is revoked. |
-| Source | Project definition; `docs/RATING.md` section 2, «Knock-outs» (lines 127-136); implemented in `src/tlsmap/posture.py:266-277` and `src/tlsmap/pipeline.py:302-305`. |
+| Source | Project definition; `docs/RATING.md` section 2, «Knock-outs» (lines 127-136); implemented in `src/tlsmap/posture.py:266-277` and `src/tlsmap/pipeline.py:360-363`. |
 | Deprecated synonyms | «KO» in prose. |
 | Machine-readable names kept | Fields `knockout`, `knockouts`, `posture_knockout`, `posture_knockouts`, `ko`. |
 | Decision | Rating rules. |
@@ -626,7 +626,7 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Definition | The record published per host that substantiates the values of an organisation: per check the check status, measured value, method and the location it refers to (zone, register entry, URL or DNS query), with the measured addresses and the certificate. |
 | Source | Project definition; `docs/DATA_CONTRACT.md`, entry `evidence/<level>-<id>.json`. |
 | Deprecated synonyms | None. |
-| Machine-readable names kept | Files `evidence/<level>-<id>.json`; fields `chk`, `ips`, `cert`, `at`, `product`; field `evidence` in `uses`, `users_list` and `rests_on`; evidence `kind` values. |
+| Machine-readable names kept | Files `evidence/<level>-<id>.json`; fields `chk`, `ips`, `cert`, `at`, `product`, `discovered`; field `evidence` in `uses`, `users_list` and `rests_on`; evidence `kind` values. |
 | Decision | None (term recorded from use). |
 | Notes | Distinct from **verification evidence**: the recorded result that shows that a requirement has been verified (mandate sections 14 and 15). |
 
@@ -651,6 +651,17 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Machine-readable names kept | Field `origin` with values `measured`, `reported`; folder `data/reported/`; file `contributions.json`. |
 | Decision | None. |
 | Notes | Reported values shall never be mixed with measured values (`docs/PRODUCT.md` section 15, «Rules»). |
+
+#### discovery source
+
+| | |
+|---|---|
+| Definition | The source through which a host came into the scope of the radar: its name in a current certificate in Certificate Transparency under a domain of the organisation (`ct`), a resolving standard name under a domain of the organisation (`dns-standard`), or the host list of critical services (`listed`). |
+| Source | Project definition; `docs/ARCHITECTURE.md` section 4.7.5 (private repository); `docs/DATA_CONTRACT.md`, entry `evidence/<level>-<id>.json`, member `discovered` (issue #321). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Hostname row and evidence member `discovered` with values `ct`, `dns-standard`, `listed`; resource member `disc`; configuration key `[discovery] standard_names_enabled`. |
+| Decision | None (term recorded from use); enabling the source `dns-standard` awaits the decision of issue #321 and review #45. |
+| Notes | The discovery source states why a host is rated, not who operates it: a name found in Certificate Transparency or through DNS under a domain of an organisation is attributed to that organisation by the domain. |
 
 ### 3.7 Protocols, registers and credentials
 
@@ -935,3 +946,4 @@ The following deviations of existing artefacts from the decided terms were found
 | 1.0 | 08.12.2026 | First issue: terms of ADR-009 T1 to T8 and ADR-023 section 3; abbreviations; open terms; answers to the linked AQ entries; recorded conflicts. | normative |
 | 1.0.1 | 12.12.2026 | Line references into `config/settings.toml` and `src/tlsmap/pipeline.py` renumbered after the change of BL-055 (issue #175); statements unchanged. | editorial |
 | 1.1.0 | 12.12.2026 | Term «product identification» added (section 3.6); field `product` added to the term «evidence» (ADR-036 D1, issue #372). | normative (addition) |
+| 1.2.0 | 12.12.2026 | Term «discovery source» added (section 3.6); field `discovered` added to the term «evidence»; line reference into `src/tlsmap/pipeline.py` renumbered (issue #321). | normative (addition) |

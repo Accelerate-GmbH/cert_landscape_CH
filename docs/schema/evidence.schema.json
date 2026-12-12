@@ -336,6 +336,14 @@
               }
             ],
             "description": "Since 2.7.0: product identification of the HTTPS response head (docs/DATA_CONTRACT.md «Product identification», PI-1 to PI-4; ADR-036 D1). R1."
+          },
+          "discovered": {
+            "enum": [
+              "ct",
+              "dns-standard",
+              "listed"
+            ],
+            "description": "Since 2.10.0: discovery source of the host (docs/DATA_CONTRACT.md, entry `evidence/<level>-<id>.json`; issue #321). R1."
           }
         },
         "required": [
@@ -343,7 +351,8 @@
           "ips",
           "cert",
           "chk",
-          "product"
+          "product",
+          "discovered"
         ],
         "additionalProperties": false
       }
