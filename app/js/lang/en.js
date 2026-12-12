@@ -38,6 +38,7 @@ export default {
   deps_intro: "Which providers carry how many organisations, by function. For each function it says whether it runs over an open protocol or a platform.",
   deps_note: "From public DNS records, networks, certificates and redirects. What is used internally is not visible.",
   cluster_lead: "The largest provider, {name}, carries {p} % of all {lv} ({f}).",
+  union_unavailable: "Number of distinct organisations not available in these data",
   any_function: "all functions",
   by_group: "group by company",
   group: "Company or provider",

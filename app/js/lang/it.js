@@ -38,6 +38,7 @@ export default {
   deps_intro: "Quali fornitori sostengono quante organizzazioni, suddivisi per funzione. Per ogni funzione è indicato se passa da un protocollo aperto o da una piattaforma.",
   deps_note: "Da voci DNS pubbliche, reti, certificati e reindirizzamenti. Ciò che è usato internamente non è visibile.",
   cluster_lead: "Il fornitore più grande, {name}, sostiene il {p} % di tutti i {lv} ({f}).",
+  union_unavailable: "Numero di organizzazioni distinte non disponibile in questi dati",
   any_function: "tutte le funzioni",
   by_group: "raggruppare per gruppo",
   group: "Gruppo o fornitore",
