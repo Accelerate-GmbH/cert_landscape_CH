@@ -3,7 +3,7 @@
 // SaaS, login, cloud and hosting, CA, DNS), how replaceable the function is, and
 // the page of each provider is service.js (#/anbieter/<id>).
 import * as data from "../data.js";
-import { LEVELS, LEVEL_ONE, LEVEL_MANY, t } from "../text.js";
+import { LEVELS, LEVEL_ONE, LEVEL_MANY, LEVEL_DAT, t } from "../text.js";
 import { esc, cc, fmt } from "../ui.js";
 
 export const FUNCS = ["mail", "send", "saas", "idp", "cloud", "ca", "dns"];
@@ -70,7 +70,7 @@ export async function renderList(el, params) {
   const n = params.n === "all" ? rows.length : PAGE;
   const keep = { level, f, konzern: byGroup ? "1" : "" };
   const top = rows[0];
-  const lead = top && top.exact ? t("cluster_lead", { name: top.name, p: pctText(top.n, total), lv: LEVEL_MANY[level], f: f ? fname(f) : t("any_function") }) : "";
+  const lead = top && top.exact ? t("cluster_lead", { name: top.name, n: top.n, total, p: pctText(top.n, total), lv: LEVEL_DAT[level], f: f ? fname(f) : t("any_function") }) : "";
 
   const line = (r, i) => {
     const link = r.id ? `<a href="${hash("anbieter/" + encodeURIComponent(r.id), { level })}">${esc(r.name)}</a>` : esc(r.name);
