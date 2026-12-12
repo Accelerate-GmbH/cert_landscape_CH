@@ -42,7 +42,14 @@ jobs:
           RUN_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
           EVENT: ${{ github.event.workflow_run.event || 'workflow_dispatch (demonstration)' }}
           SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          GITHUB_EVENT_WORKFLOW_RUN: ${{ github.event.workflow_run.id }}
         run: |
+          # dispatch inputs are validated against allowed values (BL-070; tools/validate_inputs.py of the
+          # non-public repository holds the same sets)
+          if [ -z "$GITHUB_EVENT_WORKFLOW_RUN" ]; then
+            case "$CONCLUSION" in failure|success|timed_out|startup_failure) ;; *) echo "::error::input conclusion refused"; exit 2;; esac
+            case "$NAME" in "monthly snapshot"|"publish to public site"|"user harness"|refcheck|"UID numbers"|"feedback report"|checks|"GLEIF register reminder"|"dependency audit"|"publish map"|"feedback intake") ;; *) echo "::error::input workflow refused"; exit 2;; esac
+          fi
           label=workflow-failure
           title="Workflow failure: $NAME"
           gh api "repos/$GH_REPO/labels" -f name="$label" -f color=d73a4a \
