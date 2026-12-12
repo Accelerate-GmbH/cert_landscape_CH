@@ -1,0 +1,12 @@
+{
+  "name": "trust-sovereignty-posture-radar-tools",
+  "private": true,
+  "description": "Node toolchain of the site checks and the user harness (tools/); the site itself has no build step.",
+  "license": "MIT",
+  "engines": {
+    "node": "22.x"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
