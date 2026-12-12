@@ -231,6 +231,26 @@ for (const f of files) {
   }
 }
 
+// 12. Content Security Policy (BL-071): both pages declare it; scripts only from 'self', no inline
+//     scripts and no inline event handlers in the pages or in markup built by the code
+for (const f of ["web/index.html", "app/index.html"]) {
+  const html = fs.readFileSync(path.join(ROOT, f), "utf8");
+  const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);
+  if (!m) { fail(`${f}: no Content-Security-Policy meta element`); continue; }
+  const script = (m[1].match(/script-src ([^;]+)/) || [])[1] || "";
+  if (script.trim() !== "'self'") fail(`${f}: script-src shall be 'self' only, is «${script.trim()}»`);
+  if (!/default-src 'self'/.test(m[1]) || !/object-src 'none'/.test(m[1])) fail(`${f}: default-src 'self' and object-src 'none' required`);
+  if (/<script(?![^>]*\bsrc=)[^>]*>/.test(html)) fail(`${f}: inline <script> element`);
+  if (/\son[a-z]+=["']/.test(html)) fail(`${f}: inline event handler attribute`);
+}
+for (const dir of ["app/js", "web"]) {
+  const walk = (d) => fs.readdirSync(d).flatMap((f) => { const p = path.join(d, f);
+    return fs.statSync(p).isDirectory() ? (f === "vendor" || f === "lang" ? [] : walk(p)) : p.endsWith(".js") ? [p] : []; });
+  for (const p of walk(path.join(ROOT, dir)))
+    if (/<[a-z][^>]*\son(click|change|load|error|input|submit|keydown|keyup|mouseover)=/.test(fs.readFileSync(p, "utf8")))
+      fail(`${path.relative(ROOT, p)}: inline event handler in generated markup (CSP)`);
+}
+
 for (const p of problems) console.log("✗", p);
 console.log(problems.length ? `${problems.length} problem(s)` : "site consistent");
 process.exit(problems.length ? 1 : 0);

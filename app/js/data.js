@@ -3,10 +3,12 @@
 // origin (e.g. a private repository's release) by changing BASE.
 export const BASE = "data";
 const cache = new Map();
+// build stamp of the publication (meta element «build», set by pages.yml; Content Security Policy forbids inline scripts)
+const build = () => (typeof document !== "undefined" && (document.querySelector('meta[name="build"]') || {}).content) || "";
 
 async function get(path) {
   if (!cache.has(path)) {
-    cache.set(path, fetch(`${BASE}/${path}?v=${window.BUILD || ""}`).then((r) => {
+    cache.set(path, fetch(`${BASE}/${path}?v=${build()}`).then((r) => {
       if (!r.ok) throw new Error(`${path}: ${r.status}`);
       return r.json();
     }));
