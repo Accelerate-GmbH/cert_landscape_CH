@@ -1,7 +1,10 @@
 // Plays the user stories of docs/PRODUCT.md as journeys through /v2, each from
 // the position of a user group (role lay or tech, language, home organisation),
-// and reports which stories the site serves, where a journey breaks, and what
-// to improve from that group's view. Run by hand or on a schedule.
+// and reports which automated journeys pass, where a journey breaks, and what
+// to improve from that group's view. A passed journey shows that its asserted
+// outcomes are observable on the site; it does not establish that the story is
+// served: stories with an interview item (comprehension checks) remain open until
+// the interview is performed. Run by hand or on a schedule.
 //
 //   node tools/user_harness.mjs <folder with v2/ | https://…/> [report.md]
 //
@@ -71,14 +74,20 @@ for (const j of journeys) {
   });
   let failed = null, clicks = 0, loadMs = 0;
   // outcome steps (BL-026): {"outcome": selector, "match": regular expression on its text}; they assert the
-  // story outcome and are reported apart from reachability (the other steps)
+  // story outcome and are reported apart from reachability (the other steps). Variants (private #356):
+  // "count": n, exactly n elements match the selector; "absent": true, no element matches it (negative control)
   let outcome = null;
   for (const [i, s] of j.steps.entries()) {
     if (s.outcome) {
       try {
-        const el = page.locator(s.outcome).first();
-        await el.waitFor({ state: "visible", timeout: 3000 });
-        if (s.match && !new RegExp(s.match).test(await el.innerText())) throw new Error("no match");
+        if (s.absent) {
+          if (await page.locator(s.outcome).count()) throw new Error("present");
+        } else {
+          const el = page.locator(s.outcome).first();
+          await el.waitFor({ state: "visible", timeout: 3000 });
+          if (s.match && !new RegExp(s.match).test(await el.innerText())) throw new Error("no match");
+          if (s.count !== undefined && (await page.locator(s.outcome).count()) !== s.count) throw new Error("count");
+        }
         if (outcome !== false) outcome = true;
       } catch { outcome = false; }
       continue;
@@ -117,16 +126,17 @@ for (const j of journeys) {
 await browser.close();
 if (server) server.close();
 
-const status = (r) => (r.ok ? (r.target ? "met (target)" : "met") : r.target ? "target open" : "gap");
+const status = (r) => (r.ok ? (r.target ? "passed (target)" : "passed") : r.target ? "target open" : "failed");
 const reach = (r) => (r.failed ? (r.failed.step ? `no (step ${r.failed.step})` : "no (other origin)") : "yes");
 const outc = (r) => (r.outcome === true ? "verified" : r.outcome === false ? "not shown" : "not asserted")
   + (r.interview ? `; ${r.interview}: interview not performed, not verified` : "");
 const out = [`# User group harness`, ``, `Website: ${BASE} · browser: ${ENGINE_LABEL} · run: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`, ``,
-  `| ID | User group (role, language) | Story | Reachable | Outcome | Status | Clicks | Suggestions |`, `|---|---|---|---|---|---|---|---|`,
+  `| ID | User group (role, language) | Story played | Reachable | Outcome | Status | Clicks | Suggestions |`, `|---|---|---|---|---|---|---|---|`,
   ...results.map((r) => `| ${r.id} | ${r.who.name} (${r.who.role}, ${r.who.lang}) | ${r.story} | ${reach(r)} | ${outc(r)} | ${status(r)} | ${r.clicks} | ${r.hints.join(" ") || "–"} |`)];
 const sum = (f) => results.filter(f).length;
-out.push("", `Reachable ${sum((r) => !r.failed)} of ${results.length}; outcome verified ${sum((r) => r.outcome === true)}, not shown ${sum((r) => r.outcome === false)}, not asserted ${sum((r) => !r.failed && r.outcome === null)}; interview-verified stories not verified: ${sum((r) => r.interview)}.`);
-out.push("", `Met ${sum((r) => r.ok && !r.target)} of ${sum((r) => !r.target)} stories of the current state; targets of the proposal met ${sum((r) => r.ok && r.target)} of ${sum((r) => r.target)}; suggestions ${results.reduce((a, r) => a + r.hints.length, 0)}.`);
+// summary (private #356): counts of automated journeys only; no statement of story coverage
+out.push("", `${sum((r) => r.ok && !r.target)} automated journeys passed; ${sum((r) => r.interview)} comprehension checks await interviews.`);
+out.push("", `Failed ${sum((r) => !r.ok && !r.target)} of ${sum((r) => !r.target)} automated journeys; reachable ${sum((r) => !r.failed)} of ${results.length}; outcome verified ${sum((r) => r.outcome === true)}, not shown ${sum((r) => r.outcome === false)}, not asserted ${sum((r) => !r.failed && r.outcome === null)}; targets of the proposal passed ${sum((r) => r.ok && r.target)} of ${sum((r) => r.target)}; suggestions ${results.reduce((a, r) => a + r.hints.length, 0)}.`);
 const md = out.join("\n");
 console.log(md);
 if (OUT) fs.writeFileSync(OUT, md + "\n");

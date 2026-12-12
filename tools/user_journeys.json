@@ -1,5 +1,5 @@
 {
- "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main).",
+ "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control). Expected names and counts refer to the published data of 3.12.2026 and are updated with the data.",
  "personas": {
   "gemeinde": {
    "name": "Municipal IT",
@@ -163,8 +163,12 @@
      "expect": ".report"
     },
     {
-     "outcome": ".report .sub",
-     "match": "\\d{1,2}\\.\\d{1,2}\\.\\d{4}"
+     "outcome": "[data-rep-basis]",
+     "match": "27\\.11\\.2026.*3\\.12\\.2026"
+    },
+    {
+     "outcome": "table.rep tbody tr:first-child",
+     "match": "(^|\\s)46\\s+50\\s+−4(\\s|$)"
     }
    ],
    "persona": "gemeinde"
@@ -199,13 +203,39 @@
    "story": "I want to see the canton with all its municipalities at a glance.",
    "steps": [
     {
-     "go": "#/karte/canton:1"
+     "go": "#/org/canton:1"
     },
     {
-     "expect": "svg.chmap"
+     "click": "a.tocmp[href^='#/karte/overall?canton=1']"
     },
     {
-     "outcome": "svg.chmap path"
+     "expect": "svg.chmap.scoped"
+    },
+    {
+     "outcome": "main h1",
+     "match": "Kanton Zürich"
+    },
+    {
+     "outcome": "[data-map-scope]",
+     "match": "^Kanton Zürich: 160 Gemeinden"
+    },
+    {
+     "outcome": "svg.chmap g.areas a",
+     "count": 160
+    },
+    {
+     "outcome": "svg.chmap a[aria-label^='Zürich: ']"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label^='Winterthur: ']"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label^='Aarau: ']",
+     "absent": true
+    },
+    {
+     "outcome": "svg.chmap a[aria-label^='Bern: ']",
+     "absent": true
     }
    ],
    "persona": "kanton",
@@ -239,7 +269,20 @@
      "expect": "a[href^='#/org/office']"
     },
     {
-     "outcome": "a[href^='#/org/office']"
+     "outcome": "a[href='#/org/office%3AEFD-ESTV']",
+     "match": "Eidgenössische Steuerverwaltung"
+    },
+    {
+     "outcome": "a[href='#/org/office%3AEFD-BIT']",
+     "match": "Bundesamt für Informatik und Telekommunikation"
+    },
+    {
+     "outcome": "a[href^='#/org/office%3AEFD-']",
+     "count": 8
+    },
+    {
+     "outcome": "a[href^='#/org/office%3AEDI-']",
+     "absent": true
     }
    ],
    "persona": "bund",
@@ -346,7 +389,7 @@
    "story": "I want to see how providers perform for other customers.",
    "steps": [
     {
-     "go": "#/anbieter/swisscom"
+     "go": "#/anbieter/swisscom?level=canton"
     },
     {
      "expect": "[data-provider-posture]"
@@ -355,8 +398,12 @@
      "expect": "[data-provider-customers]"
     },
     {
-     "outcome": "[data-provider-customers]",
-     "match": "\\d"
+     "outcome": "[data-provider-customers] details:has(a[href='#/org/canton%3A1']) summary",
+     "match": "^Cloud und Hosting · \\d+ Kantone"
+    },
+    {
+     "outcome": "[data-provider-customers] details:has(a[href='#/org/canton%3A1']) a[href='#/org/canton%3A1']",
+     "match": "Kanton Zürich"
     }
    ],
    "persona": "beschaffung"
@@ -653,6 +700,10 @@
     {
      "outcome": "[data-rep-missing]",
      "match": "Für Jan\\.? 2025 gibt es keinen Bericht"
+    },
+    {
+     "outcome": "table.rep",
+     "absent": true
     }
    ],
    "persona": "gemeinde"
@@ -702,6 +753,41 @@
     }
    ],
    "persona": "gemeinde"
+  },
+  {
+   "id": "MAP2",
+   "story": "A map address with an unknown series or canton shows a message and no substitute map.",
+   "steps": [
+    {
+     "go": "#/karte/canton:1"
+    },
+    {
+     "expect": "[data-map-error]"
+    },
+    {
+     "outcome": "[data-map-error]",
+     "match": "keine Kartenreihe «canton:1»"
+    },
+    {
+     "outcome": "svg.chmap",
+     "absent": true
+    },
+    {
+     "go": "#/karte/overall?canton=99"
+    },
+    {
+     "expect": "[data-map-error]"
+    },
+    {
+     "outcome": "[data-map-error]",
+     "match": "keinen Kanton mit der Nummer «99»"
+    },
+    {
+     "outcome": "svg.chmap",
+     "absent": true
+    }
+   ],
+   "persona": "kanton"
   }
  ]
 }

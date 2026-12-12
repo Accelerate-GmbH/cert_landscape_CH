@@ -195,7 +195,8 @@ export function legal(gov, key) {
 
 export async function render(el, params) {
   const key = params.key || "";
-  const [inf, meta, gov, uids] = await Promise.all([data.infrastructure(), data.meta(), data.governance().catch(() => ({ laws: [] })), data.uids()]);
+  const [inf, meta, gov, uids, sc] = await Promise.all([data.infrastructure(), data.meta(), data.governance().catch(() => ({ laws: [] })), data.uids(),
+    data.scores().catch(() => ({ series: [] }))]);
   UIDS = uids;
   const [lid] = key.split(".");
   const layer = (meta.model.layer || []).find((L) => L.id === lid);
@@ -245,7 +246,7 @@ export async function render(el, params) {
       ${{ "dpi.identity": "def_identity", "dpi.authentication": "def_authentication" }[key] ? `<p><b>${esc(t({ "dpi.identity": "def_identity", "dpi.authentication": "def_authentication" }[key]))}</b></p>` : ""}
       ${BLOCK_WHAT[key] ? `<p class="sub">${esc(t("measured_as"))}: ${esc(BLOCK_WHAT[key])}</p>` : ""}
       ${inf.source ? `<p class="muted small">${esc(t("dpi_term"))}: <a href="${esc(inf.source.url)}" rel="noopener">${esc(tx(inf.source, "title"))}</a></p>` : ""}
-      <p><a href="#/">← ${esc(t("overview"))}</a>${BLOCK_WHAT[key] && layer.blocks.find((x) => `${lid}.${x.id}` === key && !x.none) ? ` · <a href="#/karte/${encodeURIComponent("blk:" + key)}">${esc(t("on_map"))}</a>` : ""}</p></section>
+      <p><a href="#/">← ${esc(t("overview"))}</a>${BLOCK_WHAT[key] && sc.series.includes("blk:" + key) && layer.blocks.find((x) => `${lid}.${x.id}` === key && !x.none) ? ` · <a href="#/karte/${encodeURIComponent("blk:" + key)}">${esc(t("on_map"))}</a>` : ""}</p></section>
     ${imps || (b.register ? "" : `<p class="muted">${esc(t("no_implementation"))}</p>`)}${swyHtml}${register(b.register)}${alt}${legal(gov, key)}`;
   if (swyMap) swyMap.bind(el);
 }
