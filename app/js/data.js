@@ -4,7 +4,7 @@
 export const BASE = "data";
 const cache = new Map();
 // build stamp of the publication (meta element «build», set by pages.yml; Content Security Policy forbids inline scripts)
-const build = () => (typeof document !== "undefined" && (document.querySelector('meta[name="build"]') || {}).content) || "";
+export const build = () => (typeof document !== "undefined" && (document.querySelector('meta[name="build"]') || {}).content) || "";
 
 async function get(path) {
   if (!cache.has(path)) {
