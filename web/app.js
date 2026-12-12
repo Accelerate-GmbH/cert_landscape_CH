@@ -6,7 +6,8 @@
   const TOPO_LOCAL = "data/ch-combined.json";
   const fetchTopo = () => fetch(TOPO_LOCAL).then((r) => (r.ok ? r.json() : Promise.reject(r)));
   const params = new URLSearchParams(location.search);
-  const BUILD = window.BUILD && window.BUILD !== "__BUILD__" ? window.BUILD : String(Date.now());   // cache buster per publication
+  const META_BUILD = (document.querySelector('meta[name="build"]') || {}).content;
+  const BUILD = META_BUILD && META_BUILD !== "__BUILD__" ? META_BUILD : String(Date.now());   // cache buster per publication
   const DATA_URL = params.get("data") || "data/map.json?v=" + BUILD;
 
   const state = {

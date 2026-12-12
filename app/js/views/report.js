@@ -43,12 +43,13 @@ export async function render(el, params, role) {
     <h1>${esc(d.name)}</h1>
     <p class="sub">${esc(cur ? t("rep_as_of", { m: monthName(cur.month), d: date(cur.run) }) : t("no_data_yet"))}</p>
     ${addr ? `<p class="sub">${esc(t("rep_addr"))}: ${esc(addr)}</p>` : ""}
-    <p class="noprint"><button class="home" onclick="window.print()">${esc(t("rep_print"))}</button>
+    <p class="noprint"><button class="home" id="repprint">${esc(t("rep_print"))}</button>
       <a href="data/rss/${esc(slug)}.xml">${esc(t("rep_rss"))}</a> · <a href="#/org/${encodeURIComponent(d.key)}">${esc(t("rep_to_org"))}</a> ${months}</p>
   </section>`;
 
   if (!cur) {
     el.innerHTML = head + `<p class="muted">${esc(t("no_data_yet"))}</p>`;
+    bindPrint(el);
     return;
   }
 
@@ -95,6 +96,13 @@ export async function render(el, params, role) {
      <section><h2>${esc(t("next_steps"))}</h2>${steps}</section>
      <section class="note"><p class="small">${esc(t("rep_basis", { d: date(cur.run), lv: LEVEL_DAT[d.kind] }))}
        <a href="#/grundlagen">${esc(t("nav_basics"))}</a></p></section>`;
+  bindPrint(el);
   const sel = el.querySelector("#repm");
   if (sel) sel.addEventListener("change", () => { location.hash = `#/org/${encodeURIComponent(d.key)}/bericht?m=${sel.value}`; });
+}
+
+// print control without an inline handler (Content Security Policy: script-src 'self')
+function bindPrint(el) {
+  const b = el.querySelector("#repprint");
+  if (b) b.addEventListener("click", () => window.print());
 }
