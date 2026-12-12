@@ -7,9 +7,10 @@ import { esc, store } from "./ui.js";
 import { LANG, t } from "./text.js";
 
 const REPO = "https://github.com/Accelerate-GmbH/cert_landscape_CH";
-const KINDS = ["wrong", "missing", "idea", "feedback"];
-// options of the issue form, prefilled by their label
-const FORM_KIND = { wrong: "Wrong data", missing: "Missing data", idea: "Suggestion", feedback: "Feedback on the page" };
+const KINDS = ["wrong", "missing", "idea", "feedback", "report"];
+// options of the issue form, prefilled by their label; «report»: request for the full host-level report
+// of one organisation (ADR-036 D2 of the non-public repository, #373)
+const FORM_KIND = { wrong: "Wrong data", missing: "Missing data", idea: "Suggestion", feedback: "Feedback on the page", report: "Request for detailed report" };
 let last = null;   // evidence opened last on this page: {kind, key, label}
 
 // the element a click opened, if it carries evidence
@@ -87,9 +88,12 @@ export function render(asof) {   // asof: function returning the data date
       <label class="wide">${esc(t("fb_source"))} <input name="source" type="text" maxlength="500" placeholder="https://…"></label>
       <p class="muted small fbctx"></p>
       <p class="muted small">${esc(t("fb_note"))}</p>
+      <p class="muted small fbrep" hidden>${esc(t("fb_note_report"))}</p>
       <button type="submit">${esc(t("fb_send"))}</button>
     </form></details>`;
-  const form = box.querySelector("form"), ctx = box.querySelector(".fbctx");
+  const form = box.querySelector("form"), ctx = box.querySelector(".fbctx"), rep = box.querySelector(".fbrep");
+  // the note on a request for a detailed report is shown while that kind is chosen
+  form.elements.kind.addEventListener("change", () => { rep.hidden = form.elements.kind.value !== "report"; });
   const showCtx = () => { const st = settings();
     ctx.textContent = t("fb_ctx", { p: location.hash || "#/" }) + (st ? " · " + t("fb_ctx_set", { s: st }) : "") + (last ? " · " + t("fb_ctx_ev", { e: last.key }) : ""); };
   box.querySelector("details").addEventListener("toggle", showCtx);
