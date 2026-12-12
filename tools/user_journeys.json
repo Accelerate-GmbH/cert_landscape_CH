@@ -1,5 +1,5 @@
 {
- "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control). Expected names and counts refer to the published data of 3.12.2026 and are updated with the data.",
+ "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control), download (selector whose click starts a download; the content matches each regular expression of «match», «{asof}» standing for the date of the data in the footer). Expected names and counts refer to the published data of 3.12.2026 and are updated with the data.",
  "personas": {
   "gemeinde": {
    "name": "Municipal IT",
@@ -793,6 +793,31 @@
     }
    ],
    "persona": "kanton"
+  },
+  {
+   "id": "REUSE1",
+   "story": "I want to adopt the graphic of one building block of an organisation with its value, the date of the data and the source attribution (US-056, REQ-F-044, private #310).",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295?blk=net.cert"
+    },
+    {
+     "expect": "[data-export='svg']"
+    },
+    {
+     "download": "[data-export='svg']",
+     "match": [
+      "^<\\?xml version=\"1\\.0\" encoding=\"UTF-8\"\\?>\\s*<svg xmlns=\"http://www\\.w3\\.org/2000/svg\"",
+      ">Horgen<",
+      "Stato dei dati: {asof}",
+      "Fonte: https://accelerate-gmbh\\.github\\.io/cert_landscape_CH/v2/#/org/municipality%3A295\\?blk=net\\.cert",
+      "Attribuzione: «Trust &amp; Sovereignty Posture Radar, Accelerate GmbH»",
+      "Licenza: CC BY 4\\.0 \\(https://creativecommons\\.org/licenses/by/4\\.0/\\)",
+      "<circle [^>]*fill=\"#(0ca30c|fab219|d03b3b)\""
+     ]
+    }
+   ],
+   "persona": "medien"
   }
  ]
 }
