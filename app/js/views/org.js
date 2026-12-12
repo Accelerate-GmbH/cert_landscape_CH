@@ -167,10 +167,18 @@ export async function render(el, params, role) {
 
   // mail values per domain, each with the DNS query it was read from
   const MLIGHT = { pass: "green", partial: "yellow", fail: "red" };
-  const mailRows = ((d.mail || {}).detail || []).flatMap((x) => x.checks.map((c, i) =>
-    `<tr>${i === 0 ? `<td rowspan="${x.checks.length}">${esc(x.domain)}</td>` : ""}<td>${c.status in MLIGHT ? dot(MLIGHT[c.status]) : '<span class="muted">–</span>'} ${esc(checkName(c.check))}</td>
+  // and the first line of the SMTP greeting of each mail server (since contract 2.7.0, «Product identification»):
+  // untrusted text, inserted only through esc(); a withheld value is named, not shown
+  const mailRows = ((d.mail || {}).detail || []).flatMap((x) => {
+    const mx = x.mx || [], n = x.checks.length + mx.length;
+    return x.checks.map((c, i) =>
+    `<tr>${i === 0 ? `<td rowspan="${n}">${esc(x.domain)}</td>` : ""}<td>${c.status in MLIGHT ? dot(MLIGHT[c.status]) : '<span class="muted">–</span>'} ${esc(checkName(c.check))}</td>
       <td class="small mono">${esc((c.value || "").length > 90 ? c.value.slice(0, 88) + "…" : c.value || "")}</td>
-      <td>${c.src ? `<a href="${esc(c.src)}" rel="noopener noreferrer">${esc(t("ev_check"))}</a>` : ""}</td></tr>`)).join("");
+      <td>${c.src ? `<a href="${esc(c.src)}" rel="noopener noreferrer">${esc(t("ev_check"))}</a>` : ""}</td></tr>`).concat(mx.map((g) =>
+    `<tr><td class="muted">${esc(t("mail_greeting", { h: g.host }))}</td>
+      <td class="small">${g.withheld ? `<span class="muted">${esc(t("ev_withheld"))}</span>` : g.greeting === null ? '<span class="muted">–</span>' : `<span class="mono">${esc(g.greeting)}</span>`}</td>
+      <td class="muted small">${esc(t("ev_product_src", { ip: g.ip, d: evid.when(g.at) }))}; ${esc(t("ev_product_note"))}</td></tr>`));
+  }).join("");
   const mailTbl = mailRows ? `<section id="mailsrc"><h2>${esc(t("src_mail_title"))}</h2><p class="sub">${esc(t("src_mail_sub"))}</p>
     <div class="scroll"><table class="evt"><thead><tr><th>${esc(t("domain_col"))}</th><th>${esc(t("check"))}</th><th>${esc(t("value"))}</th><th></th></tr></thead><tbody>${mailRows}</tbody></table></div></section>` : "";
 

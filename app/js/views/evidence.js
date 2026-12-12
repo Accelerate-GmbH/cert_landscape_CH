@@ -30,7 +30,7 @@ function verify(c, host, ev) {
   return null;
 }
 
-const when = (s) => (s ? new Date(s).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "–");
+export const when = (s) => (s ? new Date(s).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "–");
 
 // the reason of a knock-out in words (docs/RATING.md, Knock-outs); the measured message stays visible
 export const koKind = (ko) => (/hostname mismatch/i.test(ko) ? "mismatch" : /self-signed/i.test(ko) ? "selfsigned" : /expired/i.test(ko) ? "expired"
@@ -39,6 +39,16 @@ export function koReason(ko) {
   const k = /hostname mismatch/i.test(ko) ? "mismatch" : /self-signed/i.test(ko) ? "selfsigned" : /expired/i.test(ko) ? "expired"
     : /revoked/i.test(ko) ? "revoked" : /too weak/i.test(ko) ? "weak" : "other";
   return t("ko_" + k);
+}
+
+// product identification announced by the server (HTTP Server and X-Powered-By, docs/DATA_CONTRACT.md
+// «Product identification»): untrusted text, inserted only through esc(); a withheld value is named, not shown
+export function productLine(p) {
+  if (!p) return "";
+  const val = (f) => (p.withheld || []).includes(f) ? `<span class="muted">${esc(t("ev_withheld"))}</span>`
+    : p[f] === null || p[f] === undefined ? '<span class="muted">–</span>' : `<span class="mono">${esc(p[f])}</span>`;
+  return `<p class="small">${esc(t("ev_product"))}: Server ${val("server")} · X-Powered-By ${val("x_powered_by")}
+    <span class="muted">(${esc(t("ev_product_src", { ip: p.ip, d: when(p.at) }))}; ${esc(t("ev_product_note"))})</span></p>`;
 }
 
 export function table(host, ev, ko) {
@@ -64,6 +74,7 @@ export function table(host, ev, ko) {
   return `<div class="ev">${koBlock}<p class="small">${esc(t("ev_measured", { d: when(ev.at) }))}
       ${ev.ips.length ? " · " + ev.ips.map((x) => `${esc(x[0])}${x[2] ? ` (AS${esc(x[1])} ${esc(x[2])}, ${esc(x[3])})` : ""}`).join(", ") : ""}</p>
     ${c ? `<p class="small">${esc(t(c.src === "crtsh" ? "ev_cert_ct" : "ev_cert"))}: ${esc(c.iss || "")}${c.org ? ` · ${esc(c.org)}` : ""}${c.val ? ` · ${esc(c.val)}` : ""}${c.exp ? ` · ${esc(t("ev_until", { d: c.exp.slice(0, 10) }))}` : ""}</p>` : ""}
+    ${productLine(ev.product)}
     <div class="scroll"><table class="evt"><thead><tr><th>${esc(t("check"))}</th><th>${esc(t("value"))}</th><th>${esc(t("ev_method"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 

@@ -4,7 +4,7 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.0.1 |
+| Version | 1.1.0 |
 | Date | 08.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
@@ -626,9 +626,20 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Definition | The record published per host that substantiates the values of an organisation: per check the check status, measured value, method and the location it refers to (zone, register entry, URL or DNS query), with the measured addresses and the certificate. |
 | Source | Project definition; `docs/DATA_CONTRACT.md`, entry `evidence/<level>-<id>.json`. |
 | Deprecated synonyms | None. |
-| Machine-readable names kept | Files `evidence/<level>-<id>.json`; fields `chk`, `ips`, `cert`, `at`; field `evidence` in `uses`, `users_list` and `rests_on`; evidence `kind` values. |
+| Machine-readable names kept | Files `evidence/<level>-<id>.json`; fields `chk`, `ips`, `cert`, `at`, `product`; field `evidence` in `uses`, `users_list` and `rests_on`; evidence `kind` values. |
 | Decision | None (term recorded from use). |
 | Notes | Distinct from **verification evidence**: the recorded result that shows that a requirement has been verified (mandate sections 14 and 15). |
+
+#### product identification
+
+| | |
+|---|---|
+| Definition | Text returned by a service in a standard connection that names the vendor, product or version of the software or appliance serving it; recorded by the radar from the HTTP response header fields `Server` and `X-Powered-By` of the HTTPS probe and from the first line of the SMTP greeting of the STARTTLS probe. |
+| Source | Project definition; `docs/adr/ADR-036.md` D1; `docs/DATA_CONTRACT.md`, section «Product identification». |
+| Deprecated synonyms | «banner» for the published value. |
+| Machine-readable names kept | Evidence member `product` (`server`, `x_powered_by`, `withheld`); entity member `mail.detail[].mx` (`greeting`, `withheld`); raw batch members `http_sec.product`, `greeting`, `greeting_withheld`. |
+| Decision | ADR-036 D1 (published as R1; supersedes ADR-026 section 3 item 3). |
+| Notes | The text is chosen by the operator of the service and is not verified: it states what the service announces, not what it runs. A value that may contain an e-mail address is withheld (data contract PI-3). |
 
 #### reported value
 
@@ -923,3 +934,4 @@ The following deviations of existing artefacts from the decided terms were found
 |---|---|---|---|
 | 1.0 | 08.12.2026 | First issue: terms of ADR-009 T1 to T8 and ADR-023 section 3; abbreviations; open terms; answers to the linked AQ entries; recorded conflicts. | normative |
 | 1.0.1 | 12.12.2026 | Line references into `config/settings.toml` and `src/tlsmap/pipeline.py` renumbered after the change of BL-055 (issue #175); statements unchanged. | editorial |
+| 1.1.0 | 12.12.2026 | Term «product identification» added (section 3.6); field `product` added to the term «evidence» (ADR-036 D1, issue #372). | normative (addition) |
