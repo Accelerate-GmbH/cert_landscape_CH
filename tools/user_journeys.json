@@ -639,6 +639,69 @@
     }
    ],
    "persona": "fach"
+  },
+  {
+   "id": "REP1",
+   "story": "A monthly report for a month without a measurement says so and does not show another month.",
+   "steps": [
+    {
+     "go": "#/org/municipality:295/bericht?m=2025-01"
+    },
+    {
+     "expect": ".report"
+    },
+    {
+     "outcome": "[data-rep-missing]",
+     "match": "Für Jan\\.? 2025 gibt es keinen Bericht"
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "REP2",
+   "story": "The report of the first month of a series says «first assessment»; as an archived month, its benchmark is labelled as that of the current publication.",
+   "steps": [
+    {
+     "go": "#/org/municipality:295/bericht?m=2026-11"
+    },
+    {
+     "expect": ".report"
+    },
+    {
+     "outcome": "[data-rep-basis]",
+     "match": "^Erste Bewertung.*21 bewertete Hosts · 27\\.11\\.2026"
+    },
+    {
+     "outcome": "[data-rep-bm]",
+     "match": "^Archivierter Monat: .*gemessen am 3\\.12\\.2026"
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "REP3",
+   "story": "The report of the current month shows both measurement dates and both host counts next to the change, and the reference of the benchmark.",
+   "steps": [
+    {
+     "go": "#/org/municipality:295/bericht"
+    },
+    {
+     "expect": ".report"
+    },
+    {
+     "outcome": "[data-rep-basis]",
+     "match": "gemessen am 27\\.11\\.2026, 21 bewertete Hosts.*gemessen am 3\\.12\\.2026, 14 bewertete Hosts"
+    },
+    {
+     "outcome": "[data-rep-hosts]",
+     "match": "\\(21 → 14\\)"
+    },
+    {
+     "outcome": "[data-rep-bm]",
+     "match": "aktuelle Veröffentlichung, gemessen am 3\\.12\\.2026"
+    }
+   ],
+   "persona": "gemeinde"
   }
  ]
 }
