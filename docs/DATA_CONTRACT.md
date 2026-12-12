@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.4.1)
+# Public data for the web app (schema 2, version 2.5.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -213,7 +213,7 @@ results, CSV and Excel exports stay in the pipeline repository.
   unclassified), `overall` (mean value of the service hosts), `rests_on` (per check `sov.ca`, `sov.dns`, `sov.hosting`,
   `sov.registrar`: `[{"value", "hosts", "status", "evidence"}]`, what its hosts
   rest on, with the evidence of the check), `examples` (up to 12 host names),
-  `categories` (mean category values of the service hosts), `checks`
+  `categories` (mean category values of the service hosts, one decimal), `checks`
   (`{check: {"pass", "partial", "fail"}}` over the service hosts),
   `service_hosts` (`[{"host", "overall", "ko", "key"}]`, `key` the entity
   whose `evidence/` file holds the host's evidence),
@@ -371,7 +371,10 @@ results, CSV and Excel exports stay in the pipeline repository.
 : RSS 2.0 feed of one entity, one item per month (newest first): value,
   change to the previous month, categories, mail; link to the report page
   `#/org/<key>/bericht?m=YYYY-MM` under `[public] site` of
-  `config/settings.toml`. German only.
+  `config/settings.toml`. German only. The key in the links and the file
+  name in `atom:link href` are percent-encoded (RFC 3986 section 2.1).
+  Format, elements and media type:
+  section «Encoding, syntax and media types» (SER-4 to SER-6).
 
 `benchmarks.json`
 : values 0–100 with one decimal; per level and series (`overall`, `cat:<category>`, `chk:<check>`, `mail`,
@@ -501,6 +504,14 @@ results, CSV and Excel exports stay in the pipeline repository.
   key of the office entity (`office:<department>-<abbr>`) where there is one.
   Office entities (level `office`) carry `parent` (key of the department)
   and `office` (the unit as in `parts`); `canton` is null.
+
+`contributions.json` (specified, not implemented)
+: status and integration of community contributions as specified in
+  docs/PRODUCT.md section 15: per contribution `id`, `kind`, `entity`,
+  `status`, `history`, `reason`, `run` and `effect`. `tlsmap public` does not
+  write the file, and `output/public/v2/` does not contain it; a consumer
+  shall not expect it. Content, source, contact address and review notes of a
+  contribution are never published.
 
 ## Classification of published fields
 
@@ -662,6 +673,197 @@ form of this document; `tools/check_repo.py` (`check_schemas`) validates every
 published file against them (BL-032). Where this document and a schema differ,
 this document prevails and the schema is corrected.
 
+## Encoding, syntax and media types
+
+This section is normative (BL-083 gap G-01, issue #340; evidence
+`docs/research/RES-INTEROP.md`). «Shall» states a requirement on
+`tlsmap public` (the producer) unless a consumer is named.
+
+**SER-1 (JSON text).** Every file `*.json` of `output/public/v2/` shall be a
+JSON text as defined by RFC 8259 (STD 90, December 2017), encoded in UTF-8
+(RFC 3629, STD 63) without a byte order mark (RFC 8259 section 8.1). Member
+names within an object are unique (RFC 8259 section 4). Formatting is not
+part of this contract: files are written compact or indented, without a
+final line feed; non-ASCII characters are written unescaped, except in
+`uids.json` and `places.json`, which escape them (RFC 8259 section 7). A
+consumer shall accept every form RFC 8259 admits and shall not depend on the
+order of the members of an object.
+
+**SER-2 (numbers in JSON).** Every number shall be finite: `NaN`,
+`Infinity` and `-Infinity` are not JSON numbers (RFC 8259 section 6) and
+shall not occur. The producer serialises with `allow_nan=False`; a
+non-finite value stops `tlsmap public` with an error, and the folder left by
+that build is incomplete and not conforming. Every integer shall lie within
+−(2^53 − 1) to 2^53 − 1, the range in which IEEE 754 binary64 represents every
+integer exactly (RFC 8259 section 6). Type, unit, precision and rounding of
+each number field: section «Numbers».
+
+**SER-3 (JSON media type).** The site serves the JSON files with the media
+type `application/json` (RFC 8259 section 11; IANA media types registry); the
+hosting service adds the parameter `charset=utf-8` (observed 12.12.2026),
+which has no effect on compliant recipients (RFC 8259 section 11). A
+consumer shall decode the files as UTF-8 whatever the `charset` parameter.
+
+**SER-4 (RSS document).** Every file `rss/<level>-<id>.xml` shall be an XML
+document per XML 1.0 (Fifth Edition), W3C Recommendation of 26 November 2008,
+encoded in UTF-8 without a byte order mark and beginning with the declaration
+`<?xml version="1.0" encoding="UTF-8"?>`, and shall conform to RSS 2.0 as
+published by the RSS Advisory Board («RSS 2.0 Specification», version 2.0.11
+of 30 March 2009); the root element is `<rss version="2.0">`. The Atom
+namespace `http://www.w3.org/2005/Atom` (RFC 4287) is declared and used only
+for `atom:link` with `rel="self"` (RFC 4287 section 4.2.7). Every URL in a
+feed is a URI (RFC 3986): the entity key in the fragment of `link` and the
+file name in `atom:link href` are percent-encoded as UTF-8 octets (RFC 3986
+section 2.1; issue #342).
+
+**SER-5 (RSS media type).** The site serves the feeds with the media type
+`application/xml` (RFC 7303) without a `charset` parameter (observed
+12.12.2026); the encoding is then the one of the XML declaration (RFC 7303
+sections 3.2 and 8.3). The value `application/rss+xml` in `atom:link type` is
+not registered in the IANA media types registry (registry updated
+2026-12-10); a consumer shall not depend on it.
+
+**SER-6 (RSS elements).** A feed carries exactly the following elements, in
+this order. `<site>` is `[public] site` of `config/settings.toml`, `<name>`
+the entity's `name`, `<key>` its key.
+
+| Element | Occurrence | Content |
+| --- | --- | --- |
+| channel `title` | 1 | `<name>: Trust & Sovereignty Posture Radar` |
+| channel `link` | 1 | report page `<site>/v2/#/org/<key>/bericht`, `<key>` percent-encoded except `!*'():` and the unreserved characters |
+| channel `atom:link` | 1 | `href` the URL of the feed, `<site>/v2/data/rss/<level>-<id>.xml`, the file name percent-encoded except the unreserved characters; `rel="self"`; `type="application/rss+xml"` |
+| channel `description` | 1 | German text naming the entity |
+| channel `language` | 1 | `de-CH` (BCP 47 language tag) |
+| `item` | 0 to n | one per point of `history/<level>-<id>.json` (one per month), newest month first; none for an entity without a point |
+| item `title` | 1 | `<name>: <overall> im <month> <YYYY>`, German month name |
+| item `link` | 1 | the channel `link` followed by `?m=YYYY-MM` |
+| item `guid` | 1 | `<key>/<YYYY-MM>`, attribute `isPermaLink="false"`; identifies entity and month: a later run in the same month changes content and `pubDate` of the item, not its `guid` |
+| item `pubDate` | 1 | 00:00:00 UTC of the point's `run`, as RFC 822 section 5 date-time with a four-digit year and the zone `+0000` (RSS 2.0.11), e.g. `Thu, 03 Dec 2026 00:00:00 +0000`; not the time of publication |
+| item `description` | 1 | German text: overall value; change to the previous month where both values are not `null`; the four category values; mail value; run date `YYYY-MM-DD` |
+
+In `title` and `description` a number is written without a decimal point
+when it is integral, else with one decimal and `.` as decimal separator;
+`null` is written `–`. A consumer shall ignore elements and attributes it does
+not know.
+
+**SER-7 (transport).** The files are published under
+`https://accelerate-gmbh.github.io/cert_landscape_CH/v2/data/` at the paths
+of section «Files». The response headers `access-control-allow-origin: *` and
+`cache-control: max-age=600` (observed 12.12.2026, RES-INTEROP section 4),
+the media types of SER-3 and SER-5 and all other response headers are set by
+the hosting service (GitHub Pages), not by the producer, and are not
+guaranteed by this contract; a consumer shall not depend on a response
+header, apart from decoding as SER-3 and SER-5 state.
+
+## Numbers
+
+This section is normative (BL-054, issue #174). It applies to every number
+of the JSON files; numbers in RSS text: SER-6. Missing values: MV-2.
+
+**NUM-1 (arithmetic and rounding).** The producer computes derived values in
+IEEE 754 binary64 arithmetic (Python `float`) and rounds them with the
+Python built-in `round(x, d)` (Python 3.13 or later, `pyproject.toml`) to
+the precision `d` of NUM-3. `round(x, d)` returns the multiple of 10^−d
+nearest to the exact binary64 value of `x`; where that value lies exactly
+midway between two multiples, the result is the multiple whose last digit is
+even (round half to even). A value computed from other values is computed
+from their rounded values.
+
+Consequences (informative):
+
+* An exact midpoint occurs only where the binary64 value is one: at
+  precision 0 every value with fraction .5 (`12.5` → `12`, `13.5` → `14`); at
+  precision 1 only the fractions .25 and .75 (`0.25` → `0.2`, `0.75` → `0.8`;
+  e.g. 100 × 1 / 400 = 0.25 → `0.2`).
+* A decimal value x.x5 with another fraction is not representable in
+  binary64 and is rounded in the direction of its binary64 value: `0.35` →
+  `0.3`, `0.45` → `0.5`, `1.05` → `1.1`, `57.65` → `57.6` (e.g. 100 × 7 / 2000
+  = 0.35 → `0.3`).
+* The rule is not round half up (e.g. JavaScript `Math.round(12.5)` is 13). A
+  consumer shall display the published value and shall not recompute it.
+
+**NUM-2 (serialisation).** An integer is written as decimal digits; a
+binary64 value as the shortest decimal numeral that converts back to the
+same value (Python `json`), so a value of precision 1 has at most one digit
+after the decimal point. The same number can be written `88` or `88.0`
+(`scores.json` holds both); a consumer shall treat both as the same number
+and shall accept every number syntax of RFC 8259 section 6. The producer
+writes no exponent for values of the classes of NUM-3 other than «Fraction»
+and «Configuration».
+
+**NUM-3 (number fields).** Every number field belongs to exactly one class.
+«Precision» is the largest number of decimal places; a value with fewer is
+conforming (`57`, `57.0`, `57.6` all have precision 1). Ranges are closed.
+
+| Class | Fields | Type | Unit and range | Precision, derivation |
+| --- | --- | --- | --- | --- |
+| Score, rated | `entities`: `posture.overall`, `posture.categories.*`, `hosts[].overall`, `hosts[].cats[]`, `mail.overall`, `mail.detail[].overall`, `layers.*.*.v` where `m` is `mail`, `plan.base`, `plan.proposed_value`, `plan.items[].value`; `index.json`: overall (fourth cell of a row); `uid/<digits>.json`: `roles[].value`; `infrastructure.json`: `service_hosts[].overall` | integer | score, 0–100 | 0; computed by the rating (docs/RATING.md; `src/tlsmap/posture.py` `score`, `aggregate`; `src/tlsmap/mail.py`; `src/tlsmap/plan.py`); every step rounded: category of a host, overall of a host from its rounded categories, value of an entity from the rounded host values, mail value of a domain, mail value of an entity from the rounded domain values |
+| Score difference | `entities`: `plan.items[].gain` | integer | score points, 1–100 | 0; difference of two rated scores, not rounded |
+| Score, mean | `entities`: `parts[].overall`, `uses[].service_posture`; `infrastructure.json`: implementation `overall`, `categories.*`; `overview.json`: level `overall` | number | score, 0–100 | 1; unweighted mean of rated scores of hosts or entities |
+| Score, series | `history`: `points[].overall`, `points[].categories.*`, `points[].mail`, the same in `predecessors[].points[]` | number | score, 0–100 | 1; the rated score of the run (`output/YYYY-MM-DD/entities.csv`) rounded to one decimal; integral values are written with `.0` |
+| Share | `entities`: `layers.*.*.v` where `m` is `checks` or `ch_share`; `history`: `points[].checks.*` | number | per cent of objects, 0–100 | 1; `checks`: 100 × (pass + ½ partial) / assessed; `ch_share`: 100 × Swiss providers / all providers, weighted by hosts for `cloud` |
+| Overview cell | `overview.json`: `cells.*.v` | number | unit of `v` of the block in the entity files, 0–100 | 1; mean of the published entity values `v` weighted by `n` |
+| Ranking | `scores.json`: every value of `rows` | number | unit of the series, 0–100 | 1; the published entity value of the series (`posture` or `layers`), rounded to one decimal, which leaves it unchanged |
+| Benchmark | `benchmarks.json`: `value`, `mean`; `entities`: `plan.target` | number | unit of the series, 0–100 | `value`: an entity value of the series, precision of the series (0 for `overall`, `cat:*`, `mail`, `blk:` of `m` `mail`; 1 for `chk:*`, which is the share of `posture.checks`, and the other `blk:*`); `mean`: 1, mean of the group's values; `plan.target`: `mean` in mode `top`, else `value` of `overall` |
+| Fraction | `meta.json`: `model.benchmark.top_share`; `benchmarks.json`: `share` | number | fraction, 0–1 | as in `config/model.toml`, not rounded |
+| Configuration | `meta.json`: `cfg` (all members), `mail_weights.*`, `model.benchmark.min_group` | number | as defined in docs/RATING.md | as in `config/settings.toml` or `config/model.toml`, not rounded |
+| Constant, identifier | `schema` where present (2); `infrastructure.json`: register `sequence` (sequence number of the Trusted List) | integer | none | as stated, or as published by the register |
+| Count | every other number field (below) | integer | number of the objects the field's entry names, ≥ 0 | exact |
+
+Count fields: `entities`: `posture.checks.*.*`, `posture.resources`,
+`posture.knockouts`, `posture.distribution.*`, `mail.checks.*.*`,
+`mail.domains`, `layers.*.*.n`, the counts in `dependencies` (`mail`,
+`cloud`, `apps`) and `stack` (`host`, `ca`, `root`), `services[].hosts`,
+`services[].cells.*.count.*`, `uses[].service_hosts`, `uses[].counts.*`,
+`uses[].evidence[].n`, `parts[].hosts`, `parts[].knockouts`,
+`plan.items[].hosts`; `evidence`: the `value` of `own.ct` (number of SCTs);
+`history`: `hosts`, `knockouts`; `overview.json`: `entities`, `rated`,
+`objects`, `lights.*`; `benchmarks.json`: `group`, `n`; `meta.json`:
+`counts.*`; `providers.json` and `providers/<id>.json`: `counts.*.*`,
+`hosts.*.*`; `infrastructure.json`: `hosts`, `host_roles.*`, `checks.*.*`,
+`rests_on.*[].hosts`, `users.*`, `alternatives[].users.*`, in `usage`
+`summary.*`, `tiles[].n` and the numbers of `tiles[].detail` (`cantons.*`,
+`message_types`, `counts.*`, `publishers[].n`, `domains[][1]`, `oor`),
+`envs.*.participants`, `envs.*.unnamed`, `verifiers[].statements`, register
+`providers[].withdrawn`.
+
+A number field not listed in this section is a contract violation; a new
+number field shall be added here with its class.
+
+## Dates and times
+
+This section is normative (BL-054, issue #174; RES-INTEROP gap G-06).
+
+**DT-1 (formats).** A date or time is a string in one of three formats; no
+other format occurs in the JSON files (RSS `pubDate`: SER-6).
+
+| Format | Pattern | Definition |
+| --- | --- | --- |
+| Instant | `YYYY-MM-DDTHH:MM:SSZ` | RFC 3339 section 5.6 `date-time` with offset `Z` (UTC) and without fractional seconds |
+| Date | `YYYY-MM-DD` | RFC 3339 section 5.6 `full-date` (ISO 8601 calendar date, extended format) |
+| Month | `YYYY-MM` | ISO 8601 calendar month (reduced precision); RFC 3339 defines no such form |
+
+**DT-2 (reference time zone).** Each date field belongs to one of the
+classes below. A date of class C or L shall not be read as an instant.
+
+| Class | Meaning | Fields |
+| --- | --- | --- |
+| I (instant, UTC) | a point in time in UTC | `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `evidence`: `at` (first live measurement), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate) |
+| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`; `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date) |
+| C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`) |
+| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`; `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
+
+`uid/<digits>.json` `roles[].services[].since` has the class of the
+register it is taken from (C for `zertes`, L for `delivery`). Where a field
+of class C is copied from a source that states UTC, its date is a UTC date;
+the offsets the sources use are not verified by the producer.
+A date field not listed in DT-2 is a contract violation; a new date field
+shall be added here with its format and class.
+
+Conformity: `tests/test_numbers_dates.py` checks the rounding rule at
+boundary values and checks every file of `output/public/v2/` against SER-1,
+SER-2, SER-4, SER-6, NUM-3 and DT-1.
+
 ## Change record
 
 | Date | Section | Change | Kind | Version |
@@ -683,3 +885,9 @@ this document prevails and the schema is corrected.
 | 2026-12-09 | «Missing and unknown values», MV-4 | E-mail addresses in published values are published as observed; the replacement of the local part (2.1.1) is withdrawn (decision 09.12.2026, ADR-026 amendment D-DISC-R1) | normative (relaxation) | 2.3.0 |
 | 2026-12-09 | `meta.json` | `provisional`: rating rules in use before their review (decision 09.12.2026, ADR-030 item G; BL-006 criterion 2) | normative (addition) | 2.4.0 |
 | 2026-12-12 | `infrastructure.json`, register `swiyu` | Authenticity of swiyu trust statements: signatures are not verified; published values rest on the TLS connection to the registry (BL-056) | clarification | 2.4.1 |
+| 2026-12-12 | «Encoding, syntax and media types» (new); `rss` | JSON files: RFC 8259, UTF-8 without byte order mark, `application/json`; no `NaN` or `Infinity`, integers within ±(2^53 − 1) (the producer now serialises with `allow_nan=False`); RSS files: XML 1.0, RSS 2.0.11, Atom `atom:link` only, served as `application/xml`, element set, `guid` and `pubDate` semantics; transport headers not guaranteed (BL-083 G-01, #340) | normative (addition) | 2.5.0 |
+| 2026-12-12 | «Numbers», «Dates and times» (new) | Class, type, unit, precision and rounding (round half to even on the binary64 value) of every number field; format and reference time zone of every date field (BL-054, #174) | normative (addition) | 2.5.0 |
+| 2026-12-12 | `infrastructure.json` | Implementation `categories` with one decimal, as `overall` (the producer rounded to integers) | normative | 2.5.0 |
+| 2026-12-12 | «Dates and times» | `fetched` of sedex and I14Y usage, `checked` of `uid/<digits>.json` and of `office.via` are UTC dates (the producer used the local date of the build machine) | normative | 2.5.0 |
+| 2026-12-12 | `contributions.json` (new entry) | Specified in docs/PRODUCT.md section 15, not implemented: not written by `tlsmap public`, not in `output/public/v2/`; a consumer shall not expect it; content, source, contact address and review notes never published (BL-060, finding ARC-10, #180) | clarification | 2.5.0 |
+| 2026-12-12 | `rss` | The key in `link` and the file name in `atom:link href` are percent-encoded (RFC 3986 section 2.1); the producer emitted a space and non-ASCII characters unencoded (#342) | normative | 2.5.0 |
