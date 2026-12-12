@@ -50,6 +50,12 @@ export async function render(el, params) {
     const v = (sc.rows[key] || [])[si] ?? null;
     const l = sc.rows[key] ? light(v, cfg) : "none";
     count[l] += 1;
+    // a boundary without an entry in the directory belongs to no municipality (tools/check_map.mjs): no link
+    if (level === "municipality" && !(key in names)) {
+      count[l] -= 1;
+      const lbl = t("map_no_municipality");
+      return `<path class="ar none nomun" d="${d}" aria-label="${esc(lbl)}"><title>${esc(lbl)}</title></path>`;
+    }
     const label = `${names[key] || id}: ${v === null ? t("no_value") : fmt(v)}`;
     return `<a href="#/org/${encodeURIComponent(key)}" aria-label="${esc(label)}"><path class="ar ${l}" d="${d}"><title>${esc(label)}</title></path></a>`;
   }).join("");

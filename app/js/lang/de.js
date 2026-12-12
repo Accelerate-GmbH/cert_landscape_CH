@@ -518,6 +518,7 @@ export default {
   "map_title": "Karte",
   "show": "Zeigen",
   "no_value": "kein Wert",
+  "map_no_municipality": "Gebiet ohne Gemeinde (z. B. Staatswald oder Kommunanz)",
   "lg_green": "ab {g}",
   "lg_yellow": "{y} bis unter {g}",
   "lg_red": "unter {y}",

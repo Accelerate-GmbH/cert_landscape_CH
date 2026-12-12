@@ -518,6 +518,7 @@ export default {
   map_title: "Map",
   show: "Show",
   no_value: "no value",
+  map_no_municipality: "Area belonging to no municipality (e.g. state forest or joint communal territory)",
   lg_green: "from {g}",
   lg_yellow: "{y} to below {g}",
   lg_red: "below {y}",
