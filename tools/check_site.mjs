@@ -251,6 +251,32 @@ for (const dir of ["app/js", "web"]) {
       fail(`${path.relative(ROOT, p)}: inline event handler in generated markup (CSP)`);
 }
 
+// 13. abuse controls of the feedback write path (BL-057): limits of tools/feedback_limits.cjs
+{
+  const { createRequire } = await import("node:module");
+  const lim = createRequire(import.meta.url)(path.join(ROOT, "tools/feedback_limits.cjs"));
+  const ok = { kind: "Suggestion", text: "x", source: "", context: "" };
+  const cases = [
+    ["accepted", ok, 1, null],
+    ["empty text", { ...ok, text: "" }, 1, "empty"],
+    ["kind outside the form", { ...ok, kind: "Spam" }, 1, "Kind"],
+    ["text too long", { ...ok, text: "x".repeat(lim.LIMITS.text + 1) }, 1, "text"],
+    ["text at the limit", { ...ok, text: "x".repeat(lim.LIMITS.text) }, 1, null],
+    ["source too long", { ...ok, source: "x".repeat(lim.LIMITS.source + 1) }, 1, "source"],
+    ["context too long", { ...ok, context: "x".repeat(lim.LIMITS.context + 1) }, 1, "context"],
+    ["too many in 24 h", ok, lim.LIMITS.perAuthor24h + 1, "24 hours"],
+    ["at the per-account limit", ok, lim.LIMITS.perAuthor24h, null],
+    ["German kind of the first form version", { ...ok, kind: "Falsche Daten" }, 1, null],
+  ];
+  for (const [name, f, n, want] of cases) {
+    const got = lim.check(f, n);
+    if (want === null ? got !== null : !(got || "").includes(want)) fail(`feedback limits: ${name}: got ${got}`);
+  }
+  const form = fs.readFileSync(path.join(ROOT, ".github/ISSUE_TEMPLATE/feedback.yml"), "utf8");
+  const opts = (form.match(/options: \[([^\]]*)\]/) || [])[1] || "";
+  for (const o of [...opts.matchAll(/"([^"]+)"/g)].map((x) => x[1])) if (!lim.KINDS.includes(o)) fail(`feedback limits: form option «${o}» not accepted`);
+}
+
 for (const p of problems) console.log("✗", p);
 console.log(problems.length ? `${problems.length} problem(s)` : "site consistent");
 process.exit(problems.length ? 1 : 0);
