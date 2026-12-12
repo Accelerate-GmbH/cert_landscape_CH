@@ -14,8 +14,7 @@
         "$ref": "common.schema.json#/$defs/key"
       },
       "additionalProperties": {
-        "type": "string",
-        "pattern": "^[0-9]+$"
+        "$ref": "common.schema.json#/$defs/bfsMunicipality"
       }
     }
   },

@@ -63,12 +63,90 @@
         "$ref": "common.schema.json#/$defs/providerRow",
         "unevaluatedProperties": false
       }
+    },
+    "groups": {
+      "description": "Controlling companies with their providers (docs/DATA_CONTRACT.md 2.6.0, `providers.json`, `groups`; #353).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lei": {
+            "$ref": "common.schema.json#/$defs/lei"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "$ref": "common.schema.json#/$defs/countryOrEmpty"
+          },
+          "src": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/providerId"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "counts": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/level"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "common.schema.json#/$defs/function"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "counts_all": {
+            "description": "Distinct entities per level over all functions `{level: n}` (docs/DATA_CONTRACT.md 2.6.0, `providers.json`).",
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/level"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "required": [
+          "lei",
+          "name",
+          "country",
+          "src",
+          "providers",
+          "counts",
+          "counts_all"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "schema",
     "functions",
-    "rows"
+    "rows",
+    "groups"
   ],
   "additionalProperties": false
 }

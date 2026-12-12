@@ -11,8 +11,7 @@
     "uids": {
       "type": "array",
       "items": {
-        "type": "string",
-        "pattern": "^[0-9]+$"
+        "$ref": "common.schema.json#/$defs/uidDigits"
       },
       "uniqueItems": true
     }

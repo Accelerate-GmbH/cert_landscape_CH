@@ -533,8 +533,7 @@
                                           "minLength": 1
                                         },
                                         "lei": {
-                                          "type": "string",
-                                          "minLength": 1
+                                          "$ref": "common.schema.json#/$defs/lei"
                                         },
                                         "since": {
                                           "$ref": "common.schema.json#/$defs/date"
@@ -769,13 +768,17 @@
                           "uid": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "minLength": 1
+                                "$ref": "common.schema.json#/$defs/uid"
                               },
                               {
                                 "type": "null"
                               }
                             ]
+                          },
+                          "uid_received": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The UID as received from the register, present only where it differs from `uid` (docs/DATA_CONTRACT.md, ID-2)."
                           },
                           "trade_names": {
                             "type": "array",
@@ -839,8 +842,7 @@
                             "type": "object",
                             "properties": {
                               "bfs": {
-                                "type": "string",
-                                "pattern": "^[0-9]+$"
+                                "$ref": "common.schema.json#/$defs/bfsMunicipality"
                               },
                               "canton": {
                                 "anyOf": [
@@ -871,8 +873,7 @@
                             "additionalProperties": false
                           },
                           "lei": {
-                            "type": "string",
-                            "minLength": 1
+                            "$ref": "common.schema.json#/$defs/lei"
                           },
                           "country": {
                             "$ref": "common.schema.json#/$defs/country"
@@ -888,8 +889,7 @@
                             ]
                           },
                           "did": {
-                            "type": "string",
-                            "minLength": 1
+                            "$ref": "common.schema.json#/$defs/did"
                           },
                           "state_actor": {
                             "type": "boolean"
@@ -957,8 +957,7 @@
                               "type": "object",
                               "properties": {
                                 "did": {
-                                  "type": "string",
-                                  "minLength": 1
+                                  "$ref": "common.schema.json#/$defs/did"
                                 },
                                 "name": {
                                   "anyOf": [
@@ -1232,13 +1231,17 @@
                     "uid": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "minLength": 1
+                          "$ref": "common.schema.json#/$defs/uid"
                         },
                         {
                           "type": "null"
                         }
                       ]
+                    },
+                    "uid_received": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "The UID as received from the register, present only where it differs from `uid` (docs/DATA_CONTRACT.md, ID-2)."
                     },
                     "trade_names": {
                       "type": "array",
@@ -1302,8 +1305,7 @@
                       "type": "object",
                       "properties": {
                         "bfs": {
-                          "type": "string",
-                          "pattern": "^[0-9]+$"
+                          "$ref": "common.schema.json#/$defs/bfsMunicipality"
                         },
                         "canton": {
                           "anyOf": [
@@ -1334,8 +1336,7 @@
                       "additionalProperties": false
                     },
                     "lei": {
-                      "type": "string",
-                      "minLength": 1
+                      "$ref": "common.schema.json#/$defs/lei"
                     },
                     "country": {
                       "$ref": "common.schema.json#/$defs/country"
@@ -1351,8 +1352,7 @@
                       ]
                     },
                     "did": {
-                      "type": "string",
-                      "minLength": 1
+                      "$ref": "common.schema.json#/$defs/did"
                     },
                     "state_actor": {
                       "type": "boolean"
@@ -1420,8 +1420,7 @@
                         "type": "object",
                         "properties": {
                           "did": {
-                            "type": "string",
-                            "minLength": 1
+                            "$ref": "common.schema.json#/$defs/did"
                           },
                           "name": {
                             "anyOf": [

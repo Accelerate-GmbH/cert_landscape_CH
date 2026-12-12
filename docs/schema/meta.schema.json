@@ -457,6 +457,119 @@
         ],
         "additionalProperties": false
       }
+    },
+    "batches": {
+      "description": "docs/DATA_CONTRACT.md 2.6.0, entry `meta.json`, `batches`: toolchain of the measuring job and probe status per raw batch; null where run.json records neither (issues #350, #175).",
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "toolchain": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "python": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "implementation": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "openssl": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "openssl_cli": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "python",
+                      "implementation",
+                      "openssl",
+                      "openssl_cli"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "probe": {
+                "type": "object",
+                "properties": {
+                  "ran": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "canary": {
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "unreachable",
+                      "not_run",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "ran",
+                  "canary"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "toolchain",
+              "probe"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -472,7 +585,8 @@
     "mail_weights",
     "sources",
     "versions",
-    "provisional"
+    "provisional",
+    "batches"
   ],
   "additionalProperties": false
 }
