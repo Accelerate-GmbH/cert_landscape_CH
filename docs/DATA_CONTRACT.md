@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.6.1)
+# Public data for the web app (schema 2, version 2.7.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -425,7 +425,7 @@ results, CSV and Excel exports stay in the pipeline repository.
 `evidence/<level>-<id>.json`
 : the evidence behind the values of one entity, loaded only when a host is
   opened: `{"schema": 2, "key", "hosts": {host: {"at", "ips", "cert",
-  "chk"}}}`, only for hosts listed in its entity file. `at` the time of the
+  "chk", "product"}}}`, only for hosts listed in its entity file. `at` the time of the
   first live measurement (UTC), `null` where no address of the host was
   measured live, `ips` `[[ip, asn, as_name, country], …]`,
   `cert` `{"src", "id", "iss", "org", "val", "exp"}` or `null`,
@@ -453,6 +453,10 @@ results, CSV and Excel exports stay in the pipeline repository.
   "src" (crt.sh by SHA-256, `null` where the SHA-256 is not known, `sha`
   then `""`)}]`; `names`, `subj` and `name_ok` from the run of
   2.12.2026 on, `null` before.
+  `product` (since 2.7.0; ADR-036 D1, issue #372): the product
+  identification of the host's HTTPS response, `{"method", "server",
+  "x_powered_by", "withheld", "ip", "at"}`, or `null` where none was recorded;
+  specified in section «Product identification» (PI-1 to PI-4).
 
 `rss/<level>-<id>.xml`
 : RSS 2.0 feed of one entity, one item per month (newest first): value,
@@ -487,10 +491,13 @@ results, CSV and Excel exports stay in the pipeline repository.
   number of rated resources per colour of their `overall`, `{}` without
   rated resources;
   `mail` (`overall`, `checks`, `domains`, `detail` per domain
-  `{"domain", "overall", "checks"}` with `overall` the mail value of the
+  `{"domain", "overall", "checks", "mx"}` with `overall` the mail value of the
   domain (0–100 or `null`); each detail
   check `{"check", "status", "value", "src"}`, `value` a string, `src` the DNS query the value
-  was read from, `null` for `mail.starttls`);
+  was read from, `null` for `mail.starttls`; `mx` (since 2.7.0; ADR-036 D1,
+  issue #372) the SMTP greetings of the domain's mail servers, `[{"host",
+  "method", "greeting", "withheld", "ip", "at"}]`, `[]` where none was
+  recorded, specified in section «Product identification» (PI-1 to PI-4));
   `src` where the entity's values come from: `{"evidence"` (path of the
   evidence file of its hosts), `"checks"`, `"scores"`, `"aggregation"`,
   `"mail"}` (links to the sections of the rating rules that define the
@@ -604,12 +611,88 @@ results, CSV and Excel exports stay in the pipeline repository.
 
 Basis: `docs/adr/ADR-005.md` (R1 to R3) and `docs/adr/ADR-026.md`, section 4.
 
-* **R1** (data from public sources and observations every conforming client receives in a standard connection to a service the organisation offers to the public, ADR-026 section 3 item 1) is published.
-* **R2** (results beyond public-source data: probes of administration or remote-access protocols such as SSH on port 22 or IKE on UDP 500 or 4500, and any recorded observation that names the vendor, product or version of software or of an appliance, ADR-026 section 3 items 2 and 3) shall not be published, apart from the critical actions of ADR-026 section 3 item 4.
+* **R1** (data from public sources and observations every conforming client receives in a standard connection to a service the organisation offers to the public, ADR-026 section 3 item 1) is published. Since 2.7.0 this includes product identification observed in such a connection (vendor, product or version named in HTTP response header fields or a protocol greeting), published with its source (host, check, time) under section «Product identification» (docs/adr/ADR-036.md D1, which supersedes ADR-026 section 3 item 3).
+* **R2** (results beyond public-source data: probes of administration or remote-access protocols such as SSH on port 22 or IKE on UDP 500 or 4500, ADR-026 section 3 item 2, ADR-036 D3) shall not be published, apart from the critical actions of ADR-026 section 3 item 4. Before 2.7.0, R2 also covered every recorded observation naming the vendor, product or version of software or of an appliance (ADR-026 section 3 item 3, superseded in part by ADR-036 D1).
 
 The classification of each member is recorded in the JSON Schema of its file type (`docs/schema/`): a property whose schema carries `"x-origin": "R2"` is R2; every other property is R1. Every object schema is closed (`additionalProperties`, `patternProperties` or `unevaluatedProperties`), so a member without a classification fails validation. On 08.12.2026 no property is R2: every field published on 07.12.2026 is R1 (ADR-026 section 3 items 1 and 7). The measurements of BL-101 (SSH) and BL-102 (IKEv2) shall be classified R2 when they are added.
 
-`tlsmap public` removes every R2 member from the files of `output/public/v2/` after writing them (`src/tlsmap/disclosure.py`); `tests/test_disclosure.py` fails if an R2 member appears in `output/public/v2/` or if an object schema is open. The error texts of the STARTTLS probe, which can contain reply text of the mail server, are not published: `mail.starttls` carries only the TLS versions (verified 08.12.2026, BL-014). The files of the former map (`output/latest/resources/`, `map.json`, `hosts.json`, `search.json`) are outside this contract; they contain the same R1 measurements.
+`tlsmap public` removes every R2 member from the files of `output/public/v2/` after writing them (`src/tlsmap/disclosure.py`); `tests/test_disclosure.py` fails if an R2 member appears in `output/public/v2/` or if an object schema is open. The members of section «Product identification» are R1 and carry no `x-origin` (`tests/test_product.py`). The error texts of the STARTTLS probe, which can contain reply text of the mail server, are not published: `mail.starttls` carries only the TLS versions (verified 08.12.2026, BL-014); the first line of the greeting is published only as `mail.detail[].mx[].greeting` under PI-2 and PI-3.
+
+## Product identification
+
+This section is normative (docs/adr/ADR-036.md D1; issue #372). «Shall»
+states a requirement on the pipeline (`tlsmap run`, `tlsmap public`); a
+consumer requirement names the consumer.
+
+**PI-1 (fields and sources).** Two published members carry product
+identification observed in a standard connection:
+
+| Member | Location | Observed in | Members |
+| --- | --- | --- | --- |
+| `product` | `evidence/<level>-<id>.json`, `hosts.<host>` | the response head of the HTTPS request `GET /` sent by `webextra.http_security` to address `ip` with SNI and `Host` equal to `<host>` (the request that also gives `sec.hsts`; no further connection) | `method` `https-get`; `server`, `x_powered_by`; `withheld`; `ip`; `at` |
+| `mx[]` | `entities/<level>-<id>.json`, `mail.detail[]` | the greeting of the SMTP server at address `ip` of mail server `host` on port 25, received by the STARTTLS probe of `mail.MailCheck.starttls` before `EHLO` (RFC 5321 section 4.3.1) | `host`; `method` `smtp-greeting`; `greeting`; `withheld`; `ip`; `at` |
+
+* `server`: the field value of the first field line named `Server`
+  (RFC 9110 section 10.2.4), names compared case-insensitively, as cleaned
+  by PI-2; `x_powered_by`: the same for `X-Powered-By` (not registered in
+  the IANA HTTP Field Name Registry; a de facto field). A field line with
+  whitespace between name and colon is not taken (RFC 9112 section 5.1); a
+  continuation line (obsolete line folding, RFC 9112 section 5.2) is not
+  joined.
+* `greeting`: the text of the first line of the greeting reply (RFC 5321
+  section 4.2), without the reply code and its separator, as cleaned by
+  PI-2. The greeting is recorded whatever its reply code; an entry is
+  written only where a reply was received.
+* `host` (`mx[]` only): the mail server name as in the MX record (lower
+  case, without final dot); `ip`: the address connected to (IPv4 dotted
+  decimal or IPv6 text form as resolved); `at`: the time of the request or
+  connection attempt (section «Dates and times», class I); `method`: the
+  check that observed the value (closed enumeration, section «Closed
+  enumerations»). Host, check and time together form the source of each
+  value (ADR-036 D1).
+* `product` is `null` where no HTTPS response head was recorded for the host
+  (live probe not run, no address answered, the request failed or the
+  response did not start with `HTTP/`, or the host was measured with a raw
+  batch format before version 3, docs/ARCHITECTURE.md section 4.7.3). `mx`
+  is `[]` where no greeting was recorded for any mail server of the domain;
+  only the mail servers with a recorded greeting appear, in the order of
+  the domain's MX records (preference, then name).
+
+**PI-2 (untrusted text).** A received value is untrusted input. Before it
+is recorded and again before it is published, the pipeline shall
+(`product.clean`): decode the received bytes as UTF-8, replacing each
+invalid sequence by U+FFFD (HTTP header bytes are recovered from their
+ISO-8859-1 reading without loss); remove every character of the Unicode
+general categories Cc, Cf, Cs, Co, Zl and Zp (control characters including
+CR, LF and TAB, and format characters including the bidirectional controls
+U+202A to U+202E and U+2066 to U+2069); replace every other separator
+(Zs) by U+0020; collapse runs of U+0020 and remove leading and trailing
+U+0020; and, where more than 120 code points remain, keep the first 119
+followed by U+2026. A value that is empty after these steps is `null`. A
+published `server`, `x_powered_by` or `greeting` is therefore a string of
+1 to 120 code points without the removed categories, or `null`.
+Conformity criterion: applying PI-2 to a published value returns it
+unchanged.
+
+**PI-3 (personal data).** A value that after PI-2 contains U+0040 (COMMERCIAL
+AT), U+FF20 (FULLWIDTH COMMERCIAL AT) or U+FE6B (SMALL COMMERCIAL AT), or
+the text `mailto:` in any letter case, shall be treated as containing an
+e-mail address: it is neither recorded in the raw batch nor published; the
+member is `null` and its name is listed in `withheld` (`product`: array,
+in the order `server`, `x_powered_by`, `[]` when none) or `withheld` is
+`true` (`mx[]`: boolean). The rule withholds the whole value, also where the
+character is not part of an address (conservative rule; project rule «never
+publish personal data»). MV-4 does not apply to these members. Names of
+natural persons or other personal data without such a character are not
+recognised by this rule; a value reported to contain personal data is
+withheld through a correction of the producer (open item, issue #372).
+
+**PI-4 (classification and consumer).** The members of PI-1 are R1
+(section «Classification of published fields»); they do not change any
+rating, score or knock-out. A consumer shall insert each value as text, not
+as markup (in `app/`: through `esc()`), and shall not follow it as a link.
+`null` with the member not listed in `withheld` means «field absent or empty
+after PI-2»; `null` with the member listed means «withheld under PI-3». The files of the former map (`output/latest/resources/`, `map.json`, `hosts.json`, `search.json`) are outside this contract; they contain the same R1 measurements.
 
 ## Dependencies
 
@@ -703,6 +786,9 @@ per field as follows. «–» means the kind cannot occur for the field.
 | `sector`, `subsector`, `place` | `null` (levels other than `organisation` and `education`) | `null` | `null` | – |
 | `carried_from` | `null` (entity measured in this snapshot) | – | – | – |
 | `layers.*.*` with `m` `none` | – | `v` `null` | – | – |
+| evidence `product` (since 2.7.0) | – | `null` | `null` | `null` (request failed) |
+| `product.server`, `product.x_powered_by`, `mail.detail[].mx[].greeting` (since 2.7.0) | `null` (field absent; greeting empty) | – | – | – |
+| `mail.detail[].mx` (since 2.7.0) | `[]` | `[]` | `[]` | `[]` (no greeting received) |
 
 The text values `canton`, `uid`, `uid_name`, `sector`, `subsector` and
 `place` of `entities/*.json` and the corresponding cells of `index.json`
@@ -750,6 +836,9 @@ values are kept as emitted (they are identifiers, not text).
 | `usage.unit` (`infrastructure.json`) | `participants`, `entries`, `holders` | entry `infrastructure.json` |
 | register service `kind` (`infrastructure.json`) | `certificates`, `remote_qscd`, `timestamp`, `delivery`, `vlei`, `swiyu` | entry `infrastructure.json` |
 | `batches.*.probe.canary` (`meta.json`, since 2.6.0) | `pass`, `fail`, `unreachable`, `not_run`, `null` | entry `meta.json`; `null`: not recorded |
+| evidence `product.method` (since 2.7.0) | `https-get` | section «Product identification», PI-1 |
+| `mail.detail[].mx[].method` (since 2.7.0) | `smtp-greeting` | section «Product identification», PI-1 |
+| evidence `product.withheld[]` (since 2.7.0) | `server`, `x_powered_by` | section «Product identification», PI-3 |
 
 The two `m` enumerations are distinct: an overview cell aggregates entities
 and states only whether `v` is a share, a count or absent.
@@ -937,7 +1026,7 @@ classes below. A date of class C or L shall not be read as an instant.
 
 | Class | Meaning | Fields |
 | --- | --- | --- |
-| I (instant, UTC) | a point in time in UTC | `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `evidence`: `at` (first live measurement), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate) |
+| I (instant, UTC) | a point in time in UTC | `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
 | U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`; `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`) |
 | L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`; `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
@@ -1214,3 +1303,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-12 | `meta.json` | `batches`: Python and OpenSSL versions of the measuring job and probe status (probe run, canary result) per raw batch, `null` where `run.json` records neither; closed enumeration `canary` (#350, ADR-013 R-RT-2; #175 criterion 2) | normative (addition) | 2.6.0 |
 | 2026-12-12 | `providers.json`, `providers/<id>.json` | Row member `counts_all` (distinct entities per level over all functions) and `groups` per controlling company (distinct entities per level and function, and over all functions); `counts` unchanged (#353) | normative (addition) | 2.6.0 |
 | 2026-12-12 | `meta.json` | `batches.*.probe.canary`: the guard is the pinned SPKI canary check (docs/REQUIREMENTS.md REQ-SEC-030), classified from the raw batch member `probe_integrity` (REQ-SEC-032); batches written before it are classified from the note of the former issuer-name guard; the 2.6.0 text described only the issuer-name comparison; enumeration unchanged (#175 criterion 1) | clarification | 2.6.1 |
+| 2026-12-12 | «Product identification» (new); `evidence`; `entities` `mail.detail`; «Classification of published fields»; MV-2; «Closed enumerations»; DT-2 | Product identification published with its source: evidence member `product` (HTTP `Server` and `X-Powered-By` of the HTTPS probe) and `mail.detail[].mx` (first line of the SMTP greeting); length limit 120 code points, removal of control and format characters, values that may contain an e-mail address withheld (PI-1 to PI-4); product identification is R1 (ADR-036 D1, issue #372) | normative (addition) | 2.7.0 |
