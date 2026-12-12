@@ -1,16 +1,16 @@
 name: Feedback
-description: Feedback, suggestion or wrong data on the Trust & Sovereignty Posture Radar. After submission the text is moved to the private repository and removed here.
+description: Feedback, suggestion, wrong data or a request for a detailed report on the Trust & Sovereignty Posture Radar. After submission the text is moved to the private repository and removed here.
 title: "[Feedback] "
 labels: ["feedback"]
 body:
   - type: markdown
     attributes:
-      value: Do not enter personal data. The edit history of this issue remains visible.
+      value: Do not enter personal data, except the delivery address of a request for a detailed report. The edit history of this issue, including that address, remains visible.
   - type: dropdown
     id: kind
     attributes:
       label: Kind
-      options: ["Wrong data", "Missing data", "Suggestion", "Feedback on the page"]
+      options: ["Wrong data", "Missing data", "Suggestion", "Feedback on the page", "Request for detailed report"]
     validations:
       required: true
   - type: textarea

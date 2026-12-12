@@ -10,8 +10,9 @@ const LIMITS = {
   context: 4000,      // characters of the context sent along by the page
   perAuthor24h: 5,    // contributions of one GitHub account within 24 hours (including this one)
 };
-// options of the dropdown «Kind» of .github/ISSUE_TEMPLATE/feedback.yml (German labels of the first version accepted)
-const KINDS = ["Wrong data", "Missing data", "Suggestion", "Feedback on the page",
+// options of the dropdown «Kind» of .github/ISSUE_TEMPLATE/feedback.yml (German labels of the first version accepted);
+// «Request for detailed report»: full host-level report of one organisation (ADR-036 D2 of the non-public repository, #373)
+const KINDS = ["Wrong data", "Missing data", "Suggestion", "Feedback on the page", "Request for detailed report",
   "Falsche Daten", "Fehlende Daten", "Verbesserungsvorschlag", "Feedback zur Seite"];
 
 // fields: {kind, text, source, context}; recent: number of contributions of the same author in 24 h,

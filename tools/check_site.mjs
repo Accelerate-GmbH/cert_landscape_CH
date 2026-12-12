@@ -267,6 +267,10 @@ for (const dir of ["app/js", "web"]) {
     ["too many in 24 h", ok, lim.LIMITS.perAuthor24h + 1, "24 hours"],
     ["at the per-account limit", ok, lim.LIMITS.perAuthor24h, null],
     ["German kind of the first form version", { ...ok, kind: "Falsche Daten" }, 1, null],
+    ["request for detailed report (#373)", { ...ok, kind: "Request for detailed report" }, 1, null],
+    ["request kind in another case", { ...ok, kind: "request for detailed report" }, 1, "Kind"],
+    ["request for detailed report without text", { ...ok, kind: "Request for detailed report", text: "" }, 1, "empty"],
+    ["request for detailed report over the per-account limit", { ...ok, kind: "Request for detailed report" }, lim.LIMITS.perAuthor24h + 1, "24 hours"],
   ];
   for (const [name, f, n, want] of cases) {
     const got = lim.check(f, n);
@@ -274,7 +278,15 @@ for (const dir of ["app/js", "web"]) {
   }
   const form = fs.readFileSync(path.join(ROOT, ".github/ISSUE_TEMPLATE/feedback.yml"), "utf8");
   const opts = (form.match(/options: \[([^\]]*)\]/) || [])[1] || "";
-  for (const o of [...opts.matchAll(/"([^"]+)"/g)].map((x) => x[1])) if (!lim.KINDS.includes(o)) fail(`feedback limits: form option «${o}» not accepted`);
+  const formOpts = [...opts.matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+  for (const o of formOpts) if (!lim.KINDS.includes(o)) fail(`feedback limits: form option «${o}» not accepted`);
+  if (!formOpts.includes("Request for detailed report")) fail("feedback limits: form lacks the option «Request for detailed report» (#373)");
+  // every kind the page prefills (app/js/feedback.js FORM_KIND) is an option of the form
+  const page = fs.readFileSync(path.join(ROOT, "app/js/feedback.js"), "utf8");
+  const pre = (page.match(/const FORM_KIND = \{([^}]*)\}/) || [])[1] || "";
+  const preKinds = [...pre.matchAll(/:\s*"([^"]+)"/g)].map((x) => x[1]);
+  if (!preKinds.includes("Request for detailed report")) fail("feedback.js: FORM_KIND lacks «Request for detailed report» (#373)");
+  for (const k of preKinds) if (!formOpts.includes(k)) fail(`feedback.js: prefilled kind «${k}» is not an option of the issue form`);
 }
 
 for (const p of problems) console.log("✗", p);
