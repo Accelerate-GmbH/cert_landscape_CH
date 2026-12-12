@@ -4,11 +4,13 @@
 // the page of each provider is service.js (#/anbieter/<id>).
 import * as data from "../data.js";
 import { LEVELS, LEVEL_ONE, LEVEL_MANY, t } from "../text.js";
-import { esc, cc } from "../ui.js";
+import { esc, cc, fmt } from "../ui.js";
 
 export const FUNCS = ["mail", "send", "saas", "idp", "cloud", "ca", "dns"];
 const PAGE = 50;
-export const pct = (n, of) => (of ? Math.round((100 * n) / of) : 0);
+// share of n in «of» in per cent: pct for widths, pctText for display (one decimal, a positive share never «0»)
+export const pct = (n, of) => (of ? (100 * n) / of : 0);
+export const pctText = (n, of) => fmt(pct(n, of));
 export const fname = (f) => t("fn_" + f);
 
 export function hash(path, p) {
@@ -57,14 +59,14 @@ export async function renderList(el, params) {
   const n = params.n === "all" ? rows.length : PAGE;
   const keep = { level, f, konzern: byGroup ? "1" : "" };
   const top = rows[0];
-  const lead = top ? t("cluster_lead", { name: top.name, p: pct(top.n, total), lv: LEVEL_MANY[level], f: f ? fname(f) : t("any_function") }) : "";
+  const lead = top ? t("cluster_lead", { name: top.name, p: pctText(top.n, total), lv: LEVEL_MANY[level], f: f ? fname(f) : t("any_function") }) : "";
 
   const line = (r, i) => {
     const link = r.id ? `<a href="${hash("anbieter/" + encodeURIComponent(r.id), { level })}">${esc(r.name)}</a>` : esc(r.name);
     const fns = byGroup ? r.members.map((m) => (m.id ? `<a href="${hash("anbieter/" + encodeURIComponent(m.id), { level })}">${esc(m.name)}</a>` : esc(m.name))).join(", ")
       : FUNCS.filter((x) => (r.counts[level] || {})[x]).map((x) => `<span class="fn${x === f ? " on" : ""}">${esc(fname(x))} ${(r.counts[level] || {})[x]}</span>`).join(" ");
     return `<tr><td class="rk">${i + 1}</td><td>${link} ${cc(r.country)}${!byGroup && r.parent ? `<div class="small muted">${esc(r.parent)}</div>` : ""}</td>
-      <td class="num"><b>${r.n}</b> <span class="muted small">${pct(r.n, total)} %</span><div class="share"><span style="width:${pct(r.n, total)}%"></span></div></td>
+      <td class="num"><b>${r.n}</b> <span class="muted small">${pctText(r.n, total)} %</span><div class="share"><span style="width:${pct(r.n, total)}%"></span></div></td>
       <td class="fns">${fns}</td></tr>`;
   };
   el.innerHTML = `<section class="lead"><h1>${esc(t("deps_title"))}</h1><p>${esc(t("deps_intro"))}</p>

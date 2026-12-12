@@ -1,7 +1,19 @@
-import { LIGHT_WORD, t } from "./text.js";
+import { LIGHT_WORD, locale, t } from "./text.js";
 export { LIGHT_WORD };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-export const fmt = (v) => (v === null || v === undefined ? "–" : Math.round(v));
+// Display of a number field (docs/DATA_CONTRACT.md NUM-3): at most one decimal place, the
+// precision of shares, means, series, rankings and overview cells; a field of precision 0
+// (rated score, count) holds integers and so shows none. Decimal separator of the language.
+// A non-zero value whose one-decimal rounding is 0 shows as «< 0.1», so a positive value never
+// reads as 0; a missing value (null, undefined, not a number) shows as «no value», never as 0.
+export const fmt = (v) => {
+  const x = v === null || v === undefined || v === "" ? NaN : Number(v);
+  if (!Number.isFinite(x)) return t("no_value");
+  const nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 1, useGrouping: false });
+  const r = Math.round(Math.abs(x) * 10) / 10;
+  if (x !== 0 && r === 0) return `${x < 0 ? "−" : ""}< ${nf.format(0.1)}`;
+  return (x < 0 ? "−" : "") + nf.format(r);
+};
 
 export function light(v, cfg) {
   if (v === null || v === undefined) return "none";

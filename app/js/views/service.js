@@ -9,7 +9,7 @@
 import * as data from "../data.js";
 import { LEVELS, LEVEL_MANY, BLOCKS, LAYERS, t, tx } from "../text.js";
 import { esc, fmt, light, dot, cc } from "../ui.js";
-import { FUNCS, fnInfo, fnDetail, hash, levelOf, pct, fname } from "./deps.js";
+import { FUNCS, fnInfo, fnDetail, hash, levelOf, pctText, fname } from "./deps.js";
 import { envBadge, posture, use, sourceLine, linkSwiyu, swiyuRegister, useUids, bindRegTabs, bindRegTables, blockService, legal, register } from "./infra.js";
 import { usersMap, swiyuExtra } from "./usermap.js";
 import { usageView } from "./usage.js";
@@ -36,7 +36,7 @@ function customers(p, params, dir, meta, names, cfg, route, um) {
   const counts = `<table class="cnt"><thead><tr><th></th>${fns.map((f) => `<th>${esc(fname(f))}</th>`).join("")}</tr></thead>
     <tbody>${used.map(([k, nm]) => `<tr><th>${esc(nm)}</th>${fns.map((f) => {
       const c = (p.counts[k] || {})[f] || 0, tot = (meta.counts || {})[k] || 0;
-      return `<td>${c ? `${c} <span class="muted small">${pct(c, tot)} %</span>` : "–"}</td>`;
+      return `<td>${c ? `${c} <span class="muted small">${pctText(c, tot)} %</span>` : "–"}</td>`;
     }).join("")}</tr>`).join("")}</tbody></table>`;
   const val = (k) => { const v = (names[k] || [])[2]; return v === null || v === undefined ? `<span class="muted small">–</span>` : `${dot(light(v, cfg))} <span class="small">${fmt(v)}</span>`; };
   const lists = fns.map((f) => {

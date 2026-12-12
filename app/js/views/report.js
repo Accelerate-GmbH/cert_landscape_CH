@@ -27,42 +27,57 @@ export async function render(el, params, role) {
   const [meta, bm, hist] = await Promise.all([data.meta(), data.benchmarks(), data.history(d.key).catch(() => ({ points: [] }))]);
   const cfg = meta.cfg, B = bm[d.kind] || {};
   const pts = hist.points || [];
-  const i = Math.max(0, params.m ? pts.findIndex((p) => p.month === params.m) : pts.length - 1);
-  const cur = pts[i] || null, prev = i > 0 ? pts[i - 1] : null;
+  // a requested month without a point shows a message, never another month (private #355)
+  const i = params.m ? pts.findIndex((p) => p.month === params.m) : pts.length - 1;
+  const unknown = !!params.m && i < 0;
+  const asked = unknown ? (/^\d{4}-(0[1-9]|1[0-2])$/.test(params.m) ? monthName(params.m) : params.m) : "";
+  const cur = i >= 0 ? pts[i] : null, prev = i > 0 ? pts[i - 1] : null;
   const latest = !pts.length || i === pts.length - 1;
+  // benchmarks.json holds the benchmarks of the current publication only (meta.json data_generated);
+  // an archived month is compared with them and says so
+  const bmDate = date((meta.data_generated || "").slice(0, 10));
   const best = (b) => (!b ? null : b.mode === "top" ? b.mean : b.value);
   const bestLabel = (b) => (!b ? "" : b.mode === "top" ? t("best_top", { p: Math.round(b.share * 100) }) : t("best_one"));
   const slug = d.key.replace(":", "-");
   // addressee per level: docs/adr/ADR-027.md of the private repository, P-07 (provisional)
   const addr = ["federal", "office", "canton", "municipality", "organisation", "education"].includes(d.kind) ? t(`rep_addr_${d.kind}`) : "";
 
-  const months = pts.length > 1 ? `<label class="noprint">${esc(t("rep_month"))}
-      <select id="repm">${pts.map((p, n) => `<option value="${esc(p.month)}"${n === i ? " selected" : ""}>${esc(monthName(p.month))}</option>`).join("")}</select></label>` : "";
+  const months = pts.length > 1 || (unknown && pts.length) ? `<label class="noprint">${esc(t("rep_month"))}
+      <select id="repm">${unknown ? `<option value="" selected disabled>${esc(t("rep_choose"))}</option>` : ""}${pts.map((p, n) => `<option value="${esc(p.month)}"${n === i ? " selected" : ""}>${esc(monthName(p.month))}</option>`).join("")}</select></label>` : "";
   const head = `<section class="lead org report">
     <div class="kind">${esc(t("rep_title"))} · ${esc(LEVEL_ONE[d.kind] || d.kind)}${d.canton ? " · " + esc(d.canton) : ""}</div>
     <h1>${esc(d.name)}</h1>
-    <p class="sub">${esc(cur ? t("rep_as_of", { m: monthName(cur.month), d: date(cur.run) }) : t("no_data_yet"))}</p>
+    ${unknown ? "" : `<p class="sub">${esc(cur ? t("rep_as_of", { m: monthName(cur.month), d: date(cur.run) }) : t("no_data_yet"))}</p>`}
     ${addr ? `<p class="sub">${esc(t("rep_addr"))}: ${esc(addr)}</p>` : ""}
     <p class="noprint"><button class="home" id="repprint">${esc(t("rep_print"))}</button>
       <a href="data/rss/${esc(slug)}.xml">${esc(t("rep_rss"))}</a> · <a href="#/org/${encodeURIComponent(d.key)}">${esc(t("rep_to_org"))}</a> ${months}</p>
   </section>`;
 
   if (!cur) {
-    el.innerHTML = head + `<p class="muted">${esc(t("no_data_yet"))}</p>`;
+    el.innerHTML = head + (unknown ? `<p class="notice" data-rep-missing>${esc(t("rep_no_month", { m: asked }))}</p>` : `<p class="muted">${esc(t("no_data_yet"))}</p>`);
     bindPrint(el);
+    bindMonth(el, d.key);
     return;
   }
 
   // value and categories against the month before and the best of the level
   const row = (label, now, before, b) => `<tr><th>${esc(label)}</th>
-    <td>${now === null || now === undefined ? "–" : `${dot(light(now, cfg))} <b>${fmt(now)}</b>`}</td>
-    <td>${before === null || before === undefined ? "–" : fmt(before)}</td><td>${prev ? signed(delta(now, before)) : "–"}</td>
+    <td>${now === null || now === undefined ? esc(fmt(null)) : `${dot(light(now, cfg))} <b>${fmt(now)}</b>`}</td>
+    ${prev ? `<td>${esc(fmt(before))}</td><td>${signed(delta(now, before))}</td>` : ""}
     <td>${b ? `${fmt(best(b))} <span class="muted small">${esc(bestLabel(b))}</span>` : "–"}</td></tr>`;
-  const values = `<table class="deps rep"><thead><tr><th></th><td>${esc(monthName(cur.month))}</td><td>${esc(t("rep_prev"))}</td><td>${esc(t("rep_delta"))}</td><td>${esc(t("rep_best", { lv: LEVEL_DAT[d.kind] }))}</td></tr></thead><tbody>
+  const runHead = (p) => `${esc(monthName(p.month))}<br><span class="muted small">${esc(date(p.run))}</span>`;
+  // both runs, their dates and host counts next to the change; «first assessment» without a previous point
+  const hostsOf = (p) => (p.hosts ?? "–");
+  const basis = prev
+    ? `<p class="sub" data-rep-basis>${esc(t("rep_change_basis", { m0: monthName(prev.month), d0: date(prev.run), n0: hostsOf(prev), m1: monthName(cur.month), d1: date(cur.run), n1: hostsOf(cur) }))}</p>`
+      + (prev.hosts !== cur.hosts ? `<p class="notice small" data-rep-hosts>${esc(t("rep_hosts_differ", { n0: hostsOf(prev), n1: hostsOf(cur) }))}</p>` : "")
+    : `<p class="sub" data-rep-basis>${esc(t("rep_first_assessment"))} ${esc(t("rep_hosts", { n: hostsOf(cur) }))} · ${esc(date(cur.run))}</p>`;
+  const bmNote = `<p class="muted small" data-rep-bm>${esc(latest ? t("rep_bm_ref", { d: bmDate }) : t("rep_bm_archived", { d: bmDate, m: monthName(cur.month) }))}</p>`;
+  const values = `${basis}<table class="deps rep"><thead><tr><th></th><td>${runHead(cur)}</td>${prev ? `<td>${runHead(prev)}</td><td>${esc(t("rep_delta"))}</td>` : ""}<td>${esc(t("rep_best_cur", { lv: LEVEL_DAT[d.kind] }))}</td></tr></thead><tbody>
     ${row(t("overall"), cur.overall, prev && prev.overall, B.overall)}
     ${Object.entries(cur.categories || {}).map(([c, v]) => row(CATS[c] || c, v, prev && (prev.categories || {})[c], B["cat:" + c])).join("")}
     ${row(t("mail"), cur.mail, prev && prev.mail, null)}</tbody></table>
-    <p class="muted small">${esc(t("rep_hosts", { n: cur.hosts ?? "–" }))}${cur.knockouts ? " · " + esc(t("with_ko", { n: cur.knockouts })) : ""}${cur.overall !== null && cur.overall !== undefined ? " · " + esc(LIGHT_WORD[light(cur.overall, cfg)]) : ""}</p>`;
+    <p class="muted small">${esc(t("rep_hosts", { n: cur.hosts ?? "–" }))}${cur.knockouts ? " · " + esc(t("with_ko", { n: cur.knockouts })) : ""}${cur.overall !== null && cur.overall !== undefined ? " · " + esc(LIGHT_WORD[light(cur.overall, cfg)]) : ""}</p>${bmNote}`;
 
   // checks that moved by at least one point
   let changes;
@@ -97,8 +112,12 @@ export async function render(el, params, role) {
      <section class="note"><p class="small">${esc(t("rep_basis", { d: date(cur.run), lv: LEVEL_DAT[d.kind] }))}
        <a href="#/grundlagen">${esc(t("nav_basics"))}</a></p></section>`;
   bindPrint(el);
+  bindMonth(el, d.key);
+}
+
+function bindMonth(el, key) {
   const sel = el.querySelector("#repm");
-  if (sel) sel.addEventListener("change", () => { location.hash = `#/org/${encodeURIComponent(d.key)}/bericht?m=${sel.value}`; });
+  if (sel) sel.addEventListener("change", () => { if (sel.value) location.hash = `#/org/${encodeURIComponent(key)}/bericht?m=${sel.value}`; });
 }
 
 // print control without an inline handler (Content Security Policy: script-src 'self')

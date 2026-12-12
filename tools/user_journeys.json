@@ -1,5 +1,5 @@
 {
- "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main).",
+ "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control). Expected names and counts refer to the published data of 3.12.2026 and are updated with the data.",
  "personas": {
   "gemeinde": {
    "name": "Municipal IT",
@@ -163,8 +163,12 @@
      "expect": ".report"
     },
     {
-     "outcome": ".report .sub",
-     "match": "\\d{1,2}\\.\\d{1,2}\\.\\d{4}"
+     "outcome": "[data-rep-basis]",
+     "match": "27\\.11\\.2026.*3\\.12\\.2026"
+    },
+    {
+     "outcome": "table.rep tbody tr:first-child",
+     "match": "(^|\\s)46\\s+50\\s+−4(\\s|$)"
     }
    ],
    "persona": "gemeinde"
@@ -199,13 +203,39 @@
    "story": "I want to see the canton with all its municipalities at a glance.",
    "steps": [
     {
-     "go": "#/karte/canton:1"
+     "go": "#/org/canton:1"
     },
     {
-     "expect": "svg.chmap"
+     "click": "a.tocmp[href^='#/karte/overall?canton=1']"
     },
     {
-     "outcome": "svg.chmap path"
+     "expect": "svg.chmap.scoped"
+    },
+    {
+     "outcome": "main h1",
+     "match": "Kanton Zürich"
+    },
+    {
+     "outcome": "[data-map-scope]",
+     "match": "^Kanton Zürich: 160 Gemeinden"
+    },
+    {
+     "outcome": "svg.chmap g.areas a",
+     "count": 160
+    },
+    {
+     "outcome": "svg.chmap a[aria-label^='Zürich: ']"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label^='Winterthur: ']"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label^='Aarau: ']",
+     "absent": true
+    },
+    {
+     "outcome": "svg.chmap a[aria-label^='Bern: ']",
+     "absent": true
     }
    ],
    "persona": "kanton",
@@ -239,7 +269,20 @@
      "expect": "a[href^='#/org/office']"
     },
     {
-     "outcome": "a[href^='#/org/office']"
+     "outcome": "a[href='#/org/office%3AEFD-ESTV']",
+     "match": "Eidgenössische Steuerverwaltung"
+    },
+    {
+     "outcome": "a[href='#/org/office%3AEFD-BIT']",
+     "match": "Bundesamt für Informatik und Telekommunikation"
+    },
+    {
+     "outcome": "a[href^='#/org/office%3AEFD-']",
+     "count": 8
+    },
+    {
+     "outcome": "a[href^='#/org/office%3AEDI-']",
+     "absent": true
     }
    ],
    "persona": "bund",
@@ -346,7 +389,7 @@
    "story": "I want to see how providers perform for other customers.",
    "steps": [
     {
-     "go": "#/anbieter/swisscom"
+     "go": "#/anbieter/swisscom?level=canton"
     },
     {
      "expect": "[data-provider-posture]"
@@ -355,8 +398,12 @@
      "expect": "[data-provider-customers]"
     },
     {
-     "outcome": "[data-provider-customers]",
-     "match": "\\d"
+     "outcome": "[data-provider-customers] details:has(a[href='#/org/canton%3A1']) summary",
+     "match": "^Cloud und Hosting · \\d+ Kantone"
+    },
+    {
+     "outcome": "[data-provider-customers] details:has(a[href='#/org/canton%3A1']) a[href='#/org/canton%3A1']",
+     "match": "Kanton Zürich"
     }
    ],
    "persona": "beschaffung"
@@ -571,6 +618,176 @@
     }
    ],
    "persona": "privat"
+  },
+  {
+   "id": "NUM1",
+   "story": "A small positive share is displayed with one decimal, never as 0 (DATA_CONTRACT.md NUM-3; overview cell ext.privacy of municipalities, v = 0.3).",
+   "steps": [
+    {
+     "go": "#/?level=municipality"
+    },
+    {
+     "expect": ".block[data-key='ext.privacy']"
+    },
+    {
+     "outcome": ".block[data-key='ext.privacy'] .bv",
+     "match": "(^|\\s)0,3(\\s|$)"
+    }
+   ],
+   "persona": "fach"
+  },
+  {
+   "id": "NUM2",
+   "story": "In the ranking, a small positive value (EPFL, ext.privacy 0.2), a zero (ETH Zurich) and a missing value (HE-Arc) are displayed distinctly.",
+   "steps": [
+    {
+     "go": "#/vergleich?level=education&sort=blk%3Aext.privacy&n=all"
+    },
+    {
+     "expect": "#rank table.rank"
+    },
+    {
+     "outcome": "#rank tr:has(a[href='#/org/education%3Aepfl'])",
+     "match": "(^|\\s)0,2(\\s|$)"
+    },
+    {
+     "outcome": "#rank tr:has(a[href='#/org/education%3Aethz'])",
+     "match": "(^|\\s)0(\\s|$)"
+    },
+    {
+     "outcome": "#rank tr:has(a[href='#/org/education%3Ahe-arc'])",
+     "match": "aucune valeur"
+    }
+   ],
+   "persona": "fach"
+  },
+  {
+   "id": "NUM3",
+   "story": "On the map, a zero (Zürich), a positive value with one decimal (Cama, 33.3) and a missing value (Biberstein) are labelled distinctly, and the legend counts the areas without a value.",
+   "steps": [
+    {
+     "go": "#/karte/blk%3Aext.privacy?level=municipality"
+    },
+    {
+     "expect": "svg.chmap"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label='Zürich: 0']"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label='Cama: 33,3']"
+    },
+    {
+     "outcome": "svg.chmap a[aria-label='Biberstein: aucune valeur']"
+    },
+    {
+     "outcome": ".legend",
+     "match": "aucune valeur : [1-9]|aucune valeur: [1-9]"
+    }
+   ],
+   "persona": "fach"
+  },
+  {
+   "id": "REP1",
+   "story": "A monthly report for a month without a measurement says so and does not show another month.",
+   "steps": [
+    {
+     "go": "#/org/municipality:295/bericht?m=2025-01"
+    },
+    {
+     "expect": ".report"
+    },
+    {
+     "outcome": "[data-rep-missing]",
+     "match": "Für Jan\\.? 2025 gibt es keinen Bericht"
+    },
+    {
+     "outcome": "table.rep",
+     "absent": true
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "REP2",
+   "story": "The report of the first month of a series says «first assessment»; as an archived month, its benchmark is labelled as that of the current publication.",
+   "steps": [
+    {
+     "go": "#/org/municipality:295/bericht?m=2026-11"
+    },
+    {
+     "expect": ".report"
+    },
+    {
+     "outcome": "[data-rep-basis]",
+     "match": "^Erste Bewertung.*21 bewertete Hosts · 27\\.11\\.2026"
+    },
+    {
+     "outcome": "[data-rep-bm]",
+     "match": "^Archivierter Monat: .*gemessen am 3\\.12\\.2026"
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "REP3",
+   "story": "The report of the current month shows both measurement dates and both host counts next to the change, and the reference of the benchmark.",
+   "steps": [
+    {
+     "go": "#/org/municipality:295/bericht"
+    },
+    {
+     "expect": ".report"
+    },
+    {
+     "outcome": "[data-rep-basis]",
+     "match": "gemessen am 27\\.11\\.2026, 21 bewertete Hosts.*gemessen am 3\\.12\\.2026, 14 bewertete Hosts"
+    },
+    {
+     "outcome": "[data-rep-hosts]",
+     "match": "\\(21 → 14\\)"
+    },
+    {
+     "outcome": "[data-rep-bm]",
+     "match": "aktuelle Veröffentlichung, gemessen am 3\\.12\\.2026"
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "MAP2",
+   "story": "A map address with an unknown series or canton shows a message and no substitute map.",
+   "steps": [
+    {
+     "go": "#/karte/canton:1"
+    },
+    {
+     "expect": "[data-map-error]"
+    },
+    {
+     "outcome": "[data-map-error]",
+     "match": "keine Kartenreihe «canton:1»"
+    },
+    {
+     "outcome": "svg.chmap",
+     "absent": true
+    },
+    {
+     "go": "#/karte/overall?canton=99"
+    },
+    {
+     "expect": "[data-map-error]"
+    },
+    {
+     "outcome": "[data-map-error]",
+     "match": "keinen Kanton mit der Nummer «99»"
+    },
+    {
+     "outcome": "svg.chmap",
+     "absent": true
+    }
+   ],
+   "persona": "kanton"
   }
  ]
 }
