@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.11.0)
+# Public data for the web app (schema 2, version 2.12.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -504,6 +504,61 @@ results, CSV and Excel exports stay in the pipeline repository.
   `config/governance.i18n.toml`; not official translations, French and
   Italian follow the official texts). Only laws whose provisions all carry a
   link appear.
+
+`requirements.json`
+: (since 2.12.0; issue #307; REQ-F-020, REQ-F-021, US-025; approval gate
+  REQ-CON-003) the approved entries of the good-practice catalogue
+  (`config/practice.toml`) as a requirements list for specifications
+  (Pflichtenhefte) and calls for tender, written by `tlsmap public`
+  (`src/tlsmap/plan.py`, `requirements_list`) to
+  `output/public/v2/requirements.json` and served as
+  `/v2/data/requirements.json`. Structure: `{"schema": 2, "checked",
+  "blocks": [{"block", "items"}], "items": [item, …]}`.
+  RQ-1 (selection): an entry of `config/practice.toml` shall appear in
+  `items` if and only if it has `approved = true`, a check date (its own
+  `checked`, else the `checked` of the file), an `effort` of the enumeration
+  below and at least one source with a `title` and a link starting with
+  `https://`. An entry with `approved = false`, without `approved` or
+  failing any other condition shall not appear in any member of the file;
+  the producer emits no diagnostic in the file. The member `review` of an
+  entry (notes for the reviewer) shall never be published.
+  RQ-2 (item): `id` (the entry's identifier, ID-21), `blocks` (building-block
+  keys of `model`, ID-17, in the order of `config/model.toml`: every block
+  whose `checks` or `mail` list contains a check of the item; `[]` when no
+  block measures any of them), `checks` (check ids, ID-17, at least one, the
+  conformity checks by which the radar verifies the requirement),
+  `requirement` (the requirement text), `step` (the next step for an
+  organisation that does not meet it), `effort` (closed enumeration),
+  `assessment` (true when requirement and step are the radar's assessment
+  based on the sources and the sources state the mechanism, not the
+  obligation), `sources` (`[{"title", "url"}]`, at least one, each link to
+  the exact location: RFC section, article of an enactment, section of a
+  standard; `https://` only), `rule` (`{"title", "url"}`: section 2 of the
+  published rating rules, which defines the pass, partial and fail criteria
+  of each listed check, from `[public] rules` of `config/settings.toml`;
+  `null` where that setting is empty), `checked` (date of the check of the
+  entry, DT-2 class L). Texts are English as approved (source texts English
+  since 27.11.2026); `requirements.json` carries no `i18n`.
+  RQ-3 (order): `items` in the order of the entries in
+  `config/practice.toml`; `blocks` lists every building block of `model`
+  that has at least one item, in model order, with `items` the ids of its
+  items in the order of `items`; an item with several blocks appears under
+  each.
+  RQ-4 (empty list): where no entry meets RQ-1, the file shall be
+  `{"schema": 2, "checked": null, "blocks": [], "items": []}`; the consumer
+  shall then state that no requirement is approved and shall not substitute
+  draft entries. `checked` is the latest `checked` of the items, `null` when
+  `items` is empty.
+  RQ-5 (verbal form): the producer publishes `requirement` as approved and
+  does not rewrite it. Whether a requirement uses «shall» or «should»
+  (ISO verbal forms, `docs/adr/ADR-022.md` section 5.1 item 8; REQ-F-021) is decided at approval
+  (`docs/adr/ADR-027.md` P-27, recommendation, not decided); the file
+  carries no member stating the normative strength.
+  Informative: the file is the requirements list only; the package of
+  measures with the requirement text, the HERMES solution requirement with
+  acceptance criterion and the SLA and ISDS items of REQ-F-021 and REQ-F-023
+  are not part of it. On 13.12.2026 no entry is approved, and the file is
+  the empty list of RQ-4.
 
 `evidence/<level>-<id>.json`
 : the evidence behind the values of one entity, loaded only when a host is
@@ -1015,6 +1070,7 @@ values are kept as emitted (they are identifiers, not text).
 | `kind` of a proof in `dependencies.via[].ev` | `mx`, `spf`, `txt`, `dkim`, `cname`, `redirect`, `path`, `csp` | section «Dependencies» |
 | evidence `cert.src` | `crtsh`, `certspotter`, `""` | `""`: no certificate of the host in Certificate Transparency |
 | evidence `discovered` (since 2.10.0) | `ct`, `dns-standard`, `listed` | entry `evidence/<level>-<id>.json` |
+| `items[].effort` of `requirements.json` (since 2.12.0) | `setting` (a setting the organisation or its provider changes), `provider` (configuration by the provider, possibly a new option), `switch` (a change of provider or product) | entry `requirements.json`; definitions of `config/practice.toml` |
 | `usage.unit` (`infrastructure.json`) | `participants`, `entries`, `holders` | entry `infrastructure.json` |
 | register service `kind` (`infrastructure.json`) | `certificates`, `remote_qscd`, `timestamp`, `delivery`, `vlei`, `swiyu` | entry `infrastructure.json` |
 | `batches.*.probe.canary` (`meta.json`, since 2.6.0) | `pass`, `fail`, `unreachable`, `not_run`, `null` | entry `meta.json`; `null`: not recorded |
@@ -1216,7 +1272,7 @@ classes below. A date of class C or L shall not be read as an instant.
 | I (instant, UTC) | a point in time in UTC | `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
 | U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`) |
-| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
+| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
 
 `uid/<digits>.json` `roles[].services[].since` has the class of the
 register it is taken from (C for `zertes`, L for `delivery`). Where a field
@@ -1471,7 +1527,14 @@ commit exists in the history of the pipeline repository. All three are
 published as received and not normalised; a received value that does not
 match is published as `null`.
 
-Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13 and ID-20 wherever the
+**ID-21 (good-practice entry id).** Fields: `items[].id` and
+`blocks[].items[]` of `requirements.json` (since 2.12.0). The `id` of the
+entry in `config/practice.toml`, pattern `^[a-z][a-z0-9_]*$`, unique within
+the file (`tools/check_repo.py`, `check_practice`); published as received.
+Stability: unchanged as long as the entry exists; the same id is also
+`plan.items[].practice` of `entities/*.json`.
+
+Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13, ID-20 and ID-21 wherever the
 field occurs; `tools/check_repo.py` (`check_schemas`) validates the output;
 `tests/test_identifiers.py` checks ID-2 normalisation and marking, ID-10 and
 ID-11 on the output and `file_stem`.
@@ -1513,3 +1576,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-12 | «Origin of country values» (new); `providers.json`, `providers/<id>.json`; `evidence` `chk` method of `sov.registrar`; «Closed enumerations»; ID-9 | Every published country value states its origin (OC-1 to OC-3): row members `country_origin`, `country_sources`, `country_checked`; group member `country_origin`; the method of `sov.registrar` names the origin of the registrar country (the producer wrote `rdap` for every origin, including the table `config/registrars.json`); curated values without sources are published as `assessment` (BL-078, issue #198) | normative (addition) | 2.9.0 |
 | 2026-12-12 | `evidence`; «Closed enumerations» | Evidence member `discovered` per host (`ct`, `dns-standard`, `listed`): the discovery source of the host; `cert` of a `dns-standard` host from a covering wildcard certificate in Certificate Transparency or with `src` `""`; hosts measured before 2.10.0 are `listed` (organisations) or `ct`. The second discovery source (standard names through DNS, pipeline `docs/ARCHITECTURE.md` section 4.7.5) is disabled until decided (issue #321, review #45) | normative (addition) | 2.10.0 |
 | 2026-12-12 | `providers.json`, `providers/<id>.json`; «Origin of country values» OC-1; «Closed enumerations»; «Dates and times»; ID-4 | Row member `ca_group`: group parents of a certification authority of `config/ca_registry.toml` (LEI of the CA owner, direct and ultimate parent or reporting exception from GLEIF Level 2 data, retrieval and search dates, complementary primary sources with source type); `null` for every other row; informative, `sov.ca` unchanged (issue #312). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.11.0 |
+| 2026-12-13 | `requirements.json` (new entry); «Closed enumerations»; «Dates and times»; ID-21 (new) | New file `requirements.json`: the approved good-practice entries of `config/practice.toml` as a requirements list for specifications (requirement, next step, effort, sources with links to the exact location, conformity checks, rating rule, check date) per building block; entries with `approved = false` are never exported; empty list while no entry is approved (issue #307). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.12.0 |

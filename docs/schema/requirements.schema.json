@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "requirements.schema.json",
+  "title": "requirements.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `requirements.json` (since 2.12.0; issue #307).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "checked": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "$ref": "common.schema.json#/$defs/blockKey"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          }
+        },
+        "required": [
+          "block",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Identifier of the entry in config/practice.toml (ID-21).",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/blockKey"
+            },
+            "uniqueItems": true
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/checkId"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "requirement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "step": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effort": {
+            "enum": [
+              "setting",
+              "provider",
+              "switch"
+            ]
+          },
+          "assessment": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "description": "A source with a link to the exact location; `https://` only (RQ-2).",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://"
+                }
+              },
+              "required": [
+                "title",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/link"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checked": {
+            "$ref": "common.schema.json#/$defs/date"
+          }
+        },
+        "required": [
+          "id",
+          "blocks",
+          "checks",
+          "requirement",
+          "step",
+          "effort",
+          "assessment",
+          "sources",
+          "rule",
+          "checked"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "checked",
+    "blocks",
+    "items"
+  ],
+  "additionalProperties": false
+}
