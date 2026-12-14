@@ -79,7 +79,8 @@ through the issue tracker: https://github.com/Accelerate-GmbH/cert_landscape_CH/
   mapping municipal infrastructure dependencies.
 - **sslmap.nbrt.ch**, the first map of Swiss public-sector TLS certificates.
 - **Common CA Database** ([CCADB](https://www.ccadb.org)): who owns each certificate authority.
-- **Certificate Transparency** logs through [crt.sh](https://crt.sh) and
+- **Certificate Transparency** logs through [ctlogs.dev](https://ctlogs.dev)
+  («Certificate data: ctlogs.dev»), [crt.sh](https://crt.sh) and
   [Cert Spotter](https://sslmate.com/ct_search_api/).
 - **DNS over HTTPS** from [Google Public DNS](https://developers.google.com/speed/public-dns)
   and [Cloudflare](https://developers.cloudflare.com/1.1.1.1/).

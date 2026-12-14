@@ -869,7 +869,7 @@ const CHECK_SHORT = { "own.identity": "OV/EV", "own.revocation": "OCSP/CRL", "ow
     dns: () => '<a href="https://developers.google.com/speed/public-dns/docs/doh">' + esc(t("src_dns")) + "</a>",
     ccadb: () => '<a href="https://www.ccadb.org">CCADB</a>',
     cymru: () => '<a href="https://www.team-cymru.com/ip-asn-mapping">Team Cymru</a>',
-    ct: () => '<a href="https://crt.sh">' + esc(t("src_ct")) + " (crt.sh)</a>",
+    ct: () => '<a href="https://ctlogs.dev">' + esc(t("src_ct")) + ' (ctlogs.dev)</a>, <a href="https://crt.sh">crt.sh</a>',   // ADR-039: ctlogs.dev first, crt.sh fallback
     rdap: () => '<a href="https://about.rdap.org">RDAP</a>',
     web: () => esc(t("src_web")),
   };
@@ -1093,7 +1093,9 @@ const CHECK_SHORT = { "own.identity": "OV/EV", "own.revocation": "OCSP/CRL", "ow
   const ext = (href, text) => '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(text) + "</a>";
   const dnsLink = (name, type) => ext("https://dns.google/query?name=" + enc(name) + "&rr_type=" + type, "dns.google " + type);
   const asLink = (asn) => (asn ? ext("https://bgp.he.net/AS" + enc(asn), "AS" + asn) : "");
-  const ctLink = (c) => c.sha ? ext("https://crt.sh/?sha256=" + enc(c.sha), "crt.sh") :
+  // the certificate at its Certificate Transparency source: ctlogs.dev by id (ADR-039), crt.sh by SHA-256 or id
+  const ctLink = (c) => c.src === "ctlogs" && c.id ? ext("https://ctlogs.dev/cert/" + enc(c.id), "ctlogs.dev") :
+    c.sha ? ext("https://crt.sh/?sha256=" + enc(c.sha), "crt.sh") :
     (c.src === "crtsh" && c.id ? ext("https://crt.sh/?id=" + enc(c.id), "crt.sh") : "");
   const labsLink = (h) => ext("https://www.ssllabs.com/ssltest/analyze.html?d=" + enc(h) + "&hideResults=on", "SSL Labs");
   function checkLinks(id, r, dom) {

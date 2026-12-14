@@ -778,6 +778,18 @@
     "ct_stale": {
       "type": "boolean"
     },
+    "ct_history": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^cthistory/[^/]+\\.json$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Since 2.13.0: path of the entity's hostname history file (`cthistory/<level>-<id>.json`, HH-1), null where none is published. R1."
+    },
     "carried_from": {
       "anyOf": [
         {
@@ -1568,6 +1580,7 @@
     "stack",
     "no_data",
     "ct_stale",
+    "ct_history",
     "carried_from",
     "hosts",
     "plan",

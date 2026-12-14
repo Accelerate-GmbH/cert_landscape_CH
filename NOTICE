@@ -56,7 +56,12 @@ Inspiration
 
 Data sources used at run time
   Common CA Database (CCADB), https://www.ccadb.org, CA owner per issuing CA.
-  Certificate Transparency via Cert Spotter (SSLMate) and crt.sh (Sectigo).
+  Certificate data: ctlogs.dev, https://ctlogs.dev (APPS34 SARL): current
+  certificates and the history of host names, published per organisation as
+  evidence under the licence granted by e-mail of 14 December 2026, with the
+  attribution «Certificate data: ctlogs.dev» and a visible link; no
+  redistribution as dataset, feed or API (https://ctlogs.dev/terms).
+  Certificate Transparency fallback via crt.sh (Sectigo) and Cert Spotter (SSLMate).
   DNS via Google Public DNS and Cloudflare DNS-over-HTTPS.
   IP-to-ASN mapping via Team Cymru.
 
