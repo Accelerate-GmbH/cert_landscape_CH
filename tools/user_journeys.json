@@ -1,5 +1,5 @@
 {
- "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys; stories: the story identifiers a journey plays (US-001 to US-058 in docs/PRODUCT.md section 7, US-059 to US-068 in docs/REQUIREMENTS.md section 3.3 of the private repository); refs: the reference of a regression check that plays no user story through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control), download (selector whose click starts a download; the content matches each regular expression of «match», «{asof}» standing for the date of the data in the footer). Expected names and counts refer to the published data of 3.12.2026 and are updated with the data. Drill-down context steps (Daniel Saeuberli, 14.12.2026: a drill-down stays in the context of the navigation): route (regular expression on the decoded address after the click), inview (selector whose element starts inside the viewport below the sticky header), focus (selector on or around the focused element), back (the browser's back button), scroll (scrolls the selector to the vertical centre before a click), restored (after back: the address and scroll position at the moment of the last click are restored, tolerance 3 px).",
+ "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys; stories: the story identifiers a journey plays (US-001 to US-058 in docs/PRODUCT.md section 7, US-059 to US-068 in docs/REQUIREMENTS.md section 3.3 of the private repository); refs: the reference of a regression check that plays no user story through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control), download (selector whose click starts a download; the content matches each regular expression of «match», «{asof}» standing for the date of the data in the footer). Expected names and counts refer to the published data of 14.12.2026 and are updated with the data. Drill-down context steps (Daniel Saeuberli, 14.12.2026: a drill-down stays in the context of the navigation): route (regular expression on the decoded address after the click), inview (selector whose element starts inside the viewport below the sticky header), focus (selector on or around the focused element), back (the browser's back button), scroll (scrolls the selector to the vertical centre before a click), restored (after back: the address and scroll position at the moment of the last click are restored, tolerance 3 px).",
  "personas": {
   "gemeinde": {
    "name": "Municipal IT",
@@ -192,19 +192,19 @@
     },
     {
      "outcome": "[data-rep-basis]",
-     "match": "27\\.11\\.2026.*3\\.12\\.2026"
+     "match": "27\\.11\\.2026.*14\\.12\\.2026"
     },
     {
      "outcome": "table.rep tbody tr:first-child",
-     "match": "(^|\\s)46\\s+50\\s+−4(\\s|$)"
+     "match": "(^|\\s)47\\s+50\\s+−3(\\s|$)"
     },
     {
      "outcome": "[data-rep-summary]",
-     "match": "Zeitraum: .+ \\(gemessen am 27\\.11\\.2026\\) bis .+ \\(gemessen am 3\\.12\\.2026\\)"
+     "match": "Zeitraum: .+ \\(gemessen am 27\\.11\\.2026\\) bis .+ \\(gemessen am 14\\.12\\.2026\\)"
     },
     {
      "outcome": "[data-rep-sum-cov]",
-     "match": "^Bewertete Hosts: 21 → 14 · Die Zahl der bewerteten Hosts unterscheidet sich"
+     "match": "^Bewertete Hosts: 21 → 27 · Die Zahl der bewerteten Hosts unterscheidet sich"
     },
     {
      "outcome": "[data-rep-sum-action]",
@@ -305,15 +305,15 @@
     },
     {
      "outcome": "table.prov tbody tr:has(a[href^='#/anbieter/swisscom']) td.num b",
-     "match": "^497$"
+     "match": "^708$"
     },
     {
      "outcome": "table.prov tbody tr:has(a[href^='#/anbieter/microsoft365']) td.num b",
-     "match": "^1630$"
+     "match": "^1643$"
     }
    ],
    "persona": "kanton",
-   "note": "Distinct municipalities over all functions (providers.json counts_all, contract 2.6.0); values of the snapshot of 3.12.2026: Swisscom 497 (not the per-function maximum 319), Microsoft 365 1630; update after a new snapshot."
+   "note": "Distinct municipalities over all functions (providers.json counts_all, contract 2.6.0); values of the snapshot of 14.12.2026: Swisscom 708 (not the per-function maximum 650), Microsoft 365 1643 (equal to its per-function maximum, SaaS); update after a new snapshot."
   },
   {
    "id": "B1",
@@ -771,7 +771,7 @@
    "refs": [
     "DATA_CONTRACT NUM-3"
    ],
-   "story": "A small positive share is displayed with one decimal, never as 0 (DATA_CONTRACT.md NUM-3; overview cell ext.privacy of municipalities, v = 0.3).",
+   "story": "A small positive share is displayed with one decimal, never as 0 (DATA_CONTRACT.md NUM-3; overview cell ext.privacy of municipalities, v = 0.4).",
    "steps": [
     {
      "go": "#/?level=municipality"
@@ -781,7 +781,7 @@
     },
     {
      "outcome": ".block[data-key='ext.privacy'] .bv",
-     "match": "(^|\\s)0,3(\\s|$)"
+     "match": "(^|\\s)0,4(\\s|$)"
     }
    ],
    "persona": "fach"
@@ -792,7 +792,7 @@
    "refs": [
     "DATA_CONTRACT NUM-3"
    ],
-   "story": "In the ranking, a small positive value (EPFL, ext.privacy 0.2), a zero (ETH Zurich) and a missing value (HE-Arc) are displayed distinctly.",
+   "story": "In the ranking, a small positive value (EPFL, ext.privacy 0.3) and a zero (ETH Zurich) are displayed distinctly, and a missing value (Edhéa, overall value; since the data of 14.12.2026 no education entity lacks a value of ext.privacy) is displayed as such.",
    "steps": [
     {
      "go": "#/vergleich?level=education&sort=blk%3Aext.privacy&n=all"
@@ -802,14 +802,20 @@
     },
     {
      "outcome": "#rank tr:has(a[href='#/org/education%3Aepfl'])",
-     "match": "(^|\\s)0,2(\\s|$)"
+     "match": "(^|\\s)0,3(\\s|$)"
     },
     {
      "outcome": "#rank tr:has(a[href='#/org/education%3Aethz'])",
      "match": "(^|\\s)0(\\s|$)"
     },
     {
-     "outcome": "#rank tr:has(a[href='#/org/education%3Ahe-arc'])",
+     "go": "#/vergleich?level=education&sort=overall&n=all"
+    },
+    {
+     "expect": "#rank table.rank"
+    },
+    {
+     "outcome": "#rank tr:has(a[href='#/org/education%3Aedhea'])",
      "match": "aucune valeur"
     }
    ],
@@ -821,7 +827,7 @@
    "refs": [
     "DATA_CONTRACT NUM-3"
    ],
-   "story": "On the map, a zero (Zürich), a positive value with one decimal (Cama, 33.3) and a missing value (Biberstein) are labelled distinctly, and the legend counts the areas without a value.",
+   "story": "On the map, a zero (Zürich), a positive value with one decimal (Cama, 33.3) and a missing value (Seehof) are labelled distinctly, and the legend counts the areas without a value.",
    "steps": [
     {
      "go": "#/karte/blk%3Aext.privacy?level=municipality"
@@ -836,7 +842,7 @@
      "outcome": "svg.chmap a[aria-label='Cama: 33,3']"
     },
     {
-     "outcome": "svg.chmap a[aria-label='Biberstein: aucune valeur']"
+     "outcome": "svg.chmap a[aria-label='Seehof: aucune valeur']"
     },
     {
      "outcome": ".legend",
@@ -890,7 +896,7 @@
     },
     {
      "outcome": "[data-rep-bm]",
-     "match": "^Archivierter Monat: .*gemessen am 3\\.12\\.2026"
+     "match": "^Archivierter Monat: .*gemessen am 14\\.12\\.2026"
     }
    ],
    "persona": "gemeinde"
@@ -911,15 +917,15 @@
     },
     {
      "outcome": "[data-rep-basis]",
-     "match": "gemessen am 27\\.11\\.2026, 21 bewertete Hosts.*gemessen am 3\\.12\\.2026, 14 bewertete Hosts"
+     "match": "gemessen am 27\\.11\\.2026, 21 bewertete Hosts.*gemessen am 14\\.12\\.2026, 27 bewertete Hosts"
     },
     {
      "outcome": "[data-rep-hosts]",
-     "match": "\\(21 → 14\\)"
+     "match": "\\(21 → 27\\)"
     },
     {
      "outcome": "[data-rep-bm]",
-     "match": "aktuelle Veröffentlichung, gemessen am 3\\.12\\.2026"
+     "match": "aktuelle Veröffentlichung, gemessen am 14\\.12\\.2026"
     }
    ],
    "persona": "gemeinde"
@@ -1033,11 +1039,11 @@
     },
     {
      "outcome": "[data-population]",
-     "match": "^2110 Gemeinden im Verzeichnis des Radars, davon 1377 mit Bewertung · Datenstand \\d{1,2}\\.\\d{1,2}\\.\\d{4}$"
+     "match": "^2110 Gemeinden im Verzeichnis des Radars, davon 2066 mit Bewertung · Datenstand \\d{1,2}\\.\\d{1,2}\\.\\d{4}$"
     },
     {
      "outcome": ".block[data-key='dpi.authentication'] .bv",
-     "match": "21[.,]4 %"
+     "match": "18[.,]8 %"
     },
     {
      "outcome": ".block[data-key='dpi.authentication'] [data-measure]",
@@ -1045,11 +1051,11 @@
     },
     {
      "outcome": ".block[data-key='dpi.authentication'] [data-coverage]",
-     "match": "^13 Gemeinden · 14 erkannte Anbieter$"
+     "match": "^30 Gemeinden · 32 erkannte Anbieter$"
     },
     {
      "outcome": ".block[data-key='ext.privacy'] [data-coverage]",
-     "match": "^1377 Gemeinden · 4070 Prüfergebnisse$"
+     "match": "^2106 Gemeinden · 12084 Prüfergebnisse$"
     },
     {
      "outcome": ".block[data-key='ext.mail'] [data-measure]",
@@ -1116,7 +1122,7 @@
     },
     {
      "outcome": "[data-svc='agov'] [data-svc-use]",
-     "match": "^Nutzung \\(Mehrwert\\): [^·]*$"
+     "match": "^Nutzung \\(Mehrwert\\): [^·]* · Nachweis je Organisation mit Prüflink auf der Seite des Dienstes$"
     }
    ],
    "persona": "beschaffung"
