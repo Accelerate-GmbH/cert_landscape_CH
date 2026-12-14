@@ -4,7 +4,7 @@
 |---|---|
 | Title | Editorial rules for the interface texts of /v2 |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | Date | 14.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Section 2 (rules ED-1 to ED-11): approved by Daniel Saeuberli, 14.12.2026 (issue #363 of the non-public repository, acceptance criterion 1). Section 4 (German reference copy): proposed, second pass; a row takes effect only after approval by Daniel Saeuberli (issue #363, acceptance criterion 2), except the rows implemented under the decisions recorded in section 4. |
@@ -64,7 +64,7 @@ Status of every row: proposed, second pass; not approved, not implemented, unles
 | `fb_btn` | Ihr Feedback ist willkommen! | Feedback oder Fehler melden | ED-8 |
 | `fb_note` | implemented in this version (#369), see `app/js/lang/de.js` | approval of the wording pending | ED-8; ADR-007 R5, ADR-029, ADR-036 section 8 |
 | `cats.privacy` | Privatsphäre | Verbindungsschutz | ED-2. Approved by Daniel Saeuberli, 14.12.2026 (#362); implemented in version 0.2.0 of this document. Translations: en «Connection privacy» (term of `docs/GLOSSARY.md` «category» and `docs/RATING.md` section 2 D), fr «Confidentialité de la connexion», it «Riservatezza della connessione» (translations of the English glossary term; distinct from the category «Sécurité» / «Sicurezza»; subject to the review of section 3). Display name only: the key `privacy`, the check prefix `prv.` and the series `cat:privacy` are unchanged. |
-| `blocks.ext.privacy` | Privatsphäre | «ECH-Konfiguration in DNS» | ED-2; proposed, second pass. The block name stays until the review of issue #45. |
+| `blocks.ext.privacy` | Privatsphäre | ECH-Konfiguration im DNS | ED-2. Approved by Daniel Saeuberli, 14.12.2026 (#362; decision of 14.12.2026 to implement before the review of issue #45, which follows after implementation; pipeline docs/adr/ADR-041.md, C3); implemented in version 0.3.0 of this document, also in the hint of the layer `layers.ext` («Transportsicherheit, Mail, ECH-Konfiguration im DNS, Sicherheitskontakt»). Translations: en «ECH configuration in DNS», fr «Configuration ECH dans le DNS», it «Configurazione ECH nel DNS» (subject to the review of section 3). ECH is Encrypted Client Hello; the term is written out and explained in `block_what.ext.privacy` and on the method page, linked there to https://support.mozilla.org/en-US/kb/understand-encrypted-client-hello (section 5). Display name only: the key `ext.privacy`, the series `blk:ext.privacy` and the check `prv.ech` are unchanged. |
 | `nav_basics`, `basics_title` | Grundlagen | Methode und Quellen | ED-1. Approved by Daniel Saeuberli, 14.12.2026 (#368); implemented in version 0.2.0 of this document (en «Method and sources», fr «Méthode et sources», it «Metodo e fonti»). The route `#/grundlagen` is unchanged. |
 | `footer_method` | Methode und Quellen | Methode (Repository) | Approved by Daniel Saeuberli, 14.12.2026 (#368); implemented in version 0.2.0 of this document (en «Method (repository)», fr «Méthode (dépôt)», it «Metodo (repository)»). The link to the method repository and the page `#/grundlagen` shall not carry the same name. |
 
@@ -74,6 +74,7 @@ Status of every row: proposed, second pass; not approved, not implemented, unles
 |---|---|---|
 | `rating_text` and texts of `web/guide.js` (shared check texts) | «Dienst» used for a host. | ED-6 |
 | `block_what.ext.privacy`, `why.privacy` | Encrypted Client Hello is written out but not linked: both texts are rendered as plain text (title attribute, paragraph). The link is given on the method page (standard per check). | ED-5 |
+| `blocks.ext.privacy` (since 0.3.0) | The block name «ECH-Konfiguration im DNS» uses the abbreviation ECH; where a page shows the block name without `block_what`, the abbreviation is not written out on that page (pages not inventoried for this row). | ED-5 |
 | `why.*` | Reason texts without a source link where shown on the organisation page (the rule link follows the step, not the reason). | ED-9 |
 | Tiles of the DPI blocks on the overview | The operation value has no unit (mean of host values, 0 to 100). | ED-1 |
 
@@ -83,3 +84,4 @@ Status of every row: proposed, second pass; not approved, not implemented, unles
 |---|---|---|
 | 0.1.0 | 14.12.2026 | First draft (issue #363 of the non-public repository). |
 | 0.2.0 | 14.12.2026 | Normative: rules ED-1 to ED-11 approved by Daniel Saeuberli (#363). Section 4: category display name «Verbindungsschutz» (#362) and page name «Methode und Quellen» with footer link «Methode (Repository)» (#368) approved and implemented; the other rows stay proposed, second pass. |
+| 0.3.0 | 14.12.2026 | Section 4: block display name `blocks.ext.privacy` «ECH-Konfiguration im DNS» (en «ECH configuration in DNS», fr «Configuration ECH dans le DNS», it «Configurazione ECH nel DNS») approved and implemented (#362; pipeline docs/adr/ADR-041.md); section 5: ED-5 deviation of the block name recorded. Language files also gain `nr_dns_error` (data contract 2.16.0). |

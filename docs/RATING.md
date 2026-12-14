@@ -1,4 +1,4 @@
-# Trust & Sovereignty Posture rating – proposal v0.1 (draft for discussion; rating rules version 0.2.0)
+# Trust & Sovereignty Posture rating – proposal v0.1 (draft for discussion; rating rules version 0.3.0)
 
 > Code, configuration and data files named in this document are kept in the
 > non-public pipeline repository; see README.md.
@@ -11,7 +11,7 @@ compound score, and every check execution is logged.
 
 All weights and thresholds below are parameters in `config/settings.toml`
 (`[trust_posture]`). They are proposals for the body that will own the standard
-to confirm or change. Version history: 0.2.0 of 14 December 2026 adds the deployment status rule (section «Hosts that do not answer»; docs/adr/ADR-040.md); 0.1.1 of 9 December 2026 marked rules in use before their review as provisional (docs/adr/ADR-030.md item G); 0.1.0 of 8 December 2026 is the first stated version (docs/adr/ADR-024.md).
+to confirm or change. Version history: 0.2.0 of 14 December 2026 adds the deployment status rule (section «Hosts that do not answer»; docs/adr/ADR-040.md); 0.1.1 of 9 December 2026 marked rules in use before their review as provisional (docs/adr/ADR-030.md item G); 0.1.0 of 8 December 2026 is the first stated version (docs/adr/ADR-024.md). 0.3.0 of 14 December 2026 makes a check whose lookup or request failed «not assessed» instead of failed (section 2, first paragraph; docs/adr/ADR-041.md).
 
 ## 1. What is rated
 
@@ -29,7 +29,7 @@ mail, VPN, payment, tax or voting (`[critical]` in the settings).
 ## 2. Checks
 
 Each check gives **pass** (1 point), **partial** (0.5), **fail** (0) or
-**n/a** (not assessable; excluded from the score).
+**n/a** (not assessable; excluded from the score). Since rating rules 0.3.0 (decision Daniel Saeuberli, 14 December 2026; docs/adr/ADR-041.md; reviewed under #45 after implementation, provisional until then; `failure_not_assessed` in the settings) a check whose lookup or request failed is **n/a**, with evidence starting «not assessed:» that names the failed query or request, and never **fail**. A DNS answer establishes that a record is absent only with the response code NOERROR and no record of the queried type, or with NXDOMAIN; SERVFAIL, REFUSED, any other response code and a query that no resolver answered establish nothing. This applies to own.caa (a CAA query of the name or of a parent failed before a record was found), prv.ech (the HTTPS query failed), own.sectxt (section «security.txt») and the mail checks (section «Mail»). A host whose address query failed is not in use and not rated, and is not counted as absent from DNS. The rule is applied when a batch is measured; batches measured before keep their check statuses.
 
 ### A. Ownership visibility and protection
 
@@ -246,12 +246,12 @@ domain are left out.
 
 STARTTLS is tested once per mail server from the GitHub runner (port 25 is
 reachable there, tested 19 November 2026); a server that does not answer is
-not assessed. An entity's mail value is the mean of its rated mail domains.
+not assessed. An entity's mail value is the mean of its rated mail domains. Since rating rules 0.3.0 (section 2, first paragraph; docs/adr/ADR-041.md): a domain whose MX query failed is listed with all six checks not assessed; mail.spf is not assessed when the TXT query of the domain or of an SPF redirect target failed, mail.dmarc when the `_dmarc` query failed, mail.tlsrpt when the `_smtp._tls` query failed; mail.transport is not assessed when the `_mta-sts` query failed, when the request for the MTA-STS policy failed other than with HTTP 404 or 410, or when the TLSA query of a mail server failed, unless DANE on every mail server or MTA-STS mode enforce already gives a pass. A policy request answered with HTTP 404 or 410 means that no policy is published (fail, value «MTA-STS absent»).
 
 
 ## security.txt (own.sectxt, from 19 November 2026)
 
 Category ownership & protection, weight 1. `/.well-known/security.txt` on
 the entity domain or `www.<domain>` with a `Contact:` line (RFC 9116): with a
-valid `Expires:` pass, expired or without `Expires:` partial, missing fail.
+valid `Expires:` pass, expired or without `Expires:` partial, missing fail. Since rating rules 0.3.0 (docs/adr/ADR-041.md) «missing» means that both hosts answered with HTTP 404 or 410 or with content that is not a security.txt; when no file is found and a request failed otherwise (network failure, timeout, certificate error, HTTP 429 or any status other than 404 and 410), the check is not assessed.
 Checked per domain and applied to the domain's hosts, like CAA and DNSSEC.
