@@ -842,6 +842,70 @@
     }
    ],
    "persona": "gemeinde"
+  },
+  {
+   "id": "OV1",
+   "story": "The overview starts with population and date, offers the search before the model, and labels each measured building block with measure, unit, organisations and measured objects (private #365).",
+   "steps": [
+    {
+     "go": "#/?level=municipality"
+    },
+    {
+     "expect": ".model"
+    },
+    {
+     "outcome": "[data-population]",
+     "match": "^2110 Gemeinden im Verzeichnis des Radars, davon 1377 mit Bewertung · Datenstand \\d{1,2}\\.\\d{1,2}\\.\\d{4}$"
+    },
+    {
+     "outcome": ".block[data-key='dpi.authentication'] .bv",
+     "match": "21[.,]4 %"
+    },
+    {
+     "outcome": ".block[data-key='dpi.authentication'] [data-measure]",
+     "match": "^Anteil Schweizer Anbieter unter den erkannten$"
+    },
+    {
+     "outcome": ".block[data-key='dpi.authentication'] [data-coverage]",
+     "match": "^13 Gemeinden · 14 erkannte Anbieter$"
+    },
+    {
+     "outcome": ".block[data-key='ext.privacy'] [data-coverage]",
+     "match": "^1377 Gemeinden · 4070 Prüfergebnisse$"
+    },
+    {
+     "outcome": ".block[data-key='ext.mail'] [data-measure]",
+     "match": "^Mail-Wert von 0 bis 100$"
+    },
+    {
+     "outcome": ".model [data-coverage]",
+     "count": 11
+    },
+    {
+     "outcome": ".model [data-measure]",
+     "count": 11
+    },
+    {
+     "click": "label.searchto"
+    },
+    {
+     "expect": "#q:focus"
+    },
+    {
+     "fill": [
+      "#q",
+      "Horgen"
+     ]
+    },
+    {
+     "click": "#sugg li"
+    },
+    {
+     "outcome": "main h1",
+     "match": "Horgen"
+    }
+   ],
+   "persona": "gemeinde"
   }
  ]
 }
