@@ -693,6 +693,7 @@ export default {
   "ext.contact": "Sicherheitskontakt",
   "dpi.identity": "Identität",
   "dpi.authentication": "Authentifizierung",
+  "dpi.agents": "Identifikation von KI-Agenten und -Modellen",
   "dpi.exchange": "Datenaustausch",
   "dpi.value": "Werteaustausch",
   "apps.services": "Dienste",
@@ -710,6 +711,7 @@ export default {
   "ext.privacy": "Encrypted Client Hello verbirgt die besuchte Adresse",
   "ext.contact": "security.txt mit Kontakt für Sicherheitsmeldungen",
   "dpi.authentication": "Anteil erkannter Login-Anbieter aus der Schweiz",
+  "dpi.agents": "Ob überprüfbar ist, für welche Organisation ein KI-Agent handelt und welches KI-Modell ein Dienst verwendet: Nachweise, veröffentlichte Modelldaten (noch nicht gemessen)",
   "apps.ai": "Chatbots und Self-Service: ob KI eingesetzt wird, ob die Seite darauf hinweist, wer sie anbietet und betreibt (noch nicht gemessen)",
  },
  "levels": [
