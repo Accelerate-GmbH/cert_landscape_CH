@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15   # provisional: about 3 x the longest of the last runs, at least 5 (docs/MONITORING.md; ADR-010 sets no value)
     environment:
       name: github-pages

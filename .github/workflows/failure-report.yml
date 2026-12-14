@@ -30,7 +30,7 @@ concurrency:
 jobs:
   report:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_branch == github.event.repository.default_branch
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Open, update or close the failure issue
