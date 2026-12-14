@@ -327,6 +327,7 @@ table.reg[data-regtable] td:nth-child(8) { min-width: 180px; }
 .fbf label { display: grid; gap: 4px; font-size: 14px; }
 .fbf textarea, .fbf input, .fbf select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg, #fff); color: inherit; }
 .fbf button[type="submit"] { justify-self: start; padding: 6px 16px; }
+.fbnote { border-left: 4px solid var(--accent); padding: .4em .8em; margin: 0; }
 .fbtop { max-width: 1180px; margin: 0 auto; position: relative; height: 0; }
 .fbtop .fbbtn { position: absolute; top: 20px; right: 24px; z-index: 2; }
 @media (min-width: 761px) { #view > :first-child h1 { padding-right: 250px; } }

@@ -1056,6 +1056,55 @@
     }
    ],
    "persona": "kanton"
+  },
+  {
+   "id": "FB1",
+   "story": "Before the feedback form, I read that a GitHub account is needed, that the report becomes public on GitHub with my account, and that earlier versions stay in the edit history; opening GitHub is not presented as a submission (private #369).",
+   "steps": [
+    {
+     "go": "#/"
+    },
+    {
+     "click": "#fb summary"
+    },
+    {
+     "expect": "#fb form"
+    },
+    {
+     "outcome": "#fb form > :first-child[data-fb-notice]",
+     "match": "^Vor dem Ausfüllen: «Auf GitHub prüfen» öffnet .*öffentlichen Repository.*GitHub-Konto.*übermittelt noch nichts.*Bearbeitungshistorie.*Keine Personendaten"
+    },
+    {
+     "outcome": "#fb button[type='submit']",
+     "match": "^Auf GitHub prüfen$"
+    },
+    {
+     "outcome": "#fb [data-fb-sent]",
+     "absent": true
+    }
+   ],
+   "persona": "privat"
+  },
+  {
+   "id": "FB2",
+   "story": "The notice before the feedback form in French (private #369).",
+   "persona": "buerger",
+   "steps": [
+    {
+     "go": "#/"
+    },
+    {
+     "click": "#fb summary"
+    },
+    {
+     "outcome": "#fb form > :first-child[data-fb-notice]",
+     "match": "^Avant de remplir le formulaire : «Vérifier sur GitHub» ouvre .*dépôt public.*compte GitHub.*ne transmet encore rien.*historique des modifications.*Ne saisissez pas de données personnelles"
+    },
+    {
+     "outcome": "#fb [data-fb-sent]",
+     "absent": true
+    }
+   ]
   }
  ]
 }
