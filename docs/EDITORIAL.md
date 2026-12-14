@@ -4,10 +4,10 @@
 |---|---|
 | Title | Editorial rules for the interface texts of /v2 |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 0.1.0 (draft) |
+| Version | 0.2.0 |
 | Date | 14.12.2026 |
 | Owner | Daniel Saeuberli |
-| Status | Draft. Not approved. The rules of section 2 and the reference copy of section 4 take effect only after approval by Daniel Saeuberli (issue #363 of the non-public repository, acceptance criteria 1 and 2). |
+| Status | Section 2 (rules ED-1 to ED-11): approved by Daniel Saeuberli, 14.12.2026 (issue #363 of the non-public repository, acceptance criterion 1). Section 4 (German reference copy): proposed, second pass; a row takes effect only after approval by Daniel Saeuberli (issue #363, acceptance criterion 2), except the rows implemented under the decisions recorded in section 4. |
 | Scope | The texts of `app/js/lang/de.js`, `en.js`, `fr.js` and `it.js`, the issue form `.github/ISSUE_TEMPLATE/feedback.yml` and the texts that the views of `app/js/views/` build from them. Not in scope: `web/` (former map), the data files and the method documents. |
 | Related items | Issues #358 (external review «Radar v2 – Full review», 12.12.2026), #362 to #370 of the non-public repository; `docs/GLOSSARY.md` (terms); ADR-017 (languages) and ADR-023 (terminology) of the non-public repository. |
 
@@ -19,6 +19,8 @@
 4. Texts tied to legal foundations stay in German in every language where no official version exists: titles of enactments, quotations from legal texts and titles of German-language legal sources.
 
 ## 2 Rules
+
+Status: approved by Daniel Saeuberli, 14.12.2026 (issue #363 of the non-public repository). The rules apply to every change of the texts in scope from this date.
 
 | ID | Rule | Verification |
 |---|---|---|
@@ -48,7 +50,7 @@
 
 ## 4 German reference copy: proposals (issue #363, acceptance criterion 2)
 
-Status of every row: proposed, not approved, not implemented. The current text remains in `app/js/lang/de.js` until a row is approved.
+Status of every row: proposed, second pass; not approved, not implemented, unless the row states otherwise. The current text remains in `app/js/lang/de.js` until a row is approved.
 
 | Key | Current German text | Proposed German text | Rules |
 |---|---|---|---|
@@ -61,8 +63,10 @@ Status of every row: proposed, not approved, not implemented. The current text r
 | `rep_addr_municipality` (and the other `rep_addr_*`) | Gemeinderat, mit Kopie an die Informatik der Gemeinde | unchanged | ADR-027 P-07 (provisional); a change follows the decision on P-07 |
 | `fb_btn` | Ihr Feedback ist willkommen! | Feedback oder Fehler melden | ED-8 |
 | `fb_note` | implemented in this version (#369), see `app/js/lang/de.js` | approval of the wording pending | ED-8; ADR-007 R5, ADR-029, ADR-036 section 8 |
-| `cats.privacy`, `blocks.ext.privacy` | Privatsphäre | Verbindungsschutz (Kategorie), «ECH-Konfiguration in DNS» (Baustein) | ED-2; decision under #362 and #45 (the canonical display name per category is open, `docs/GLOSSARY.md` section 6) |
-| `nav_basics`, `basics_title` | Grundlagen | Methode und Quellen | ED-1; the footer key `footer_method` uses «Methode und Quellen» for the link to the method repository; both shall not carry the same name for different targets (#368) |
+| `cats.privacy` | Privatsphäre | Verbindungsschutz | ED-2. Approved by Daniel Saeuberli, 14.12.2026 (#362); implemented in version 0.2.0 of this document. Translations: en «Connection privacy» (term of `docs/GLOSSARY.md` «category» and `docs/RATING.md` section 2 D), fr «Confidentialité de la connexion», it «Riservatezza della connessione» (translations of the English glossary term; distinct from the category «Sécurité» / «Sicurezza»; subject to the review of section 3). Display name only: the key `privacy`, the check prefix `prv.` and the series `cat:privacy` are unchanged. |
+| `blocks.ext.privacy` | Privatsphäre | «ECH-Konfiguration in DNS» | ED-2; proposed, second pass. The block name stays until the review of issue #45. |
+| `nav_basics`, `basics_title` | Grundlagen | Methode und Quellen | ED-1. Approved by Daniel Saeuberli, 14.12.2026 (#368); implemented in version 0.2.0 of this document (en «Method and sources», fr «Méthode et sources», it «Metodo e fonti»). The route `#/grundlagen` is unchanged. |
+| `footer_method` | Methode und Quellen | Methode (Repository) | Approved by Daniel Saeuberli, 14.12.2026 (#368); implemented in version 0.2.0 of this document (en «Method (repository)», fr «Méthode (dépôt)», it «Metodo (repository)»). The link to the method repository and the page `#/grundlagen` shall not carry the same name. |
 
 ## 5 Known deviations (backlog)
 
@@ -78,3 +82,4 @@ Status of every row: proposed, not approved, not implemented. The current text r
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 14.12.2026 | First draft (issue #363 of the non-public repository). |
+| 0.2.0 | 14.12.2026 | Normative: rules ED-1 to ED-11 approved by Daniel Saeuberli (#363). Section 4: category display name «Verbindungsschutz» (#362) and page name «Methode und Quellen» with footer link «Methode (Repository)» (#368) approved and implemented; the other rows stay proposed, second pass. |

@@ -1,4 +1,4 @@
-// «Grundlagen»: how the radar rates (weights and thresholds from meta.json, never
+// «Methode und Quellen» (route #/grundlagen): how the radar rates (weights and thresholds from meta.json, never
 // fixed here), the standard behind each check, which data sources feed which
 // building block, the limits of the measurement and how to get raw data.
 import * as data from "../data.js";

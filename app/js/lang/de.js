@@ -543,7 +543,7 @@ export default {
   "dpi_term": "Begriff",
   "overview": "Überblick",
   "no_implementation": "Noch keine Umsetzung mit Quelle erfasst.",
-  "basics_title": "Grundlagen",
+  "basics_title": "Methode und Quellen",
   "basics_intro": "Wie der Radar misst und bewertet, auf welchen Standards jede Prüfung beruht und woher die Daten stammen. Gewichte und Schwellen kommen aus denselben Daten wie die Werte auf den anderen Seiten.",
   "data_as_of": "Stand der Daten {d}",
   "links_checked": "Links geprüft am {d}",
@@ -671,7 +671,7 @@ export default {
   "nav_org": "Meine Organisation",
   "nav_compare": "Vergleich",
   "nav_deps": "Abhängigkeiten",
-  "nav_basics": "Grundlagen",
+  "nav_basics": "Methode und Quellen",
   "search_ph": "Gemeinde, Kanton, Amt oder Firma",
   "search_label": "Suchen",
   "role": "Rolle",
@@ -685,7 +685,7 @@ export default {
   "terms_text": "Werte, Daten und Grafiken dieser Website stehen unter der Lizenz",
   "terms_attr": "Namensnennung bei Weiterverwendung: «Trust & Sovereignty Posture Radar, Accelerate GmbH», Link auf die Seite und Datum der Daten. Daten Dritter behalten ihre eigenen Lizenzen (NOTICE im öffentlichen Repository).",
   "terms_nowarranty": "Keine Gewähr: Die Werte sind Messungen und Bewertungen ohne Gewähr für Richtigkeit oder Vollständigkeit.",
-  "footer_method": "Methode und Quellen",
+  "footer_method": "Methode (Repository)",
   "ct_attr": "Zertifikatsdaten",
   "ev_cert_src": "Zertifikat bei der Quelle",
   "ev_key": "Schlüssel {k}",
@@ -859,7 +859,7 @@ export default {
   "ownership": "Eigentum und Kontrolle",
   "sovereignty": "Souveränität",
   "security": "Sicherheit",
-  "privacy": "Privatsphäre"
+  "privacy": "Verbindungsschutz"
  },
  "why": {
   "ownership": "Wer Domain, DNS und Zertifikate nicht selbst kontrolliert, kann im Ernstfall nicht selbst handeln.",
