@@ -81,6 +81,19 @@ export async function render(el, params, role) {
     ${d.canton ? `<a class="tocmp" href="#/governance?canton=${encodeURIComponent(d.canton)}">${esc(t("gov_for_org"))}</a>` : ""}</div>
   </section>`;
 
+  // where the values come from (entity "src"): evidence per host and the rating rules
+  const src = d.src || {};
+  // next steps: the weakest checks, with the reason for the chosen role and why it matters
+  const checks = Object.entries(p.checks || {}).map(([id, k]) => [id, share(k), k]).filter(([, v]) => v !== null);
+  const mailChecks = Object.entries((d.mail || {}).checks || {}).map(([id, k]) => [id, share(k), k]).filter(([, v]) => v !== null);
+  const cat = (id) => (id.startsWith("mail.") ? "mail" : { own: "ownership", sov: "sovereignty", sec: "security", prv: "privacy" }[id.split(".")[0]]);
+  const weakest = [...checks, ...mailChecks].filter(([, v]) => v < (cfg.green || 80)).sort((a, b) => a[1] - b[1]).slice(0, 4);
+  // the first step below the result (private #366): the weakest check, with the hosts behind it and its rule
+  const evLink = (id) => `${id.startsWith("mail.") ? `<a href="#mailsrc" data-jump="mailsrc">${esc(t("src_mail_values"))}</a>` : `<button class="link" data-fail="${esc(id)}">${esc(t("src_hosts"))}</button>`}
+            ${src[id.startsWith("mail.") ? "mail" : "checks"] ? ` · <a href="${esc(src[id.startsWith("mail.") ? "mail" : "checks"])}" rel="noopener">${esc(t("src_rule"))}</a>` : ""}`;
+  const first = weakest[0] ? `<div class="sub nextfirst" data-next-first>${dot(light(weakest[0][1], cfg))} <b>${esc(t("next_first"))}: ${esc(checkName(weakest[0][0]))}</b>
+      · ${esc(t("next_first_val", { v: fmt(weakest[0][1]) }))} · ${evLink(weakest[0][0])}</div>` : "";
+  const nc = p.not_counted ? (p.not_counted.ct_only || 0) + (p.not_counted.not_probed || 0) : 0;
   // values carried from the last complete snapshot under the publication override (data contract: carried_from)
   const carried = d.carried_from
     ? `<p class="sub carried">${esc(t("carried_note", { d: d.carried_from.split("-").reverse().map(Number).join(".") }))}</p>` : "";
@@ -89,8 +102,10 @@ export async function render(el, params, role) {
     : `<section class="verdict ${light(p.overall, cfg)}">
       <div class="big">${fmt(p.overall)}<small>/100</small></div>
       <div><div class="vt">${esc(LIGHT_WORD[light(p.overall, cfg)])}</div>
-        <div class="sub">${esc(t("services_checked", { n: p.resources || 0 }))}${p.knockouts ? ` · ${esc(t("with_ko", { n: p.knockouts }))}${koSplit}` : ""}</div>
+        <div class="sub small" data-verdict-label>${esc(t("verdict_label"))}${src.scores ? ` · <a href="${esc(src.scores)}" rel="noopener">${esc(t("src_rule"))}</a>` : ""}</div>
+        <div class="sub">${esc(t("services_checked", { n: p.resources || 0 }))}${nc ? ` · ${esc(t("hosts_not_counted", { n: nc }))}` : ""}${p.knockouts ? ` · ${esc(t("with_ko", { n: p.knockouts }))}${koSplit}` : ""}</div>
         ${bo ? `<div class="sub">${esc(bo.mode === "top" ? t("top_reach", { p: Math.round(bo.share * 100), lv: LEVEL_MANY[d.kind], v: fmt(bo.value) }) : t("best_value", { lv: LEVEL_DAT[d.kind], v: fmt(bo.value) }))}</div>` : ""}
+        ${first}
       </div></section>`);
 
   const usesOf = (k) => (d.uses || []).filter((u) => u.block === k);
@@ -123,20 +138,12 @@ export async function render(el, params, role) {
       <div class="blocks" style="--n:${L.blocks.length}">${blocks}</div></div>`;
   }).join("");
 
-  // where the values come from (entity "src"): evidence per host and the rating rules
-  const src = d.src || {};
-  // next steps: the weakest checks, with the reason for the chosen role and why it matters
-  const checks = Object.entries(p.checks || {}).map(([id, k]) => [id, share(k), k]).filter(([, v]) => v !== null);
-  const mailChecks = Object.entries((d.mail || {}).checks || {}).map(([id, k]) => [id, share(k), k]).filter(([, v]) => v !== null);
-  const cat = (id) => (id.startsWith("mail.") ? "mail" : { own: "ownership", sov: "sovereignty", sec: "security", prv: "privacy" }[id.split(".")[0]]);
-  const weakest = [...checks, ...mailChecks].filter(([, v]) => v < (cfg.green || 80)).sort((a, b) => a[1] - b[1]).slice(0, 4);
   const steps = weakest.length
     ? `<ol class="steps">${weakest.map(([id, v]) => {
         const bb = B["chk:" + id];
         return `<li><div class="st">${dot(light(v, cfg))} <b>${esc(checkName(id))}</b> <span class="muted">${fmt(v)} %${bb ? ` · ${bestLabel(bb)}: ${fmt(bestVal(bb))} %` : ""}</span></div>
           <p>${esc(checkText(id, role))}</p><p class="why">${esc(WHY[cat(id)] || "")}</p>
-          <p class="small">${id.startsWith("mail.") ? `<a href="#mailsrc" data-jump="mailsrc">${esc(t("src_mail_values"))}</a>` : `<button class="link" data-fail="${esc(id)}">${esc(t("src_hosts"))}</button>`}
-            ${src[id.startsWith("mail.") ? "mail" : "checks"] ? ` · <a href="${esc(src[id.startsWith("mail.") ? "mail" : "checks"])}" rel="noopener">${esc(t("src_rule"))}</a>` : ""}</p></li>`;
+          <p class="small">${evLink(id)}</p></li>`;
       }).join("")}</ol>`
     : `<p>${esc(t("none_below", { g: cfg.green || 80 }))}</p>`;
 

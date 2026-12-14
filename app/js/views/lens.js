@@ -7,7 +7,7 @@
 // An unknown series or canton shows a message; no other view is substituted
 // (private #356).
 import * as data from "../data.js";
-import { t, LAYERS, LEVELS as ALL_LEVELS } from "../text.js";
+import { t, LAYERS, BLOCK_WHAT, LEVELS as ALL_LEVELS } from "../text.js";
 import { esc, fmt, light } from "../ui.js";
 import { seriesName } from "./compare.js";
 
@@ -67,6 +67,7 @@ export async function render(el, params) {
     .filter((s) => group(s) === g).map((s) => `<option value="${esc(s)}"${s === series ? " selected" : ""}>${esc(seriesName(s))}</option>`).join("")}</optgroup>`).join("");
   const scopeQ = scope ? `?canton=${encodeURIComponent(params.canton)}` : `?level=${level}`;
   el.innerHTML = `<section class="lead"><h1>${esc(t("map_title"))}: ${esc(seriesName(series))}${scope ? ` · ${esc(scope[1])}` : ""}</h1>
+      ${series.startsWith("blk:") && BLOCK_WHAT[series.slice(4)] ? `<p class="sub" data-map-what>${esc(t("measured_as"))}: ${esc(BLOCK_WHAT[series.slice(4)])}</p>` : ""}
       ${scope ? `<p class="sub" data-map-scope><a href="#/org/${encodeURIComponent(scope[0])}">${esc(scope[1])}</a>: ${esc(t("map_scope", { n: Object.keys(shapes).length }))}</p>` : ""}
       <div class="tabs">${scope ? `<a class="tab" href="#/karte/${encodeURIComponent(series)}?level=municipality">${esc(t("map_whole_ch"))}</a>`
         : mapLevels().map(([k, nm]) => `<a class="tab${k === level ? " on" : ""}" href="#/karte/${encodeURIComponent(series)}?level=${k}">${esc(nm)}</a>`).join("")}</div>

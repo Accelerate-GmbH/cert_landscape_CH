@@ -1,14 +1,28 @@
-// «Grundlagen»: how the radar rates (weights and thresholds from meta.json, never
+// «Methode und Quellen» (route #/grundlagen): how the radar rates (weights and thresholds from meta.json, never
 // fixed here), the standard behind each check, which data sources feed which
 // building block, the limits of the measurement and how to get raw data.
 import * as data from "../data.js";
 import { LAYERS, BLOCKS, BLOCK_WHAT, CATS, t, tx, checkName } from "../text.js";
-import { esc } from "../ui.js";
+import { esc, fmt, light, LIGHT_WORD } from "../ui.js";
 
 const CAT_OF = { own: "ownership", sov: "sovereignty", sec: "security", prv: "privacy" };
 const link = (s) => `<a href="${esc(s.url)}" rel="noopener">${esc(tx(s, "title"))}</a>`;
 const date = (d) => (d || "").split("-").reverse().map(Number).join(".");
 const pct = (w) => `${Math.round(w * 100)} %`;
+// worked example (private #368): the category values of the example «municipal website» of docs/RATING.md,
+// section 7, combined with the published weights (meta.json cfg); rounding half to even as in the rating
+const EXAMPLE = { ownership: 33, sovereignty: 38, security: 100, privacy: 0 };
+const roundEven = (x) => { const f = Math.floor(x), d = x - f; return Math.abs(d - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(x); };
+function worked(cfg) {
+  const cw = cfg.category_weights || {};
+  const cats = Object.keys(EXAMPLE).filter((c) => c in cw);
+  const tw = cats.reduce((a, c) => a + cw[c], 0);
+  if (!tw) return "";
+  const v = cats.reduce((a, c) => a + cw[c] * EXAMPLE[c], 0) / tw, r = roundEven(v);
+  const terms = cats.map((c) => `${fmt(cw[c] / tw)} × ${EXAMPLE[c]}`).join(" + ");
+  return `<h3>${esc(t("basics_ex_title"))}</h3><p data-worked>${esc(t("basics_ex_text", { vals: cats.map((c) => `${CATS[c] || c} ${EXAMPLE[c]}`).join(", ") }))}
+    <span class="mono">${esc(terms)} = ${esc(fmt(v))}</span>, ${esc(t("basics_ex_result", { r, l: LIGHT_WORD[light(r, cfg)] }))}</p>`;
+}
 
 export async function render(el) {
   const meta = await data.meta();
@@ -44,6 +58,8 @@ export async function render(el) {
     <section><h2>${esc(t("how_rated"))}</h2>
       <p>${esc(t("rating_text", { g: cfg.green, y: cfg.yellow, p: String(pts.partial ?? "").replace(".", ","), c: cfg.critical_resource_weight }))}
         ${src.rating ? link(src.rating) : ""}</p>
+      ${worked(cfg)}
+      <p data-agg>${esc(t("basics_agg", { c: cfg.critical_resource_weight }))} ${src.rating ? link(src.rating) : ""}</p>
       ${cats}
       <h3>${esc(t("mail"))} <span class="muted small">${esc(t("mail_separate"))}</span></h3>
       <div class="scroll"><table class="basics"><thead><tr><th>${esc(t("check"))}</th><th>${esc(t("weight"))}</th><th>${esc(t("standard"))}</th></tr></thead><tbody>${mail}</tbody></table></div></section>

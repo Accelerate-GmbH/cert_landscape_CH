@@ -1,11 +1,16 @@
 // Switzerland at a glance: the layer model, one block per building block,
 // filled with the share over all entities of the chosen level.
 import * as data from "../data.js";
-import { LAYERS, BLOCKS, BLOCK_WHAT, LEVELS, LEVEL_MANY, GROUPS, CONTROL, t } from "../text.js";
+import { LAYERS, BLOCKS, BLOCK_WHAT, LEVELS, LEVEL_ONE, LEVEL_MANY, GROUPS, CONTROL, t } from "../text.js";
 import { esc, fmt, light, dot, store, HOME_KEY } from "../ui.js";
 import { statusWord, lawText } from "./gov.js";
 
 const ORDER = ["apps", "dpi", "ext", "trust", "cloud", "net"];
+const date = (d) => (d || "").slice(0, 10).split("-").reverse().map(Number).join(".");
+// measure, unit and measured objects of a block by its definition in meta.json model
+// (docs/DATA_CONTRACT.md, «layers»: checks = share of check results met, objects are check results;
+// mail = mail value, objects are mail domains; ch_share = share of Swiss providers, weighted by hosts for cloud)
+const measureOf = (b) => (b.checks ? "checks" : b.mail ? "mail" : b.deps === "cloud" ? "cloud" : b.deps && b.deps !== "apps" ? "deps" : null);
 
 export async function render(el, params) {
   const [ov, meta, inf, gov] = await Promise.all([data.overview(), data.meta(), data.infrastructure().catch(() => ({ blocks: {} })),
@@ -18,6 +23,8 @@ export async function render(el, params) {
   const tabs = LEVELS.map(([k, n]) => `<a class="tab${k === level ? " on" : ""}" href="#/?level=${k}">${esc(n)}</a>`).join("");
   const head = `<section class="lead">
     <h1>${esc(t("start_h1"))}</h1>
+    <p class="sub" data-population>${esc(t("start_pop", { n: o.entities, lv: LEVEL_MANY[level], r: o.rated, d: date(meta.data_generated) }))}</p>
+    <p><label class="searchto" for="q">${esc(t("start_search"))} ›</label></p>
     <p>${esc(t("start_intro", { lv: LEVEL_MANY[level] }))}</p>
     <div class="tabs" role="tablist">${tabs}</div>
     ${home ? `<p class="sub"><a href="#/org/${encodeURIComponent(home)}">${esc(t("to_my_org"))}</a></p>` : ""}
@@ -30,7 +37,7 @@ export async function render(el, params) {
       const nImpl = (((inf.blocks || {})[key] || {}).implementations || []).length;
       const reg = ((inf.blocks || {})[key] || {}).register || {};
       const nReg = (reg.providers || []).length;
-      const none = c.m === "none", count = c.m === "count";
+      const none = c.m === "none", count = c.m === "count", ms = measureOf(b);
       // a block without a value per organisation: the posture of its service (production, mean over its hosts) and its use
       const imps = (((inf.blocks || {})[key] || {}).implementations || []).filter((i) => i.environment !== "sandbox");
       const nh = imps.reduce((a, i) => a + (i.hosts || 0), 0);
@@ -56,8 +63,9 @@ export async function render(el, params) {
       const tag = href ? "a" : "div";
       return `<${tag} class="block ${l}${none ? " unmeasured" : ""}" data-key="${esc(key)}" ${href ? `href="${href}"` : 'tabindex="0"'} title="${esc(BLOCK_WHAT[key] || "")}">
         <div class="bn">${esc(BLOCKS[key] || key)}</div>
-        ${svcLine || `<div class="bv">${none || count || empty ? `<span class="muted">${esc(val)}</span>` : `${dot(l)} <b>${val}</b>`}</div>`}
-        ${!none && !count && c.entities ? `<div class="bs">${c.entities} ${esc(c.entities === 1 ? t("unit_one") : t("unit_many"))}</div>` : ""}
+        ${svcLine || `<div class="bv">${none || count || empty ? `<span class="muted">${esc(val)}</span>` : `${dot(l)} <b>${val}</b>${ms === "mail" ? "" : " %"}`}</div>`}
+        ${!none && !count && !empty && ms ? `<div class="bs" data-measure>${esc(t("ov_m_" + ms))}</div>` : ""}
+        ${!none && !count && c.entities ? `<div class="bs" data-coverage>${esc(t("ov_cov", { e: c.entities, lv: c.entities === 1 ? LEVEL_ONE[level] : LEVEL_MANY[level], o: c.objects ?? "–", obj: ms ? t("ov_obj_" + ms) : "" }))}</div>` : ""}
         ${nImpl ? `<div class="bs">${esc(nImpl === 1 ? t("impl_one") : t("impl_count", { n: nImpl }))} ›</div>` : ""}
         ${nReg ? `<div class="bs">${esc(t("reg_count_" + (reg.kind || "zertes"), { n: nReg }))} ›</div>` : ""}
       </${tag}>`;
@@ -78,7 +86,7 @@ export async function render(el, params) {
       ${(() => { const c = [...new Set(gov.laws.filter((l) => l.level === "canton").map((l) => l.canton))].sort();
         return c.length ? `<p class="small">${esc(t("gov_cantonal_n", { n: c.length }))}</p>` : ""; })()}
       <a class="small" href="#/governance">${esc(t("gov_all"))} ›</a></aside></div>
-    <section class="note"><p>${esc(t("start_note", { d: (meta.data_generated || "").slice(0, 10).split("-").reverse().map(Number).join(".") }))}</p></section>`;
+    <section class="note"><p class="small">${esc(t("ov_cov_note"))}</p><p>${esc(t("start_note", { d: (meta.data_generated || "").slice(0, 10).split("-").reverse().map(Number).join(".") }))}</p></section>`;
   // a law in the governance box marks the building blocks it concerns
   const modelEl = el.querySelector(".model");
   const mark = (blocks) => {

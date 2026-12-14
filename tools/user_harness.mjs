@@ -140,15 +140,27 @@ for (const j of journeys) {
 await browser.close();
 if (server) server.close();
 
+// story identifiers of docs/PRODUCT.md §7 (US-001 to US-058) and docs/REQUIREMENTS.md §3.3 (US-059 to US-068)
+// of the private repository; a regression check without a user story names its reference instead (private #370)
+const storyIds = (r) => [...(r.stories || []), ...(r.refs || []).map((x) => `(${x})`)].join(", ") || "–";
 const status = (r) => (r.ok ? (r.target ? "passed (target)" : "passed") : r.target ? "target open" : "failed");
 const reach = (r) => (r.failed ? (r.failed.step ? `no (step ${r.failed.step})` : "no (other origin)") : "yes");
 const outc = (r) => (r.outcome === true ? "verified" : r.outcome === false ? "not shown" : "not asserted")
   + (r.interview ? `; ${r.interview}: interview not performed, not verified` : "");
 const out = [`# User group harness`, ``, `Website: ${BASE} · browser: ${ENGINE_LABEL} · run: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`, ``,
-  `| ID | User group (role, language) | Story played | Reachable | Outcome | Status | Clicks | Suggestions |`, `|---|---|---|---|---|---|---|---|`,
-  ...results.map((r) => `| ${r.id} | ${r.who.name} (${r.who.role}, ${r.who.lang}) | ${r.story} | ${reach(r)} | ${outc(r)} | ${status(r)} | ${r.clicks} | ${r.hints.join(" ") || "–"} |`)];
+  `| ID | Stories | User group (role, language) | Story played | Reachable | Outcome | Status | Clicks | Suggestions |`, `|---|---|---|---|---|---|---|---|---|`,
+  ...results.map((r) => `| ${r.id} | ${storyIds(r)} | ${r.who.name} (${r.who.role}, ${r.who.lang}) | ${r.story} | ${reach(r)} | ${outc(r)} | ${status(r)} | ${r.clicks} | ${r.hints.join(" ") || "–"} |`)];
 const sum = (f) => results.filter(f).length;
-// summary (private #356): counts of automated journeys only; no statement of story coverage
+// summary (private #356, #370): three kinds of evidence reported apart, no statement of story coverage:
+// reachability (the journey reaches its last step), task correctness (its asserted outcomes are shown) and
+// interviews (comprehension checks with real users, which this harness cannot perform)
+const asserted = results.filter((r) => r.steps.some((x) => x.outcome || x.download));
+const stories = [...new Set(results.flatMap((r) => r.stories || []))].sort();
+out.push("", "## Evidence by kind", "",
+  `* Automated reachability: ${sum((r) => !r.failed)} of ${results.length} journeys reach their last step without a request to another origin.`,
+  `* Task correctness: ${asserted.filter((r) => r.outcome === true).length} of ${asserted.length} journeys with asserted outcomes show them; not shown ${asserted.filter((r) => r.outcome === false).length}, not reached ${asserted.filter((r) => r.failed).length}; ${results.length - asserted.length} journeys assert no outcome.`,
+  `* Interview evidence: 0 of ${sum((r) => r.interview)} comprehension checks performed by this harness (${results.filter((r) => r.interview).map((r) => `${r.id} ${r.interview}`).join(", ") || "none"}); an interview record is evidence of its own and is not produced here.`,
+  `* Stories played: ${stories.length} (${stories.join(", ") || "none"}); journeys without a story id: ${results.filter((r) => !(r.stories || []).length).map((r) => r.id).join(", ") || "none"}.`);
 out.push("", `${sum((r) => r.ok && !r.target)} automated journeys passed; ${sum((r) => r.interview)} comprehension checks await interviews.`);
 out.push("", `Failed ${sum((r) => !r.ok && !r.target)} of ${sum((r) => !r.target)} automated journeys; reachable ${sum((r) => !r.failed)} of ${results.length}; outcome verified ${sum((r) => r.outcome === true)}, not shown ${sum((r) => r.outcome === false)}, not asserted ${sum((r) => !r.failed && r.outcome === null)}; targets of the proposal passed ${sum((r) => r.ok && r.target)} of ${sum((r) => r.target)}; suggestions ${results.reduce((a, r) => a + r.hints.length, 0)}.`);
 const md = out.join("\n");

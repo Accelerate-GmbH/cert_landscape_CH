@@ -10,7 +10,7 @@ import * as data from "../data.js";
 import { LEVELS, LEVEL_MANY, BLOCKS, LAYERS, t, tx } from "../text.js";
 import { esc, fmt, light, dot, cc } from "../ui.js";
 import { FUNCS, fnInfo, fnDetail, hash, levelOf, pctText, fname } from "./deps.js";
-import { envBadge, posture, use, sourceLine, linkSwiyu, swiyuRegister, useUids, bindRegTabs, bindRegTables, blockService, legal, register } from "./infra.js";
+import { envBadge, posture, use, sourceLine, linkSwiyu, swiyuRegister, useUids, bindRegTabs, bindRegTables, blockService, legal, register, useSrc, postureSrc } from "./infra.js";
 import { usersMap, swiyuExtra } from "./usermap.js";
 import { usageView } from "./usage.js";
 import * as evid from "./evidence.js";
@@ -95,8 +95,8 @@ export async function render(el, params, kind) {
       <p class="small"><span class="muted">${esc(t("svc_blocks"))}:</span> ${blockLinks(s)}</p>${sourceLine(s)}</div>`).join("");
   // posture: the service's own hosts; a provider without a measured service is not measured
   const post = svcs.length
-    ? svcs.map((s) => `<div class="imp" ${wrap(s)}>${head3(s)}${posture(s, cfg, true)}</div>`).join("")
-    : `<p><span class="badge wait">${esc(t("not_measured"))}</span> ${esc(t("prov_not_measured"))}</p>`;
+    ? svcs.map((s) => `<div class="imp" ${wrap(s)}>${head3(s)}${posture(s, cfg, true)}${s.hosts ? `<p class="muted small" data-posture-src>${esc(postureSrc(meta))}</p>` : ""}</div>`).join("")
+    : `<p data-prov-not-assessed><span class="badge wait">${esc(t("prov_not_assessed"))}</span> ${esc(t("prov_not_measured"))}</p>`;
   // map of the users: for a service those with evidence of use, for a provider its customers (per function)
   // swiyu: every registered participant of the service's environment; those that are measured entities appear as such,
   // others at their seat from the UID register, without UID in a list below the map
@@ -131,6 +131,10 @@ export async function render(el, params, kind) {
   const swy = svcs.flatMap((s) => s.blocks.map((b) => [s, (inf.blocks[b] || {}).register])).find(([, r]) => r && r.kind === "swiyu");
   const reg = swy && swy[0].environment ? swiyuRegister(swy[1], null, { tabs: envFirst || swy[0].environment, full: true, noTabs: true }) : "";
   const cust = p ? customers(p, params, dir, meta, names, cfg, route, provMap) : null;
+  // the country of a provider with its origin and sources (docs/DATA_CONTRACT.md, «Origin of country values», OC-1)
+  const country = p && p.country ? `<p class="sub" data-prov-country>${esc(t("prov_country"))}: ${cc(p.country)}
+      ${p.country_origin ? `· ${esc(t("co_" + p.country_origin, { d: (p.country_checked || "").split("-").reverse().map(Number).join(".") }))}` : ""}
+      ${(p.country_sources || []).length ? `· ${p.country_sources.map((x) => `<a href="${esc(x.url)}" rel="noopener">${esc(x.title.length > 70 ? x.title.slice(0, 68) + "…" : x.title)}</a>`).join(" · ")}` : ""}</p>` : "";
   const op = p && p.operator ? `<p class="sub">${esc(t("op_company"))}: <a href="${esc(p.operator.src)}" rel="noopener">${esc(p.operator.name)}</a> ${cc(p.operator.country)}
       · ${p.operator.parent ? `${esc(t("op_parent"))}: <a href="${esc(p.operator.parent.src)}" rel="noopener">${esc(p.operator.parent.name)}</a> ${cc(p.operator.parent.country)}`
         : esc(t("op_no_parent", { r: p.operator.parent_reason || "–" }))}</p>
@@ -139,12 +143,14 @@ export async function render(el, params, kind) {
   const back = main ? (backBlk ? `<a href="#/baustein/${encodeURIComponent(backBlk)}">← ${esc(BLOCKS[backBlk] || backBlk)}</a>` : `<a href="#/">← ${esc(t("overview"))}</a>`)
     : `<a href="${hash("abhaengigkeiten", { level: cust ? cust.level : "municipality" })}">← ${esc(t("deps_title"))}</a>`;
   el.innerHTML = `<section class="lead org"><div class="kind">${esc(svcs.length ? t("svc_kind") : t("kind_" + p.kind) || p.kind)}</div>
-      <h1>${esc(title)} ${p ? cc(p.country) : ""}</h1>${op}<p>${back}</p>${swyReg ? "" : envTabs}</section>
+      <h1>${esc(title)} ${p ? cc(p.country) : ""}</h1>${svcs.length ? "" : country}${op}<p>${back}</p>${swyReg ? "" : envTabs}</section>
     ${svcs.length ? `<section data-service><h2>${esc(t("svc_about"))}</h2>${desc}</section>` : ""}
+    ${svcs.length ? "" : cust ? cust.html : ""}
     <section data-provider-posture>${svcs.length ? "" : `<h2>${esc(t("prov_posture"))}</h2><p class="muted small">${esc(t("prov_posture_d"))}</p>`}${post}</section>
-    ${svcs.length ? `<section data-service-use><h2>${esc(t("svc_use"))}</h2><p class="muted small">${esc(t("svc_use_d"))}</p>${usage ? usage.html : svcMap.html}
+    ${svcs.length ? `<section data-service-use><h2>${esc(t("svc_use"))}</h2><p class="muted small">${esc(t("svc_use_d"))}</p>
+      ${svcs.map((s) => useSrc(s, inf, true) ? `<p class="muted small" data-use-src ${wrap(s)}>${esc(useSrc(s, inf, true))}</p>` : "").join("")}${usage ? usage.html : svcMap.html}
       ${usage ? "" : swyReg ? reg : svcs.map((s) => `<div class="imp" ${wrap(s)}>${head3(s)}${use(s)}</div>`).join("")}</section>` : ""}
-    ${svcs.map((s) => register(s.register)).join("")}${cust ? cust.html : ""}${swyReg ? "" : reg}${[...new Set(svcs.flatMap((x) => x.blocks))].filter(own).map((b) => legal(gov, b)).join("")}`;
+    ${svcs.map((s) => register(s.register)).join("")}${svcs.length && cust ? cust.html : ""}${swyReg ? "" : reg}${[...new Set(svcs.flatMap((x) => x.blocks))].filter(own).map((b) => legal(gov, b)).join("")}`;
   [usage || svcMap, provMap].forEach((m) => m && m.bind(el));
   bindRegTabs(el);
   bindRegTables(el);

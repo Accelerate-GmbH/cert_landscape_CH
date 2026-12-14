@@ -210,7 +210,7 @@ later.
 
 | Resource | Situation | Result |
 |---|---|---|
-| A canton login portal | SwissSign OV, DNSSEC, CAA, 2 SCTs; Swiss DNS and hosting; TLS 1.3; PQ enabled but not preferred; no ECH | ownership 100, sovereignty 100, security 75, privacy 0 → overall 82, green |
+| A canton login portal | SwissSign OV, DNSSEC, CAA, 2 SCTs; Swiss DNS and hosting; TLS 1.3; PQ enabled but not preferred; no ECH | ownership 100, sovereignty 100, security 75, privacy 0 → overall 82 (weighted mean 82.5; scores are rounded to the nearest integer with halves rounded to even, Python `round()`, `src/tlsmap/posture.py`), green |
 | A municipal website | Let's Encrypt DV, no DNSSEC, no CAA, 2 SCTs; Swiss DNS, hosting on a US CDN; TLS 1.3, PQ preferred; no ECH | ownership 33, sovereignty 38, security 100, privacy 0 → overall 51, yellow |
 | Any resource with an expired certificate | – | knock-out, overall 0, red |
 
@@ -222,7 +222,7 @@ later.
 4. **Hyperscaler regions.** Should Swiss regions of foreign clouds count as Swiss for hosting, given contractual or legal assurances? (#289.)
 5. **TLD.** Should `.li` (Liechtenstein, same registry operator) count? (#290.)
 6. **Revocation unknown.** When no OCSP responder or CRL is reachable, is that n/a (current proposal) or a fail? (#291.)
-7. **PQ "preferred".** The test requires the server to choose the hybrid group when the client lists X25519 first. Is "enabled" enough for v1? (#292.)
+7. **PQ "preferred".** The test requires the server to choose the hybrid group when the client lists X25519 first. Is "enabled" enough for v1? (#292.) Decided 14.12.2026 (Daniel Saeuberli, alternative 3): «enabled» (accepted but not chosen over X25519) = partial, «preferred» = pass, as already stated in §2 C and implemented; no change of values or rating version; review by Vasily after the fact (#45).
 8. **Thresholds.** Green from 80 or from 90? (#293.)
 9. **Incomplete chains.** In the first Zug run, 15 of 313 endpoints did not send their intermediate certificate. Knock-out, a failed check, or report only (current proposal)? (#232.)
 10. **Critical services.** Should DV on a critical service turn the ownership category red regardless of the other checks? (#294.)

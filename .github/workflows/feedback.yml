@@ -21,7 +21,7 @@ concurrency:
 jobs:
   intake:
     if: startsWith(github.event.issue.title, '[Feedback]') || contains(github.event.issue.labels.*.name, 'feedback')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5   # provisional: about 3 x the longest of the last runs, at least 5 (docs/MONITORING.md; ADR-010 sets no value)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

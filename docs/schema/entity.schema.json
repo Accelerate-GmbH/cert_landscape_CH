@@ -461,7 +461,8 @@
             },
             "n": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Number of objects the value rests on: for m checks the assessed check results (pairs of rated host and listed check with status pass, partial or fail); mail domains for mail; providers or hosts for ch_share; applications for count; 0 for none (docs/DATA_CONTRACT.md, «Measures per building block», 2.15.0)."
             }
           },
           "required": [

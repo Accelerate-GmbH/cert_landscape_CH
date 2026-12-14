@@ -82,10 +82,10 @@ export async function render(el, params, role) {
     <p class="muted small">${esc(t("rep_hosts", { n: cur.hosts ?? "–" }))}${cur.knockouts ? " · " + esc(t("with_ko", { n: cur.knockouts })) : ""}${cur.overall !== null && cur.overall !== undefined ? " · " + esc(LIGHT_WORD[light(cur.overall, cfg)]) : ""}</p>${bmNote}`;
 
   // checks that moved by at least one point
-  let changes;
+  let changes, moved = [];
   if (!prev) changes = `<p class="muted">${esc(t("rep_first"))}</p>`;
   else {
-    const moved = Object.keys({ ...(cur.checks || {}), ...(prev.checks || {}) })
+    moved = Object.keys({ ...(cur.checks || {}), ...(prev.checks || {}) })
       .map((c) => [c, delta((cur.checks || {})[c], (prev.checks || {})[c]), (cur.checks || {})[c]])
       .filter(([, x]) => x !== null && Math.abs(x) >= 1).sort((a, b) => b[1] - a[1]);
     const list = (arr) => `<ul class="plain">${arr.map(([c, x, v]) => `<li>${dot(light(v, cfg))} ${esc(checkName(c))}: ${fmt(v)} % <span class="muted">(${signed(x)})</span></li>`).join("")}</ul>`;
@@ -96,10 +96,10 @@ export async function render(el, params, role) {
   }
 
   // next steps: the weakest checks of the current month (as on the organisation page)
-  let steps = `<p class="muted">${esc(t("rep_next_old"))}</p>`;
+  let steps = `<p class="muted">${esc(t("rep_next_old"))}</p>`, all = [];
   if (latest) {
     const p = d.posture || {};
-    const all = [...Object.entries(p.checks || {}), ...Object.entries((d.mail || {}).checks || {})]
+    all = [...Object.entries(p.checks || {}), ...Object.entries((d.mail || {}).checks || {})]
       .map(([id, k]) => [id, share(k)]).filter(([, v]) => v !== null && v < (cfg.green || 80)).sort((a, b) => a[1] - b[1]).slice(0, 4);
     steps = all.length ? `<ol class="steps">${all.map(([id, v]) => {
       const bb = B["chk:" + id];
@@ -107,7 +107,17 @@ export async function render(el, params, role) {
     }).join("")}</ol>` : `<p>${esc(t("none_below", { g: cfg.green || 80 }))}</p>`;
   }
 
-  el.innerHTML = head +
+  // one-page summary (private #366): period with both dates, value and change, coverage, the largest
+  // movement of a check, one action (current month only) and the source
+  const big = moved.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  const summary = `<section class="repsum" data-rep-summary><h2>${esc(t("rep_sum_title"))}</h2><ul class="plain">
+      <li>${esc(prev ? t("rep_sum_period", { m0: monthName(prev.month), d0: date(prev.run), m1: monthName(cur.month), d1: date(cur.run) }) : t("rep_sum_first", { m1: monthName(cur.month), d1: date(cur.run) }))}</li>
+      <li>${cur.overall === null || cur.overall === undefined ? esc(t("rep_sum_value1", { v: fmt(null) })) : `${dot(light(cur.overall, cfg))} ${esc(prev ? t("rep_sum_value", { v: fmt(cur.overall), x: signed(delta(cur.overall, prev.overall)) }) : t("rep_sum_value1", { v: fmt(cur.overall) }))}`}</li>
+      <li data-rep-sum-cov>${esc(prev ? t("rep_sum_cov", { n0: hostsOf(prev), n1: hostsOf(cur) }) : t("rep_hosts", { n: hostsOf(cur) }))}${prev && prev.hosts !== cur.hosts ? ` · ${esc(t("rep_hosts_differ", { n0: hostsOf(prev), n1: hostsOf(cur) }))}` : ""}</li>
+      ${prev ? `<li>${esc(big ? t("rep_sum_move", { c: checkName(big[0]), x: signed(big[1]), v: fmt(big[2]) }) : t("rep_nochange"))}</li>` : ""}
+      <li data-rep-sum-action>${esc(latest ? (all.length ? t("rep_sum_action", { c: checkName(all[0][0]), v: fmt(all[0][1]) }) : t("none_below", { g: cfg.green || 80 })) : t("rep_next_old"))}</li>
+      <li class="small">${esc(t("rep_sum_src", { d: date(cur.run) }))} <a href="#/grundlagen">${esc(t("nav_basics"))}</a></li></ul></section>`;
+  el.innerHTML = head + summary +
     `<section><h2>${esc(t("rep_values"))}</h2>${values}</section>
      <section><h2>${esc(t("rep_changes"))}</h2>${changes}</section>
      <section><h2>${esc(t("next_steps"))}</h2>${steps}</section>

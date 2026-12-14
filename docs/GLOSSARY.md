@@ -4,7 +4,7 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.3.0 |
+| Version | 1.4.0 |
 | Date | 14.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
@@ -25,7 +25,7 @@
    * **Decision**: the decision record that fixes the term.
    * **Notes**: scope, limitations and distinctions (informative).
 4. References to decision records (ADR), backlog items (BL), assessment findings (STD and others) and open questions (AQ) identify records of the private repository. They are given as identifiers, not as links, because the public copy of this file cannot resolve them.
-5. Verification of standard sources (08.12.2026): RFC texts and status were retrieved from www.rfc-editor.org (text and metadata) on 08.12.2026; the status given is the RFC Editor status on that date. The ISO Online Browsing Platform (www.iso.org/obp) and www.iso.org returned HTTP 403 to requests from the verification environment on 08.12.2026; no ISO definition, edition or clause is quoted in this glossary. Fedlex (www.fedlex.admin.ch) did not deliver article text to the verification environment on 08.12.2026 (the page requires JavaScript); article references to enactments are taken from `config/governance.toml` (Fedlex anchors verified 22.11.2026 per its header) or are marked «to be verified».
+5. Verification of standard sources (08.12.2026): RFC texts and status were retrieved from www.rfc-editor.org (text and metadata) on 08.12.2026; the status given is the RFC Editor status on that date. The ISO Online Browsing Platform (www.iso.org/obp) and www.iso.org returned HTTP 403 to requests from the verification environment on 08.12.2026; no ISO definition, edition or clause is quoted in this glossary. Fedlex (www.fedlex.admin.ch) did not deliver article text to the verification environment on 08.12.2026 (the page requires JavaScript); article references to enactments are taken from `config/governance.toml` (Fedlex anchors verified 22.11.2026 per its header) or are marked «to be verified». Addition 14.12.2026: the Fedlex file store delivered the HTML manifestations of the BGEID (BBl 2025 20), of the ZertES (SR 943.03, consolidated version of 1 January 2020) and of the Obligationenrecht (SR 220, consolidated version of 1 October 2026), and the Fedlex SPARQL endpoint (fedlex.data.admin.ch) delivered the official title of the ZertES; the articles of these enactments cited in entries added in version 1.4.0 were read there on 14.12.2026. RFC 7643 and RFC 7644 (text and metadata), OASIS SAML 2.0 Core (PDF, Abstract) and OpenID Connect Core 1.0 (HTML, Abstract) were retrieved on 14.12.2026.
 
 ## 2 Sources cited
 
@@ -39,6 +39,8 @@
 | RFC 6797 | HTTP Strict Transport Security (HSTS) | Proposed Standard | Abstract |
 | RFC 6962 | Certificate Transparency | Experimental; obsoleted by RFC 9162 | Abstract, 3.2 |
 | RFC 7020 | The Internet Numbers Registry System | Informational | 3 |
+| RFC 7643 | System for Cross-domain Identity Management: Core Schema | Proposed Standard; updated by RFC 9865, RFC 9967 (RFC Editor, 14.12.2026) | Abstract, 4.1 |
+| RFC 7644 | System for Cross-domain Identity Management: Protocol | Proposed Standard; updated by RFC 9865, RFC 9967 (RFC Editor, 14.12.2026) | Abstract, 3.3, 3.6 |
 | RFC 7480 | HTTP Usage in the Registration Data Access Protocol (RDAP) | Internet Standard | Abstract |
 | RFC 8460 | SMTP TLS Reporting | Proposed Standard | Abstract |
 | RFC 8461 | SMTP MTA Strict Transport Security (MTA-STS) | Proposed Standard | Abstract |
@@ -49,6 +51,11 @@
 | RFC 9460 | Service Binding and Parameter Specification via the DNS (SVCB and HTTPS Resource Records) | Proposed Standard | Abstract |
 | RFC 9499 | DNS Terminology | Best Current Practice (BCP 219) | 2 («Host name»), 9 («Registrar»), 10 («Validation») |
 | RFC 9849 | TLS Encrypted Client Hello | Proposed Standard (March 2026) | Abstract, 4 |
+| OASIS SAML 2.0 Core | Assertions and Protocols for the OASIS Security Assertion Markup Language (SAML) V2.0 (saml-core-2.0-os), https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf | OASIS Standard, 15.03.2005 (`config/references.toml`); retrieved 14.12.2026 | Abstract |
+| OpenID Connect Core 1.0 | OpenID Connect Core 1.0 incorporating errata set 2, https://openid.net/specs/openid-connect-core-1_0.html | Final, 15.12.2023, OpenID Foundation (`config/references.toml`); retrieved 14.12.2026 | Abstract |
+| BGEID | Bundesgesetz über den elektronischen Identitätsnachweis und andere elektronische Nachweise (E-ID-Gesetz, BGEID) vom 20. Dezember 2024, BBl 2025 20, https://www.fedlex.admin.ch/eli/fga/2025/20/de | Federal act adopted 20.12.2024, accepted in the popular vote of 28.09.2025; not yet in force, date of entry into force set by the Federal Council (Art. 36 Abs. 2; `config/governance.toml`, law `bgeid`); text read 14.12.2026 | Art. 1 Abs. 1, Art. 13, Art. 18 Abs. 1 |
+| ZertES | Bundesgesetz vom 18. März 2016 über Zertifizierungsdienste im Bereich der elektronischen Signatur und anderer Anwendungen digitaler Zertifikate (Bundesgesetz über die elektronische Signatur, ZertES), SR 943.03, https://www.fedlex.admin.ch/eli/cc/2016/752/de | In force since 01.01.2017; consolidated version of 01.01.2020 read 14.12.2026 | Art. 2 Bst. e |
+| OR | Bundesgesetz betreffend die Ergänzung des Schweizerischen Zivilgesetzbuches (Fünfter Teil: Obligationenrecht), SR 220, https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de | In force; consolidated version of 01.10.2026 read 14.12.2026 | Art. 14 Abs. 2bis |
 | Team Cymru IP-to-ASN mapping | https://www.team-cymru.com/ip-asn-mapping | Proprietary service documentation (secondary to the RIR records); retrieved 07.12.2026 per RES-DOM section 1 | – |
 | GLEIF vLEI Ecosystem Governance Framework (overview page) | https://www.gleif.org/en/organizational-identity/introducing-the-verifiable-lei-vlei/introducing-the-vlei-ecosystem-governance-framework | Official documentation of GLEIF; page retrieved 08.12.2026; it names EGF version 4.0 and primary document version 1.2 of 25.03.2026. Clauses of the framework documents not verified. | – |
 | ISO/IEC 24760-1, ISO/IEC 27000, ISO/IEC 17000, ISO 9000, ISO 17442 | candidate sources (ADR-023 section 4) | Not verified (HTTP 403, section 1 item 5) | – |
@@ -397,7 +404,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | Property of an operator or network that serves a building block of an organisation: its country code (domicile) is `CH`, or it is the organisation's own network (its operator name matches the organisation). |
 | Source | Implemented behaviour: `src/tlsmap/posture.py` `_local()` (country code `CH` or operator key in the organisation's own tokens); `docs/RATING.md` §B («local (own or Swiss)», «the organisation's own network counted as local»). |
 | Deprecated synonyms | None. |
@@ -408,7 +415,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | In the rule of `sov.dns`: the group to which an independent operator is assigned: «local» for a local operator; one group for all EU/EEA countries (`eea_countries` of `config/settings.toml`); otherwise its country code. |
 | Source | Implemented behaviour: `src/tlsmap/posture.py` `dns_status()`; `docs/RATING.md` §B, rule of `sov.dns` («the EU/EEA counts as one»). |
 | Deprecated synonyms | None. |
@@ -419,7 +426,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | In «counts with the seat»: the organisation's own network is treated as local, whatever country the network is registered in. No register seat is read for this rule. |
 | Source | `docs/RATING.md` §B («A network that belongs to the rated organisation itself … counts with the organisation's seat»); implemented behaviour `src/tlsmap/posture.py` `_local()`. |
 | Deprecated synonyms | None. |
@@ -430,7 +437,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | State of a building block of an organisation in which every operator and network that serves it is local; for the measured blocks, the sovereignty checks of the block are «pass». |
 | Source | Derived from «local» (this glossary) and the pass conditions of `sov.ca`, `sov.dns`, `sov.hosting`, `sov.registrar` in `docs/RATING.md` §B. |
 | Deprecated synonyms | «Schweizer Kontrolle», «in der Schweiz kontrolliert» (German source texts). |
@@ -441,7 +448,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | A view across all layers of the model, not a layer of its own: per building block, the lever an organisation must hold to act on its own and the checks that show whether it holds it. |
 | Source | `config/model.toml`, comment on `[[control]]` («The control layer is a view across all layers …»); answers AQ-018 (view, not layer). |
 | Deprecated synonyms | «Kontrollschicht». |
@@ -452,7 +459,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | An arrangement under an organisation's own authority that lets it act without the consent of its provider: switch the provider, revoke access, or decide who may act in its name. |
 | Source | `config/model.toml`, comment on `[[control]]`; review #63 («what an organisation must hold in order to act on its own»). |
 | Deprecated synonyms | «Hebel». |
@@ -469,10 +476,21 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 |---|---|
 | Definition | «The collective aspect of a set of attribute values (i.e., a set of characteristics) by which a system user or other system entity is recognizable or known.» |
 | Source | RFC 4949, section 4, entry «identity». Source to be verified: ISO/IEC 24760-1. |
-| Deprecated synonyms | «identity» for an identifier (e.g. UID, LEI) or for an organisation as such. |
+| Deprecated synonyms | «identity» for an identifier (e.g. UID, LEI), for an organisation as such, for sign-in to a service, for identity and access management, or for swiyu. |
 | Machine-readable names kept | Building block `dpi.identity`; check `own.identity`; field `identity` (`identity.vlei`). |
 | Decision | ADR-023 section 3, item 4. |
-| Notes | (a) The building block `dpi.identity` is described in `docs/PRODUCT.md` (decision 23.11.2026) as «digital capacity to act: who someone is, what they are permitted to do, on whose behalf they act». That description covers identity, authorisation and representation; it is not the definition of «identity» (section 8, C-10). (b) `own.identity` tests whether the certificate of every endpoint carries a validated organisation identity (OV or EV) (`docs/RATING.md` section 2). |
+| Notes | (a) The building block `dpi.identity` is described in `docs/PRODUCT.md` (decision 23.11.2026) as «digital capacity to act: who someone is, what they are permitted to do, on whose behalf they act». That description covers identity, authorisation and representation; it is not the definition of «identity». The building block is defined in the entry «identity building block» (decision 14.12.2026, AQ-156; section 8, C-10). (b) `own.identity` tests whether the certificate of every endpoint carries a validated organisation identity (OV or EV) (`docs/RATING.md` section 2). |
+
+#### identity building block
+
+| | |
+|---|---|
+| Definition | The building block of digital agency: the means by which an organisation or a person is identified and can act digitally on its own behalf or on behalf of others, comprising identifiers, credentials, delegation and representation. |
+| Source | Project definition: decision of Daniel Saeuberli, 14.12.2026 (AQ-156, recorded on issue #197: «identity and IAM are not the same. Identity provides the building block for digital agency; IAM and authentication are about access.»). |
+| Deprecated synonyms | «identity» for sign-in to a provider's service or for identity and access management; «swiyu» for the identity of a person. |
+| Machine-readable names kept | Building block `dpi.identity`; aspect `identity` of `[[implementation]]` in `config/model.toml`. |
+| Decision | Decision of 14.12.2026 (AQ-156, issue #197); separation of identity and authentication as building blocks: `docs/PRODUCT.md`, decision 23.11.2026. |
+| Notes | (a) Examples given by the decision: LEI and vLEI for organisations; the E-ID for persons, issued by fedpol as an electronic credential by means of the trust infrastructure (entry «E-ID»); swiyu is the underlying infrastructure, not the identity (entry «swiyu»). (b) The building block is not a property of sign-in to a provider's service; sign-in and the administration of accounts are access (entries «authentication» and «identity and access management»). (c) «Agency», «delegation» and «representation» are used in this definition but are not defined (section 6, OT-07). (d) The general term «identity» keeps the definition of the entry «identity» (RFC 4949). |
 
 #### identifier
 
@@ -504,8 +522,19 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Source | RFC 4949, section 4, entry «authentication». Source to be verified: ISO/IEC 27000. |
 | Deprecated synonyms | «login» for the process (login is a service). |
 | Machine-readable names kept | Building block `dpi.authentication`. |
-| Decision | ADR-023 section 3, item 4. |
-| Notes | The building block `dpi.authentication` comprises AGOV and detected login providers (`docs/PRODUCT.md`, decision 23.11.2026). |
+| Decision | ADR-023 section 3, item 4; access criterion: decision of 14.12.2026 (AQ-156, issue #197). |
+| Notes | (a) The building block `dpi.authentication` comprises AGOV and detected login providers (`docs/PRODUCT.md`, decision 23.11.2026). (b) Authentication and identity and access management concern access to services, not the identity building block (decision 14.12.2026, AQ-156). (c) Access criterion 1 of the decision, **authentication via the organisation's identity provider**: users of the organisation sign in to a provider's service through an identity provider under the organisation's control by federated sign-in. Protocols named by the decision as examples: SAML 2.0, which defines «XML-encoded assertions about authentication, attributes, and authorization, and [...] the protocols that convey this information» (OASIS SAML 2.0 Core, Abstract), and OpenID Connect, «a simple identity layer on top of the OAuth 2.0 protocol» that enables clients «to verify the identity of the End-User based on the authentication performed by an Authorization Server» (OpenID Connect Core 1.0, Abstract). Criterion 2 is in the entry «identity and access management». (d) The measured value «Eigener Login» (own login, `config/stack.toml` `[providers.own_login]`) detects a sign-in service on a host of the organisation; it does not distinguish criterion 1 from criterion 2 (AQ-156). |
+
+#### identity and access management
+
+| | |
+|---|---|
+| Definition | The administration, by an organisation, of the lifecycle of the accounts and access rights of its users at a service, including provisioning (creation and change) and deprovisioning (removal), by which the organisation controls access to the service. |
+| Source | Project definition: decision of Daniel Saeuberli, 14.12.2026 (AQ-156, recorded on issue #197, access criterion 2: «IAM: account and access-right lifecycle administered by the organisation at the provider, including provisioning and deprovisioning»). Protocol named by the decision as example: SCIM, whose specifications «are designed to make identity management in cloud-based applications and services easier» (RFC 7643, Abstract); user resource schema: RFC 7643, section 4.1; creating resources (provisioning): RFC 7644, section 3.3; deleting resources (deprovisioning): RFC 7644, section 3.6. |
+| Deprecated synonyms | «identity» for this concept; «login» for this concept. |
+| Machine-readable names kept | None. |
+| Decision | Decision of 14.12.2026 (AQ-156, issue #197). |
+| Notes | (a) Abbreviation: IAM. (b) Access criterion 2 of the decision, **IAM: account and access-right lifecycle administered by the organisation**; the citation of RFC 7644, section 3.6 in issue #63, row 6 belongs to this criterion. (c) IAM concerns access, not the identity building block. (d) `config/model.toml` (comment above the identity building block) states that an organisation's internal IAM (e.g. eIAM of the Federal Administration) is not a DPI function but a lever of the control layer; «lever» is proposed (entry «lever»). |
 
 #### authorisation
 
@@ -748,10 +777,21 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 |---|---|
 | Definition | The trust infrastructure of the Swiss Confederation with a public Base Registry and Trust Registry operated by the FOITT (BIT), through which issuers and verifiers exchange electronic credentials. |
 | Source | Project definition; `docs/PRODUCT.md` section 3 and decisions 22.11.2026, 24.11.2026. Legal basis as summarised in `config/governance.toml:27-28`: BGEID Art. 1 Abs. 1 and Art. 2–3. Source to be verified: an official source stating that «swiyu» is the name of the trust infrastructure of the BGEID. |
-| Deprecated synonyms | «application» for swiyu (swiyu is a building block of the trust infrastructure layer). |
+| Deprecated synonyms | «application» for swiyu (swiyu is a building block of the trust infrastructure layer); «identity» or «E-ID» for swiyu. |
 | Machine-readable names kept | Building block `trust.swiyu`; routes `#/dienst/swiyu`, `#/dienst/swiyu-sandbox`; register kind `swiyu`; file `data/swiyu/trust_registry.json`; fields `env`, `did`, `state_actor`. |
 | Decision | `docs/PRODUCT.md` decisions 22.11.2026, 23.11.2026, 24.11.2026; ADR-006 (names in the Trust Registry are published). |
-| Notes | Environments: production `swiyu.admin.ch`, sandbox `swiyu-int.admin.ch`. Roles in the Trust Registry: issuer, verifier, or «issuer or verifier» where no role-specific statement substantiates the role (Trust Protocol 2.0). |
+| Notes | (a) Environments: production `swiyu.admin.ch`, sandbox `swiyu-int.admin.ch`. Roles in the Trust Registry: issuer, verifier, or «issuer or verifier» where no role-specific statement substantiates the role (Trust Protocol 2.0). (b) swiyu is the infrastructure, not the identity (decision 14.12.2026, AQ-156): the identity of a person is the E-ID issued by means of it (entry «E-ID»). (c) The BGEID defines the trust infrastructure as the infrastructure provided by the Confederation for issuing, revoking, checking, storing and presenting electronic credentials ([BGEID Art. 1 Abs. 1 Bst. a](https://www.fedlex.admin.ch/eli/fga/2025/20/de#art_1), read 14.12.2026); the Act does not contain the name «swiyu». |
+
+#### E-ID
+
+| | |
+|---|---|
+| Definition | The electronic proof of identity for natural persons issued by the Confederation ([BGEID Art. 1 Abs. 1 Bst. c](https://www.fedlex.admin.ch/eli/fga/2025/20/de#art_1)); it is issued by the Federal Office of Police (fedpol) by means of the trust infrastructure as an electronic credential ([BGEID Art. 13](https://www.fedlex.admin.ch/eli/fga/2025/20/de#art_13): «Die E‑ID wird vom Bundesamt für Polizei (fedpol) mittels der Vertrauensinfrastruktur als elektronischer Nachweis ausgestellt.»). |
+| Source | BGEID (BBl 2025 20), Art. 1 Abs. 1 Bst. c and Art. 13; conditions of issuance: Art. 18 Abs. 1 (read on Fedlex 14.12.2026). |
+| Deprecated synonyms | «swiyu» for the E-ID. |
+| Machine-readable names kept | `[[implementation]]` name `E-ID` (block `dpi.identity`, aspect `identity`) in `config/model.toml`. |
+| Decision | Decision of Daniel Saeuberli, 14.12.2026 (AQ-156, issue #197): the E-ID is the identity building block for persons; swiyu is the infrastructure. |
+| Notes | (a) Status of the Act: accepted in the popular vote of 28.09.2025, not yet in force; the Federal Council sets the date of entry into force (BGEID Art. 36 Abs. 2; `config/governance.toml`, law `bgeid`). (b) The decision describes the E-ID as a «verifiable credential»; the Act uses «elektronischer Nachweis» (electronic credential) and does not refer to a verifiable-credential data model. Whether the E-ID conforms to a specific verifiable-credential specification is not verified (section 9). |
 
 #### DPI
 
@@ -774,6 +814,52 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Machine-readable names kept | Host type `gever`; law id `gever`. |
 | Decision | ADR-023 section 3, item 9. |
 | Notes | The GEVER-Verordnung applies to the Federal Administration; cantons and municipalities have their own enactments, not yet recorded (`config/governance.toml:140`). A **GEVER application** is the software (Geschäftsverwaltungssystem) in the applications layer. |
+
+### 3.8 Switching and legal effect
+
+#### switch costs
+
+| | |
+|---|---|
+| Definition | The costs of a switch of provider for a function beyond the effort, assessed for every function against the closed set of six categories: (1) duplicate licences during the parallel run; (2) data export and egress fees; (3) contract notice periods and minimum terms; (4) re-validation or re-certification (e.g. organisation validation by a new CA); (5) re-registration of users; (6) training. Each category carries a short text and sources where it applies and states «not applicable» otherwise. |
+| Source | Project definition: decision of Daniel Saeuberli, 14.12.2026 (AQ-157, option A, recorded on issue #197). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Field `costs` of `providers.json` (`docs/DATA_CONTRACT.md`) and of `config/stack.toml` `[functions.*]`. |
+| Decision | Decision of 14.12.2026 (AQ-157, issue #197). |
+| Notes | (a) The set is closed: a cost outside the six categories is not assessed until the set is changed by decision. (b) `docs/DATA_CONTRACT.md` still defines `costs` as one free text per function; the per-category structure requires a change of the data contract in both repositories first, then of the drafts in `config/stack.toml` (all `approved = false`) and of the change plan view (section 8, C-21). (c) Used in US-064 (`docs/PRODUCT.md` §7). |
+
+#### legally valid and enforceable
+
+| | |
+|---|---|
+| Definition | Property of a digital transaction or declaration that carries legal effect and can be proven. Rendering of «rechtssicher» in «rechtssicherer Geschäfts- und Datenverkehr»: «legally valid and enforceable business and data transactions». |
+| Source | Project definition: decision of Daniel Saeuberli, 14.12.2026 (AQ-162, option A, recorded on issue #197). |
+| Deprecated synonyms | «legally secure», «legally certain», «with legal certainty» as renderings of «rechtssicher»; «legally compliant» for this concept. |
+| Machine-readable names kept | None. |
+| Decision | Decision of 14.12.2026 (AQ-162, issue #197). |
+| Notes | (a) Examples given by the decision: the qualified electronic signature under ZertES and verifiable credentials that establish who acted. The ZertES defines the qualified electronic signature as «eine geregelte elektronische Signatur, die auf einem qualifizierten Zertifikat beruht» ([ZertES Art. 2 Bst. e](https://www.fedlex.admin.ch/eli/cc/2016/752/de#art_2)); the Obligationenrecht equates the qualified electronic signature combined with a qualified time stamp under the ZertES with the handwritten signature, subject to deviating statutory or contractual rules ([OR Art. 14 Abs. 2bis](https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_14)). (b) Legal compliance is a separate property; it is covered by the legal bases of the governance view (`config/governance.toml`; «legal-basis register» in the decision). (c) The radar does not assess whether a transaction is legally valid and enforceable; the term describes the purpose of the trust infrastructure in `docs/PRODUCT.md` §3 and §5. |
+
+#### replaceability
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123). |
+| Definition | Property of a building block of an organisation: the organisation can switch its provider without loss of data or function, because (a) its data can be exported in an open, documented format, (b) the interfaces used follow open standards, (c) at least one other provider meets the same requirements, and (d) the switch costs are known per category of «switch costs». |
+| Source | Project definition (decision of 14.12.2026, #123); `docs/PRODUCT.md` lines 17, 46, 142, 590 («how replaceable», «substitutability»). |
+| Deprecated synonyms | «substitutability» (`docs/PRODUCT.md`:590), «Ersetzbarkeit». |
+| Machine-readable names kept | `config/stack.toml` `[functions.*]`; `providers.json` (substitutability per function). |
+| Notes | Criteria (a) to (d) are assessed per function; an assessment is published only when approved (`approved = true`). |
+
+#### source check
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123). |
+| Definition | Verification, before publication, that every statement, value and item carries a source linking to the exact location (RFC section, article of an enactment, register entry, DNS query, certificate) and a check date; an item without such a source is published only as an assessment or not at all. |
+| Source | Decision of Daniel Saeuberli of 22.11.2026 («Sources and verification»); REQ-CON-009. |
+| Deprecated synonyms | «Quellenprüfung». |
+| Machine-readable names kept | `sources`, `checked` members of curated configuration entries; `tools/check_repo.py` curated-statement checks. |
+| Notes | «Working method» (RES-TERM-01, AQ-084) is retired: no source defines it and no requirement depends on it (decision of 14.12.2026, #123). |
 
 ## 4 Abbreviations
 
@@ -808,7 +894,8 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | ECH | Encrypted Client Hello | RFC 9849; entry «Encrypted Client Hello» |
 | ECR | Engagement Context Role (vLEI credential) | GLEIF EGF overview page |
 | EEA | European Economic Area | – |
-| E-ID | electronic proof of identity under the BGEID | `config/governance.toml:16` |
+| fedpol | Bundesamt für Polizei (Federal Office of Police) | BGEID Art. 13; section 5 |
+| E-ID | electronic proof of identity for natural persons under the BGEID | BGEID Art. 1 Abs. 1 Bst. c; entry «E-ID» |
 | FSO | Federal Statistical Office (BFS) | section 5 |
 | FOITT | Federal Office of Information Technology, Systems and Telecommunication (BIT) | section 5 |
 | GEVER | elektronische Geschäftsverwaltung (electronic records and process management) | entry «GEVER» |
@@ -816,15 +903,17 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | gTLD | generic top-level domain | – |
 | HSTS | HTTP Strict Transport Security | RFC 6797, Abstract |
 | I14Y | interoperability platform operated by the FSO under EMBAG Art. 14 | `config/governance.toml` (law `embag`) |
-| IAM | identity and access management | – |
+| IAM | identity and access management | entry «identity and access management» |
 | KERI | Key Event Receipt Infrastructure | Source to be verified |
 | LE | Legal Entity (vLEI credential type) | entry «vLEI» |
 | LEI | Legal Entity Identifier | entry «LEI» |
 | MTA | mail transfer agent | RFC 8461 |
 | MTA-STS | SMTP MTA Strict Transport Security | RFC 8461, Abstract |
 | MX | mail exchanger (DNS resource record) | – |
+| OIDC | OpenID Connect | OpenID Connect Core 1.0; entry «authentication» |
 | OCSP | Online Certificate Status Protocol | RFC 6960 (title) |
 | OOBI | out-of-band introduction (KERI) | Source to be verified |
+| OR | Obligationenrecht (Code of Obligations), SR 220 | section 2 |
 | OOR | Official Organizational Role (vLEI credential) | entry «OOR credential» |
 | PKI | public key infrastructure | RFC 5280 |
 | PQC | post-quantum cryptography | `docs/RATING.md` section 2.C |
@@ -834,7 +923,9 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | RFC | Request for Comments | RFC Editor |
 | RIR | regional internet registry | RFC 7020, section 3; entry «regional internet registry» |
 | RVOV | Regierungs- und Verwaltungsorganisationsverordnung (Government and Administration Organisation Ordinance), SR 172.010.1 | `docs/EXTERNAL_SERVICES.md` |
+| SAML | Security Assertion Markup Language | OASIS SAML 2.0 Core (title); entry «authentication» |
 | SBOM | software bill of materials | `docs/DEPENDENCIES.md`, DEP-REQ-04 (CycloneDX 1.5) |
+| SCIM | System for Cross-domain Identity Management | RFC 7643, RFC 7644 (titles); entry «identity and access management» |
 | SCT | signed certificate timestamp | RFC 6962, section 3.2 |
 | SKI | Schutz kritischer Infrastrukturen (protection of critical infrastructures; national strategy of the BABS) | `docs/RATING.md` section 5 |
 | SNI | Server Name Indication | RFC 6066, section 3 |
@@ -849,7 +940,7 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | UID | Unternehmens-Identifikationsnummer (enterprise identification number) | entry «UID» |
 | UIDG | Bundesgesetz über die Unternehmens-Identifikationsnummer, SR 431.03 | ADR-023 section 3, item 9; full title to be verified |
 | vLEI | verifiable LEI | entry «vLEI» |
-| ZertES | Bundesgesetz über die elektronische Signatur | Source to be verified (Fedlex) |
+| ZertES | Bundesgesetz über Zertifizierungsdienste im Bereich der elektronischen Signatur und anderer Anwendungen digitaler Zertifikate (Bundesgesetz über die elektronische Signatur), SR 943.03 | Fedlex, title verified 14.12.2026 (section 2) |
 
 Identifier prefixes for requirements and architecture elements (`REQ-F`, `REQ-Q`, `REQ-SEC`, `REQ-PRIV`, `REQ-IOP`, `REQ-OPS`, `REQ-CON`, `RAT`, `DCR`, `SN`, `PER`, `US`, `PD`, `AST`, `TA`, `TB`, `THR`, `PA`, `VP`, `AV`, `CR`) and the prefixes already in use (`STD`, `SEC`, `DAT`, `ARC`, `OPS`, `ISS`, `DEP`, `VER`, `CMP`, `LIC`, `DC`, `EXT`, `EXT-REQ`, `DEP-REQ`, `DEP-OPEN`, `RES-EXT`, `MV`, `BT`, `PY`, `AC`, `OP`, `OR`, `SP`, `IN`) are defined in ADR-022 section 5.1 and section 6. `RES` denotes a research item (e.g. RES-DOM, RES-TERM-01).
 
@@ -862,9 +953,15 @@ ADR-017 L5: official German names stay German; the glossary carries an English g
 | German name | English gloss |
 |---|---|
 | Bundesamt für Bevölkerungsschutz (BABS) | Federal Office for Civil Protection |
+| Bundesamt für Polizei (fedpol) | Federal Office of Police |
 | Bundesamt für Informatik und Telekommunikation (BIT) | Federal Office of Information Technology, Systems and Telecommunication (FOITT) |
 | Bundesamt für Statistik (BFS) | Federal Statistical Office (FSO) |
 | Bundesgesetz über den elektronischen Identitätsnachweis und andere elektronische Nachweise (E-ID-Gesetz, BGEID) | Federal Act on the Electronic Proof of Identity and Other Electronic Credentials |
+| Bundesgesetz über Zertifizierungsdienste im Bereich der elektronischen Signatur und anderer Anwendungen digitaler Zertifikate (Bundesgesetz über die elektronische Signatur, ZertES) | Federal Act on Certification Services in the Field of Electronic Signatures and Other Applications of Digital Certificates (English gloss of the project, not an official title) |
+| elektronischer Nachweis | electronic credential (BGEID) |
+| Obligationenrecht (OR) | Code of Obligations |
+| rechtssicher | legally valid and enforceable (entry «legally valid and enforceable») |
+| Vertrauensinfrastruktur | trust infrastructure (BGEID Art. 1 Abs. 1 Bst. a) |
 | Verordnung über die elektronische Geschäftsverwaltung in der Bundesverwaltung (GEVER-Verordnung) | Ordinance on Electronic Records and Process Management in the Federal Administration |
 | Geschäftsverwaltungssystem | records and process management system |
 | Regierungs- und Verwaltungsorganisationsverordnung (RVOV) | Government and Administration Organisation Ordinance |
@@ -878,15 +975,15 @@ The following terms are not defined. They shall not be used in normative text un
 
 | Id | Term | Status | Owner | Open questions |
 |---|---|---|---|---|
-| RES-TERM-01 | «Swiss control» («Schweizer Kontrolle», «in der Schweiz kontrolliert»), «control layer» («Kontrollschicht»), «lever» («Hebel»), «replaceability», «working method» | Research item opened by ADR-023 section 3, item 3. Not defined; no normative use until resolved. Requirements that depend on these terms (sovereignty concepts in `docs/PRODUCT.md`) cannot be written in verifiable form until then (ADR-023 section 6). | Daniel Saeuberli | AQ-018, AQ-022, AQ-084 Definitions of «Swiss control», «control layer» and «lever» proposed 09.12.2026 (section 3.4; ADR-030 item F); «replaceability» and «working method» open. |
+| RES-TERM-01 | «Swiss control» («Schweizer Kontrolle», «in der Schweiz kontrolliert»), «control layer» («Kontrollschicht»), «lever» («Hebel»), «replaceability», «working method» | Research item opened by ADR-023 section 3, item 3. Not defined; no normative use until resolved. Requirements that depend on these terms (sovereignty concepts in `docs/PRODUCT.md`) cannot be written in verifiable form until then (ADR-023 section 6). | Daniel Saeuberli | AQ-018, AQ-022, AQ-084 Definitions of «Swiss control», «control layer» and «lever» proposed 09.12.2026 (section 3.4; ADR-030 item F); «replaceability» approved and «working method» retired 14.12.2026 (#123). |
 | OT-01 | «private» («Bei Privaten»): private-sector organisations, private-sector operators or private individuals | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-010 |
 | OT-02 | «Grundbaustein» (basic building block) and «Grunddienste» (basic services): synonymous or distinct | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-025 |
 | OT-03 | «Werteaustausch» (value exchange): definition; whether it equals digital payments. Distinct from «value» (ADR-009 section 10, R-3). | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-158 |
 | OT-04 | «rot» (red) in the user stories: whether it denotes the traffic light red | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-154 |
 | OT-05 | «29 Einheiten» (units) in issue #114: what the units are. In prose «unit» is deprecated for «organisation» (ADR-023 section 3, item 2); the meaning in #114 is a question of fact about the issue text. | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-238 |
 | OT-06 | «Security» and «Gesamtwert» (overall score) in issue #114: category value of connection security or overall value | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-243 |
-| OT-07 | «authority» («Autorität»), «agency», «delegation», «representation» | Not decided by ADR-023 (section 3, item 4 lists neither). Recorded here so that the terms are not used normatively without definition. | Daniel Saeuberli | AQ-141 |
-| OT-08 | Canonical display name of each category and check (variants recorded under STD-12) | Not decided by ADR-009 or ADR-023. | Daniel Saeuberli | STD-12 (no AQ) |
+| OT-07 | «authority» («Autorität»), «agency», «delegation», «representation» | Not decided by ADR-023 (section 3, item 4 lists neither). Recorded here so that the terms are not used normatively without definition. The decision of 14.12.2026 (AQ-156) uses «digital agency», «delegation» and «representation» in the definition of the identity building block without defining them. | Daniel Saeuberli | AQ-141 |
+| OT-08 | Canonical display name of each category and check (variants recorded under STD-12) | Not decided by ADR-009 or ADR-023. Decided for the category `privacy` only: German «Verbindungsschutz», English «Connection privacy» (Daniel Saeuberli, 14.12.2026, issue #362; `docs/EDITORIAL.md` section 4). Open for the other categories and for the checks. | Daniel Saeuberli | STD-12 (no AQ) |
 | OT-09 | «seat», «jurisdiction», «local» in the sovereignty rules | Definitions proposed 09.12.2026 (section 3.4; ADR-030 item F); approval pending (STD-03). | Daniel Saeuberli | AQ-022 (related) |
 
 OT-07 to OT-09 are additions of this glossary to the list of ADR-023 section 3, item 9; their identifiers are local to this document.
@@ -905,13 +1002,16 @@ OT-07 to OT-09 are additions of this glossary to the list of ADR-023 section 3, 
 | AQ-057 | «Posture» undefined | posture | Answered (ADR-009 T6). |
 | AQ-061 | GEVER undefined | GEVER | Answered (ADR-023 section 3, item 9). |
 | AQ-079 | «Login» as provider type and as capability | service; authentication | Partly: login is a service; its use as provider type is open. |
-| AQ-084 | Control layer, levers, replaceability, working method | RES-TERM-01 | Open. |
+| AQ-084 | Control layer, levers, replaceability, working method | RES-TERM-01 | Resolved 14.12.2026 (#123): control layer, lever and replaceability approved; working method retired. |
 | AQ-108 | DPI undefined | DPI | Answered (ADR-023 section 3, item 9). |
 | AQ-129 | Identity / identifier not distinguished | identity; identifier; identification | Answered (ADR-023 section 3, item 4); ISO source to be verified; description of `dpi.identity` recorded as conflict C-10. |
 | AQ-141 | «Authority» and «agency» | authorisation; OT-07 | Partly: authorisation defined; authority, agency, delegation, representation open. |
 | AQ-143 | «verdichtete Werte» | value (note e) | Answered as terminology; method in `docs/AGGREGATION.md`. |
+| AQ-156 | «Own login»: identity provider for federated sign-in or accounts administered by the organisation | identity building block; authentication; identity and access management | Answered (decision 14.12.2026, issue #197): two access criteria. |
+| AQ-157 | Costs of a switch beyond the effort | switch costs | Answered (decision 14.12.2026, issue #197): closed set of six categories; data contract change pending. |
 | AQ-154 | «rot» | traffic light; OT-04 | Open. |
 | AQ-158 | «Werteaustausch» | OT-03 | Open. |
+| AQ-162 | «rechtssicher» | legally valid and enforceable | Answered (decision 14.12.2026, issue #197). |
 | AQ-159 | «Prüfung»: contribution review or technical check | check; review | Proposal: two concepts, «check» and «review»; confirmation by the owner open. |
 | AQ-192 | «prüfen» / «validieren» in issue #53 | verification; validation; validation level | Partly: terms distinguished; whether #53 denotes distinct actions is open. |
 | AQ-238 | «29 Einheiten» in issue #114 | organisation; OT-05 | Open. |
@@ -919,7 +1019,7 @@ OT-07 to OT-09 are additions of this glossary to the list of ADR-023 section 3, 
 
 ## 8 Recorded conflicts with the decided terms
 
-The following deviations of existing artefacts from the decided terms were found on 08.12.2026. They are recorded, not resolved; documents are aligned when next edited (ADR-023 section 5, item 1). Changes to `docs/RATING.md` and `config/settings.toml` follow ADR-022 section 5.1, item 9.
+The following deviations of existing artefacts from the decided terms were found on 08.12.2026 (C-01 to C-18) and 14.12.2026 (C-19 to C-21). They are recorded, not resolved; documents are aligned when next edited (ADR-023 section 5, item 1). Changes to `docs/RATING.md` and `config/settings.toml` follow ADR-022 section 5.1, item 9.
 
 | Id | Location | Deviation | Decided term |
 |---|---|---|---|
@@ -932,7 +1032,7 @@ The following deviations of existing artefacts from the decided terms were found
 | C-07 | ADR-023 section 3, item 2; `src/tlsmap/public.py:30`; `docs/DATA_CONTRACT.md` entry `index.json` | level named «services» in prose; machine value `organisation`; «services» collides with «service» (a function), `organisation` with «organisation» (every rated party) | level |
 | C-08 | ADR-023 section 3, item 5; `config/stack.toml:36-102` | `[functions.*]` is named as the key of «service», but its keys (`dns`, `ca`, `send`, `mail`, `idp`, `cloud`, `saas`) denote supply functions, not services such as website or login | service |
 | C-09 | ADR-023 section 3, item 7(b); `docs/RATING.md:237`; `config/settings.toml:244`; `src/tlsmap/mail.py:222` | `mail.mx` rates the «domicile of the mail servers' networks» with the same network data as `sov.hosting`, but ADR-023 names only `sov.hosting` and `sov.dns` | domicile |
-| C-10 | `docs/PRODUCT.md:460` | building block «identity» described as «digital capacity to act», covering identity, authorisation and representation | identity |
+| C-10 | `docs/PRODUCT.md:460` | building block «identity» described as «digital capacity to act», covering identity, authorisation and representation. Resolved 14.12.2026: the building block is the term «identity building block» (decision AQ-156), distinct from «identity». | identity; identity building block |
 | C-11 | `docs/assessment/`; mandate section 19 | «assessment» for the project's review of its artefacts | assessment |
 | C-12 | `docs/PRODUCT.md:15` and further occurrences | «map» for the product | radar (ADR-009 T1) |
 | C-13 | `docs/PRODUCT.md:106, 118, 134, 157` | «commune» | municipality (ADR-023 section 3, item 9) |
@@ -941,14 +1041,21 @@ The following deviations of existing artefacts from the decided terms were found
 | C-16 | `config/settings.toml:54, 208` | «hostname», «Resource weight» in comments | host |
 | C-17 | `docs/AGGREGATION.md:34-43` | table «Services and their objects» lists building blocks and infrastructure services (data exchange, identity (swiyu), payments) as services | service; infrastructure service |
 | C-18 | ADR-022 sections 5.1 item 7 and 10; ADR-023 sections 3 item 10 and 10 | Resolved 08.12.2026: ADR-024 to ADR-026 and the register rows for ADR-022 to ADR-026 were committed together with the ADRs (`docs/adr/README.md`). | – |
+| C-19 | `docs/PRODUCT.md:79`; `docs/AGGREGATION.md:20, 42`; `config/model.toml` `[[implementation]]` «swiyu» (`also` aspect `identity` of `dpi.identity`) | swiyu listed as an example of identity («E-ID, swiyu, vLEI»; «Identity (swiyu)»); in `config/model.toml` the `also` aspect is a machine value whose consistency with the decision is to be reviewed (the Trust Registry carries identity trust statements of registered parties) | swiyu; identity building block (decision 14.12.2026, AQ-156) |
+| C-20 | `config/model.toml` `[[control]]` for `cloud.platform`; issue #63 row 6 before 14.12.2026 | lever «Sign-in runs through the organisation's login» does not separate the two access criteria (draft, `approved = false`) | authentication; identity and access management (AQ-156) |
+| C-21 | `docs/DATA_CONTRACT.md`, `providers.json` field `costs`; `config/stack.toml` `[functions.*] costs` | free text per function instead of the six switch-cost categories | switch costs (AQ-157) |
 
 ## 9 Outstanding items of this version
 
 1. ISO candidate sources (ISO/IEC 24760-1, ISO/IEC 27000, ISO/IEC 17000, ISO 9000) and ISO 17442: edition and clause not verified; entries carry «source to be verified».
-2. UIDG article defining the UID, ZertES title, swiyu naming source, CA/Browser Forum Baseline Requirements clauses, W3C DID and KERI sources: not verified.
+2. UIDG article defining the UID, swiyu naming source, CA/Browser Forum Baseline Requirements clauses, W3C DID and KERI sources: not verified.
 3. Complete list of German official names with English glosses (ADR-017 L5): not compiled.
 4. Copy to the public repository and the identity check of `tools/check_repo.py` (ADR-023 V2): performed; `check_glossary()` verifies that both copies are identical (status corrected 09.12.2026).
 5. Owner review of the proposal in the entry «review» (AQ-159) and of the open terms OT-07 to OT-09.
+6. Entry «E-ID»: whether the E-ID conforms to a specific verifiable-credential specification (the decision says «verifiable credential», the BGEID says «elektronischer Nachweis») is not verified; the BGEID is not yet in force.
+7. Entry «switch costs»: the data contract change of `costs` to the six categories (both repositories), the restructuring of `config/stack.toml` `[functions.*]` and the checklist in the change plan view are outstanding (C-21).
+8. Conflicts C-19 and C-20 are recorded, not resolved: `docs/PRODUCT.md:79` (in place only), `docs/AGGREGATION.md`, `config/model.toml` (`[[implementation]]` «swiyu», `[[control]]` for `cloud.platform`, review #63).
+9. English title of the ZertES and of the Obligationenrecht: project glosses; official English titles, where published, not verified.
 
 ## 10 Change record
 
@@ -959,3 +1066,4 @@ The following deviations of existing artefacts from the decided terms were found
 | 1.1.0 | 12.12.2026 | Term «product identification» added (section 3.6); field `product` added to the term «evidence» (ADR-036 D1, issue #372). | normative (addition) |
 | 1.2.0 | 12.12.2026 | Term «discovery source» added (section 3.6); field `discovered` added to the term «evidence»; line reference into `src/tlsmap/pipeline.py` renumbered (issue #321). | normative (addition) |
 | 1.3.0 | 14.12.2026 | Term «deployment status» added (section 3.3; issue #403, ADR-040). | normative (addition) |
+| 1.4.0 | 14.12.2026 | Decisions of 14.12.2026 on AQ-156, AQ-157 and AQ-162 (issue #197): terms «identity building block», «identity and access management», «E-ID» (sections 3.5, 3.7), «switch costs» and «legally valid and enforceable» (new section 3.8) added; entries «identity», «authentication» and «swiyu» supplemented (notes, deprecated synonyms; definitions unchanged); sources BGEID, ZertES, OR, RFC 7643, RFC 7644, OASIS SAML 2.0 Core and OpenID Connect Core 1.0 added (sections 1, 2); ZertES expansion corrected; abbreviations fedpol, OIDC, OR, SAML, SCIM added; conflict C-10 resolved, C-19 to C-21 recorded; OT-07 note; outstanding items 6 to 9. | normative (addition) |

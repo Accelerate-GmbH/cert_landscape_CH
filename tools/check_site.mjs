@@ -143,6 +143,14 @@ for (const [dir, file] of [["web", "index.html"], ["app", "index.html"]]) {
     const diff = [...base].filter((k) => !other.has(k)).concat([...other].filter((k) => !base.has(k)));
     if (diff.length) fail(`app/js/lang/${l}.js differs from de.js in ${diff.slice(0, 8).join(", ")}`);
   }
+  // 6b. each text carries the same placeholders ({n}, {d} …) as its German reference copy (docs/EDITORIAL.md, private #364)
+  const texts = (o, p = "") => Object.entries(o || {}).flatMap(([k, v]) =>
+    v && typeof v === "object" && !Array.isArray(v) ? texts(v, p + k + ".") : typeof v === "string" ? [[p + k, v]] : []);
+  const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
+  const ref = Object.fromEntries(texts(langs.de));
+  for (const l of LANGS.slice(1))
+    for (const [k, v] of texts(langs[l]))
+      if (typeof ref[k] === "string" && ph(v) !== ph(ref[k])) fail(`app/js/lang/${l}.js: ${k} has placeholders {${ph(v)}}, de.js {${ph(ref[k])}}`);
 }
 
 const files = execSync("git ls-files", { cwd: ROOT }).toString().split("\n").filter(Boolean);

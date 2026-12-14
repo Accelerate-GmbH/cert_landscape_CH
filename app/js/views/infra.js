@@ -74,6 +74,16 @@ function postureDetail(i, cfg) {
     <h3>${esc(t("svc_hosts"))}</h3><table class="hosts"><tbody>${hosts}</tbody></table>`;
 }
 
+// where the use of a service comes from (private #367): the swiyu Trust Registry with its retrieval date,
+// the public sources of the service (usage) with theirs, else the evidence per organisation
+export function useSrc(i, inf, here = false) {
+  const reg = /^swiyu/.test(i.id || "") ? ((inf.blocks || {})["trust.swiyu"] || {}).register : null;
+  if (reg && reg.checked) return t("svc_use_reg", { d: date(reg.checked) });
+  if (i.usage && i.usage.fetched) return t("svc_use_fetched", { d: date(i.usage.fetched) });
+  return (i.users_list || []).some((u) => u.role !== "hint" && u.role !== "law") ? t(here ? "svc_use_ev_here" : "svc_use_ev") : "";
+}
+export const postureSrc = (meta) => t("svc_posture_src", { d: date((meta.data_generated || "").slice(0, 10)) });
+
 // who uses a service: counts per level and the list with role and evidence
 export const use = (i) => `<p>${users(i.users)}</p>${usersList(i.users_list)}`;
 export const sourceLine = (i) => `<p class="muted small">${esc(t("checked_on", { d: date(i.checked) }))} · ${esc(t("sources"))}: ${src(i.sources)}</p>`;
@@ -211,8 +221,8 @@ export async function render(el, params) {
   // the block lists its services; posture, use and map are on the page of each service
   const one = (i) => `<section class="imp" data-svc="${esc(i.id)}"><h3 class="imp-name"><a href="#/dienst/${encodeURIComponent(i.id)}">${esc(i.name)}</a></h3>${envBadge(i)}
       <p class="sub">${esc(tx(i, "operator") || "")}${i.role ? " · " + linkSwiyu(tx(i, "role"), i.id) : ""}</p>
-      <p data-svc-posture><span class="muted">${esc(t("svc_posture"))}:</span> ${i.hosts ? `${dot(light(i.overall, cfg))} <b>${fmt(i.overall)}</b> ${esc(t("mean_of_hosts", { n: i.hosts }))}` : `<span class="muted">${esc(t("no_hosts"))}</span>`}</p>
-      <p data-svc-use><span class="muted">${esc(t("svc_use"))}:</span> ${users(i.users)}</p>
+      <p data-svc-posture><span class="muted">${esc(t("svc_posture"))}:</span> ${i.hosts ? `${dot(light(i.overall, cfg))} <b>${fmt(i.overall)}</b> ${esc(t("mean_of_hosts", { n: i.hosts }))} <span class="muted small">· ${esc(postureSrc(meta))}</span>` : `<span class="muted">${esc(t("no_hosts"))}</span>`}</p>
+      <p data-svc-use><span class="muted">${esc(t("svc_use"))}:</span> ${users(i.users)}${useSrc(i, inf) ? ` <span class="muted small">· ${esc(useSrc(i, inf))}</span>` : ""}</p>
       <p><a href="#/dienst/${encodeURIComponent(i.id)}">${esc(t("svc_page"))} ›</a></p></section>`;
   // the identity block in its aspects: identity, authentication, authority, agency are distinct functions
   const aspects = key === "dpi.identity"

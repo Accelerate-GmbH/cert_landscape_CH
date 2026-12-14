@@ -1,5 +1,5 @@
 {
- "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control), download (selector whose click starts a download; the content matches each regular expression of «match», «{asof}» standing for the date of the data in the footer). Expected names and counts refer to the published data of 3.12.2026 and are updated with the data.",
+ "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys; stories: the story identifiers a journey plays (US-001 to US-058 in docs/PRODUCT.md section 7, US-059 to US-068 in docs/REQUIREMENTS.md section 3.3 of the private repository); refs: the reference of a regression check that plays no user story through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control), download (selector whose click starts a download; the content matches each regular expression of «match», «{asof}» standing for the date of the data in the footer). Expected names and counts refer to the published data of 3.12.2026 and are updated with the data.",
  "personas": {
   "gemeinde": {
    "name": "Municipal IT",
@@ -80,6 +80,9 @@
  "journeys": [
   {
    "id": "G1",
+   "stories": [
+    "US-010"
+   ],
    "story": "I want to find my municipality and see where it is red.",
    "steps": [
     {
@@ -106,12 +109,30 @@
     },
     {
      "outcome": ".block.red"
+    },
+    {
+     "outcome": ".verdict [data-verdict-label]",
+     "match": "^Gesamtwert: gewichtetes Mittel der vier Bereiche"
+    },
+    {
+     "outcome": ".verdict [data-next-first]",
+     "match": "Erster Schritt: .+ · \\d+([.,]\\d)? % der Prüfergebnisse erfüllt · (Betroffene Hosts zeigen|Werte pro Maildomain)"
+    },
+    {
+     "click": ".verdict [data-next-first] [data-fail]"
+    },
+    {
+     "outcome": "#hostnote",
+     "match": "\\d"
     }
    ],
    "persona": "gemeinde"
   },
   {
    "id": "G2",
+   "stories": [
+    "US-011"
+   ],
    "story": "I want to see which providers mail, website and GEVER application rest on.",
    "steps": [
     {
@@ -131,6 +152,9 @@
   },
   {
    "id": "G3",
+   "stories": [
+    "US-014"
+   ],
    "story": "I want to compare myself with the best and see what they do differently.",
    "steps": [
     {
@@ -151,6 +175,10 @@
   },
   {
    "id": "G4",
+   "stories": [
+    "US-003",
+    "US-016"
+   ],
    "story": "I want to see the development from month to month (monthly report).",
    "steps": [
     {
@@ -169,12 +197,30 @@
     {
      "outcome": "table.rep tbody tr:first-child",
      "match": "(^|\\s)46\\s+50\\s+−4(\\s|$)"
+    },
+    {
+     "outcome": "[data-rep-summary]",
+     "match": "Zeitraum: .+ \\(gemessen am 27\\.11\\.2026\\) bis .+ \\(gemessen am 3\\.12\\.2026\\)"
+    },
+    {
+     "outcome": "[data-rep-sum-cov]",
+     "match": "^Bewertete Hosts: 21 → 14 · Die Zahl der bewerteten Hosts unterscheidet sich"
+    },
+    {
+     "outcome": "[data-rep-sum-action]",
+     "match": "^Erster Schritt: .+, \\d+([.,]\\d)? % der Prüfergebnisse erfüllt$"
+    },
+    {
+     "outcome": "[data-rep-summary] a[href='#/grundlagen']"
     }
    ],
    "persona": "gemeinde"
   },
   {
    "id": "G5",
+   "stories": [
+    "US-049"
+   ],
    "story": "I want to get from a building block to the evidence of a host.",
    "steps": [
     {
@@ -200,6 +246,9 @@
   },
   {
    "id": "K1",
+   "stories": [
+    "US-018"
+   ],
    "story": "I want to see the canton with all its municipalities at a glance.",
    "steps": [
     {
@@ -243,6 +292,9 @@
   },
   {
    "id": "K2",
+   "stories": [
+    "US-019"
+   ],
    "story": "I want to see which providers many municipalities use at the same time.",
    "steps": [
     {
@@ -265,6 +317,9 @@
   },
   {
    "id": "B1",
+   "stories": [
+    "US-032"
+   ],
    "story": "I want to see my department with all its offices at a glance.",
    "steps": [
     {
@@ -295,6 +350,9 @@
   },
   {
    "id": "B2",
+   "stories": [
+    "US-035"
+   ],
    "story": "I want to understand which federal services cantons, municipalities and private organisations use.",
    "steps": [
     {
@@ -318,6 +376,9 @@
   },
   {
    "id": "B3",
+   "stories": [
+    "US-033"
+   ],
    "story": "I want to see the dependency on foreign providers (certificates, cloud).",
    "steps": [
     {
@@ -338,6 +399,9 @@
   },
   {
    "id": "P1",
+   "stories": [
+    "US-039"
+   ],
    "story": "I want to see how trustworthy the public building blocks I build on are (swiyu).",
    "steps": [
     {
@@ -349,12 +413,23 @@
     {
      "outcome": "[data-provider-posture]",
      "match": "\\d"
+    },
+    {
+     "outcome": "[data-posture-src]",
+     "match": "^Messung der Hosts des Dienstes vom \\d{1,2}\\.\\d{1,2}\\.\\d{4}$"
+    },
+    {
+     "outcome": "[data-use-src]",
+     "match": "^Teilnahme gemäss Trust Registry, abgefragt am \\d{1,2}\\.\\d{1,2}\\.\\d{4}$"
     }
    ],
    "persona": "privat"
   },
   {
    "id": "P2",
+   "stories": [
+    "US-038"
+   ],
    "story": "I want to see my posture and compare it with my sector.",
    "steps": [
     {
@@ -378,6 +453,9 @@
   },
   {
    "id": "P3",
+   "stories": [
+    "US-039"
+   ],
    "story": "I want to see the public services used, with their operation (supply chain).",
    "steps": [
     {
@@ -385,12 +463,19 @@
     },
     {
      "outcome": "table[data-uses] tr"
+    },
+    {
+     "outcome": "table[data-uses] tr",
+     "match": "Betrieb des Dienstes, \\d+ Hosts"
     }
    ],
    "persona": "privat"
   },
   {
    "id": "E1",
+   "stories": [
+    "US-026"
+   ],
    "story": "I want to see how providers perform for other customers.",
    "steps": [
     {
@@ -409,12 +494,26 @@
     {
      "outcome": "[data-provider-customers] details:has(a[href='#/org/canton%3A1']) a[href='#/org/canton%3A1']",
      "match": "Kanton Zürich"
+    },
+    {
+     "outcome": "[data-prov-not-assessed]",
+     "match": "^Eigene Infrastruktur nicht bewertet"
+    },
+    {
+     "outcome": "[data-provider-customers] ~ [data-provider-posture]"
+    },
+    {
+     "outcome": "[data-prov-country]",
+     "match": "^Land: CH"
     }
    ],
    "persona": "beschaffung"
   },
   {
    "id": "E2",
+   "stories": [
+    "US-028"
+   ],
    "story": "I want to know which building blocks are replaceable.",
    "steps": [
     {
@@ -431,6 +530,9 @@
   },
   {
    "id": "KD1",
+   "stories": [
+    "US-045"
+   ],
    "story": "I want to recognise which providers carry many critical services at the same time.",
    "steps": [
     {
@@ -448,6 +550,9 @@
   },
   {
    "id": "PKI1",
+   "stories": [
+    "US-048"
+   ],
    "story": "I want to see where civilian bodies depend on foreign certification authorities, so that I can assess where a Swiss PKI solution or shared competence helps.",
    "steps": [
     {
@@ -465,6 +570,9 @@
   },
   {
    "id": "F1",
+   "stories": [
+    "US-049"
+   ],
    "story": "I want to trace every value back to its source (host, check, time).",
    "steps": [
     {
@@ -484,6 +592,9 @@
   },
   {
    "id": "F2",
+   "stories": [
+    "US-050"
+   ],
    "story": "I want to read the method and the weighting.",
    "steps": [
     {
@@ -495,12 +606,23 @@
     {
      "outcome": "table.basics td.num",
      "match": "\\d"
+    },
+    {
+     "outcome": "[data-worked]",
+     "match": "0[.,]3 × 33 \\+ 0[.,]3 × 38 \\+ 0[.,]3 × 100 \\+ 0[.,]1 × 0 = 51[.,]3, \\S+ 51"
+    },
+    {
+     "outcome": "[data-agg]",
+     "match": "\\b3\\b"
     }
    ],
    "persona": "fach"
   },
   {
    "id": "M1",
+   "stories": [
+    "US-053"
+   ],
    "story": "I want to understand within one minute where Switzerland holds its control points.",
    "steps": [
     {
@@ -519,6 +641,10 @@
   },
   {
    "id": "M2",
+   "stories": [
+    "US-053",
+    "US-060"
+   ],
    "story": "I want to get from a building block in the overview to the map of users.",
    "steps": [
     {
@@ -542,6 +668,9 @@
   },
   {
    "id": "C1",
+   "stories": [
+    "US-057"
+   ],
    "story": "I want to understand in plain language whether my child's school communicates securely.",
    "steps": [
     {
@@ -568,6 +697,10 @@
   },
   {
    "id": "U1",
+   "stories": [],
+   "refs": [
+    "proposal: one page per UID"
+   ],
    "story": "Where a UID is shown, I want to reach the organisation's own page with all its roles.",
    "steps": [
     {
@@ -589,6 +722,10 @@
   },
   {
    "id": "U2",
+   "stories": [],
+   "refs": [
+    "proposal: one page per UID"
+   ],
    "story": "A provider with a UID has its own page, also without a measured domain («not measured»).",
    "steps": [
     {
@@ -610,6 +747,10 @@
   },
   {
    "id": "MAP1",
+   "stories": [],
+   "refs": [
+    "BL-015"
+   ],
    "story": "I open the former map and see the cantons, without the page loading anything from third parties.",
    "steps": [
     {
@@ -626,6 +767,10 @@
   },
   {
    "id": "NUM1",
+   "stories": [],
+   "refs": [
+    "DATA_CONTRACT NUM-3"
+   ],
    "story": "A small positive share is displayed with one decimal, never as 0 (DATA_CONTRACT.md NUM-3; overview cell ext.privacy of municipalities, v = 0.3).",
    "steps": [
     {
@@ -643,6 +788,10 @@
   },
   {
    "id": "NUM2",
+   "stories": [],
+   "refs": [
+    "DATA_CONTRACT NUM-3"
+   ],
    "story": "In the ranking, a small positive value (EPFL, ext.privacy 0.2), a zero (ETH Zurich) and a missing value (HE-Arc) are displayed distinctly.",
    "steps": [
     {
@@ -668,6 +817,10 @@
   },
   {
    "id": "NUM3",
+   "stories": [],
+   "refs": [
+    "DATA_CONTRACT NUM-3"
+   ],
    "story": "On the map, a zero (Zürich), a positive value with one decimal (Cama, 33.3) and a missing value (Biberstein) are labelled distinctly, and the legend counts the areas without a value.",
    "steps": [
     {
@@ -694,6 +847,10 @@
   },
   {
    "id": "REP1",
+   "stories": [
+    "US-003",
+    "US-016"
+   ],
    "story": "A monthly report for a month without a measurement says so and does not show another month.",
    "steps": [
     {
@@ -715,6 +872,10 @@
   },
   {
    "id": "REP2",
+   "stories": [
+    "US-003",
+    "US-016"
+   ],
    "story": "The report of the first month of a series says «first assessment»; as an archived month, its benchmark is labelled as that of the current publication.",
    "steps": [
     {
@@ -736,6 +897,10 @@
   },
   {
    "id": "REP3",
+   "stories": [
+    "US-003",
+    "US-016"
+   ],
    "story": "The report of the current month shows both measurement dates and both host counts next to the change, and the reference of the benchmark.",
    "steps": [
     {
@@ -761,6 +926,9 @@
   },
   {
    "id": "MAP2",
+   "stories": [
+    "US-067"
+   ],
    "story": "A map address with an unknown series or canton shows a message and no substitute map.",
    "steps": [
     {
@@ -796,6 +964,9 @@
   },
   {
    "id": "REUSE1",
+   "stories": [
+    "US-056"
+   ],
    "story": "I want to adopt the graphic of one building block of an organisation with its value, the date of the data and the source attribution (US-056, REQ-F-044, private #310).",
    "steps": [
     {
@@ -815,6 +986,281 @@
       "Licenza: CC BY 4\\.0 \\(https://creativecommons\\.org/licenses/by/4\\.0/\\)",
       "<circle [^>]*fill=\"#(0ca30c|fab219|d03b3b)\""
      ]
+    }
+   ],
+   "persona": "medien"
+  },
+  {
+   "id": "PRV1",
+   "stories": [
+    "US-066"
+   ],
+   "story": "The building block of Encrypted Client Hello states what its check establishes and what it does not (private #362).",
+   "steps": [
+    {
+     "go": "#/karte/blk%3Aext.privacy?level=municipality"
+    },
+    {
+     "expect": "svg.chmap"
+    },
+    {
+     "outcome": "[data-map-what]",
+     "match": "Encrypted Client Hello \\(ECH\\).*HTTPS-Eintrag.*Nicht festgestellt wird, ob ECH .*ausgehandelt wird"
+    },
+    {
+     "go": "#/karte/overall?level=municipality"
+    },
+    {
+     "outcome": "[data-map-what]",
+     "absent": true
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "OV1",
+   "stories": [
+    "US-053",
+    "US-010"
+   ],
+   "story": "The overview starts with population and date, offers the search before the model, and labels each measured building block with measure, unit, organisations and measured objects (private #365).",
+   "steps": [
+    {
+     "go": "#/?level=municipality"
+    },
+    {
+     "expect": ".model"
+    },
+    {
+     "outcome": "[data-population]",
+     "match": "^2110 Gemeinden im Verzeichnis des Radars, davon 1377 mit Bewertung · Datenstand \\d{1,2}\\.\\d{1,2}\\.\\d{4}$"
+    },
+    {
+     "outcome": ".block[data-key='dpi.authentication'] .bv",
+     "match": "21[.,]4 %"
+    },
+    {
+     "outcome": ".block[data-key='dpi.authentication'] [data-measure]",
+     "match": "^Anteil Schweizer Anbieter unter den erkannten$"
+    },
+    {
+     "outcome": ".block[data-key='dpi.authentication'] [data-coverage]",
+     "match": "^13 Gemeinden · 14 erkannte Anbieter$"
+    },
+    {
+     "outcome": ".block[data-key='ext.privacy'] [data-coverage]",
+     "match": "^1377 Gemeinden · 4070 Prüfergebnisse$"
+    },
+    {
+     "outcome": ".block[data-key='ext.mail'] [data-measure]",
+     "match": "^Mail-Wert von 0 bis 100$"
+    },
+    {
+     "outcome": ".model [data-coverage]",
+     "count": 11
+    },
+    {
+     "outcome": ".model [data-measure]",
+     "count": 11
+    },
+    {
+     "click": "label.searchto"
+    },
+    {
+     "expect": "#q:focus"
+    },
+    {
+     "fill": [
+      "#q",
+      "Horgen"
+     ]
+    },
+    {
+     "click": "#sugg li"
+    },
+    {
+     "outcome": "main h1",
+     "match": "Horgen"
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "INF1",
+   "stories": [
+    "US-039",
+    "US-060"
+   ],
+   "story": "On the page of a building block of the digital public infrastructure, the operation of each service and the evidence of its use are labelled and sourced separately (private #367).",
+   "steps": [
+    {
+     "go": "#/baustein/dpi.identity"
+    },
+    {
+     "expect": "[data-svc='vlei']"
+    },
+    {
+     "outcome": "[data-svc='vlei'] [data-svc-posture]",
+     "match": "^Betrieb des Dienstes \\(Lieferkette\\): .*\\d.* · Messung der Hosts des Dienstes vom \\d"
+    },
+    {
+     "outcome": "[data-svc='vlei'] [data-svc-use]",
+     "match": "^Nutzung \\(Mehrwert\\): .* · Nutzung aus den öffentlichen Quellen des Dienstes, abgerufen am \\d"
+    },
+    {
+     "outcome": "[data-svc='swiyu'] [data-svc-use]",
+     "match": " · Teilnahme gemäss Trust Registry, abgefragt am \\d"
+    },
+    {
+     "go": "#/baustein/dpi.authentication"
+    },
+    {
+     "outcome": "[data-svc='agov'] [data-svc-use]",
+     "match": "^Nutzung \\(Mehrwert\\): [^·]*$"
+    }
+   ],
+   "persona": "beschaffung"
+  },
+  {
+   "id": "GOV1",
+   "stories": [],
+   "refs": [
+    "private #368"
+   ],
+   "story": "I want to filter the legal bases by task (building block) and jurisdiction, and see whether each act is in force (private #368).",
+   "steps": [
+    {
+     "go": "#/governance"
+    },
+    {
+     "expect": "[data-gov-filters]"
+    },
+    {
+     "outcome": "#govblk",
+     "match": "swiyu"
+    },
+    {
+     "outcome": "#govjur",
+     "match": "nur Bund"
+    },
+    {
+     "outcome": "[data-gov-kind]",
+     "match": "Erlasse"
+    },
+    {
+     "go": "#/governance?jur=federal"
+    },
+    {
+     "outcome": "section.law"
+    },
+    {
+     "outcome": "section.law h2 .kt",
+     "absent": true
+    },
+    {
+     "outcome": "details.kt-group",
+     "absent": true
+    },
+    {
+     "go": "#/governance?canton=ZH"
+    },
+    {
+     "outcome": "section.law h2 .kt",
+     "match": "^ZH$"
+    },
+    {
+     "go": "#/governance?blk=trust.swiyu&jur=federal"
+    },
+    {
+     "outcome": "section.law h2",
+     "match": "BGEID"
+    },
+    {
+     "outcome": "section.law .badge",
+     "match": "angenommen|in Kraft"
+    }
+   ],
+   "persona": "kanton"
+  },
+  {
+   "id": "FB1",
+   "stories": [
+    "US-052"
+   ],
+   "story": "Before the feedback form, I read that a GitHub account is needed, that the report becomes public on GitHub with my account, and that earlier versions stay in the edit history; opening GitHub is not presented as a submission (private #369).",
+   "steps": [
+    {
+     "go": "#/"
+    },
+    {
+     "click": "#fb summary"
+    },
+    {
+     "expect": "#fb form"
+    },
+    {
+     "outcome": "#fb form > :first-child[data-fb-notice]",
+     "match": "^Vor dem Ausfüllen: «Auf GitHub prüfen» öffnet .*öffentlichen Repository.*GitHub-Konto.*übermittelt noch nichts.*Bearbeitungshistorie.*Keine Personendaten"
+    },
+    {
+     "outcome": "#fb button[type='submit']",
+     "match": "^Auf GitHub prüfen$"
+    },
+    {
+     "outcome": "#fb [data-fb-sent]",
+     "absent": true
+    }
+   ],
+   "persona": "privat"
+  },
+  {
+   "id": "FB2",
+   "stories": [
+    "US-052",
+    "US-068"
+   ],
+   "story": "The notice before the feedback form in French (private #369).",
+   "persona": "buerger",
+   "steps": [
+    {
+     "go": "#/"
+    },
+    {
+     "click": "#fb summary"
+    },
+    {
+     "outcome": "#fb form > :first-child[data-fb-notice]",
+     "match": "^Avant de remplir le formulaire : «Vérifier sur GitHub» ouvre .*dépôt public.*compte GitHub.*ne transmet encore rien.*historique des modifications.*Ne saisissez pas de données personnelles"
+    },
+    {
+     "outcome": "#fb [data-fb-sent]",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "id": "OV2",
+   "stories": [
+    "US-053",
+    "US-067"
+   ],
+   "story": "From the overview, one click on a building block leads to its map with what the block measures (private #370, overview-to-answer path).",
+   "steps": [
+    {
+     "go": "#/?level=municipality"
+    },
+    {
+     "click": ".block[data-key='ext.privacy']"
+    },
+    {
+     "expect": "svg.chmap"
+    },
+    {
+     "outcome": "[data-map-what]",
+     "match": "Encrypted Client Hello \\(ECH\\).*Non accertato"
+    },
+    {
+     "outcome": "svg.chmap g.areas a"
     }
    ],
    "persona": "medien"

@@ -2,7 +2,9 @@
 // the form opens a prefilled issue in the public repository (form .github/ISSUE_TEMPLATE/feedback.yml);
 // a workflow moves it into the private repository (data/reported/inbox/) and removes the text from
 // the issue. Page, language, role, data date, the settings of the selectors and the evidence opened last go along, with links to
-// check it. Nothing is sent when the page loads.
+// check it. Nothing is sent when the page loads. The notice on publicity (GitHub account, public issue, edit
+// history, personal data) stands before the fields (private #369); opening GitHub shows no confirmation of
+// submission, because nothing is submitted until the sender submits the issue on GitHub.
 import { esc, store } from "./ui.js";
 import { LANG, t } from "./text.js";
 
@@ -83,12 +85,12 @@ export function render(asof) {   // asof: function returning the data date
   }
   box.innerHTML = `<details><summary>${esc(t("fb_title"))}</summary>
     <form class="fbf">
+      <p class="fbnote small" data-fb-notice>${esc(t("fb_note", { b: t("fb_send") }))}</p>
       <label>${esc(t("fb_kind"))} <select name="kind">${KINDS.map((k) => `<option value="${k}">${esc(t("fb_kind_" + k))}</option>`).join("")}</select></label>
+      <p class="fbnote small fbrep" data-fb-report-notice hidden>${esc(t("fb_note_report"))}</p>
       <label class="wide">${esc(t("fb_text"))}<textarea name="text" rows="4" maxlength="4000" required></textarea></label>
       <label class="wide">${esc(t("fb_source"))} <input name="source" type="text" maxlength="500" placeholder="https://…"></label>
       <p class="muted small fbctx"></p>
-      <p class="muted small">${esc(t("fb_note"))}</p>
-      <p class="muted small fbrep" hidden>${esc(t("fb_note_report"))}</p>
       <button type="submit">${esc(t("fb_send"))}</button>
     </form></details>`;
   const form = box.querySelector("form"), ctx = box.querySelector(".fbctx"), rep = box.querySelector(".fbrep");
