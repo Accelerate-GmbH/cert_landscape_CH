@@ -379,6 +379,14 @@
     {
      "outcome": "[data-provider-posture]",
      "match": "\\d"
+    },
+    {
+     "outcome": "[data-posture-src]",
+     "match": "^Messung der Hosts des Dienstes vom \\d{1,2}\\.\\d{1,2}\\.\\d{4}$"
+    },
+    {
+     "outcome": "[data-use-src]",
+     "match": "^Teilnahme gemäss Trust Registry, abgefragt am \\d{1,2}\\.\\d{1,2}\\.\\d{4}$"
     }
    ],
    "persona": "privat"
@@ -415,6 +423,10 @@
     },
     {
      "outcome": "table[data-uses] tr"
+    },
+    {
+     "outcome": "table[data-uses] tr",
+     "match": "Betrieb des Dienstes, \\d+ Hosts"
     }
    ],
    "persona": "privat"
@@ -439,6 +451,17 @@
     {
      "outcome": "[data-provider-customers] details:has(a[href='#/org/canton%3A1']) a[href='#/org/canton%3A1']",
      "match": "Kanton Zürich"
+    },
+    {
+     "outcome": "[data-prov-not-assessed]",
+     "match": "^Eigene Infrastruktur nicht bewertet"
+    },
+    {
+     "outcome": "[data-provider-customers] ~ [data-provider-posture]"
+    },
+    {
+     "outcome": "[data-prov-country]",
+     "match": "^Land: CH"
     }
    ],
    "persona": "beschaffung"
@@ -936,6 +959,38 @@
     }
    ],
    "persona": "gemeinde"
+  },
+  {
+   "id": "INF1",
+   "story": "On the page of a building block of the digital public infrastructure, the operation of each service and the evidence of its use are labelled and sourced separately (private #367).",
+   "steps": [
+    {
+     "go": "#/baustein/dpi.identity"
+    },
+    {
+     "expect": "[data-svc='vlei']"
+    },
+    {
+     "outcome": "[data-svc='vlei'] [data-svc-posture]",
+     "match": "^Betrieb des Dienstes \\(Lieferkette\\): .*\\d.* · Messung der Hosts des Dienstes vom \\d"
+    },
+    {
+     "outcome": "[data-svc='vlei'] [data-svc-use]",
+     "match": "^Nutzung \\(Mehrwert\\): .* · Nutzung aus den öffentlichen Quellen des Dienstes, abgerufen am \\d"
+    },
+    {
+     "outcome": "[data-svc='swiyu'] [data-svc-use]",
+     "match": " · Teilnahme gemäss Trust Registry, abgefragt am \\d"
+    },
+    {
+     "go": "#/baustein/dpi.authentication"
+    },
+    {
+     "outcome": "[data-svc='agov'] [data-svc-use]",
+     "match": "^Nutzung \\(Mehrwert\\): [^·]*$"
+    }
+   ],
+   "persona": "beschaffung"
   }
  ]
 }
