@@ -695,7 +695,8 @@ export default {
   "dpi.authentication": "Authentifizierung",
   "dpi.exchange": "Datenaustausch",
   "dpi.value": "Werteaustausch",
-  "apps.services": "Dienste"
+  "apps.services": "Dienste",
+  "apps.ai": "KI-Transparenz"
  },
  "block_what": {
   "net.registrar": "Anteil Domains bei einem Registrar in der Schweiz",
@@ -708,7 +709,8 @@ export default {
   "ext.mail": "Sechs Mail-Prüfungen von Serverstandort bis DMARC",
   "ext.privacy": "Encrypted Client Hello verbirgt die besuchte Adresse",
   "ext.contact": "security.txt mit Kontakt für Sicherheitsmeldungen",
-  "dpi.authentication": "Anteil erkannter Login-Anbieter aus der Schweiz"
+  "dpi.authentication": "Anteil erkannter Login-Anbieter aus der Schweiz",
+  "apps.ai": "Chatbots und Self-Service: ob KI eingesetzt wird, ob die Seite darauf hinweist, wer sie anbietet und betreibt (noch nicht gemessen)",
  },
  "levels": [
   [

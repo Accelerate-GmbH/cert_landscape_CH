@@ -658,6 +658,7 @@ export default {
   "ext.transport": "TLS, HSTS, PQC", "ext.mail": "Posta", "ext.privacy": "Sfera privata", "ext.contact": "Contatto di sicurezza",
   "dpi.identity": "Identità", "dpi.authentication": "Autenticazione", "dpi.exchange": "Scambio di dati", "dpi.value": "Scambio di valori",
   "apps.services": "Servizi",
+  "apps.ai": "Trasparenza dell’IA",
  },
  block_what: {
   "net.registrar": "Quota di domini presso un registrar in Svizzera",
@@ -671,6 +672,7 @@ export default {
   "ext.privacy": "Encrypted Client Hello nasconde l'indirizzo visitato",
   "ext.contact": "security.txt con un contatto per le segnalazioni di sicurezza",
   "dpi.authentication": "quota di fornitori di login rilevati provenienti dalla Svizzera",
+  "apps.ai": "Chatbot e self-service: se è impiegata l’IA, se la pagina lo indica, chi la fornisce e la gestisce (non ancora misurato)",
  },
  levels: [["federal", "Confederazione"], ["office", "Uffici"], ["canton", "Cantoni"], ["municipality", "Comuni"], ["organisation", "Servizi critici"], ["education", "Formazione"]],
  level_one: { federal: "Dipartimento", office: "Ufficio", canton: "Cantone", municipality: "Comune", organisation: "Organizzazione", education: "Istituto" },
