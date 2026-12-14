@@ -124,7 +124,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Since 2.14.0 (issue #403): SHA-256 fingerprint of the certificate found in Certificate Transparency; null where not recorded. R1."
+                    "description": "Since 2.14.0 (issue #403): SHA-256 fingerprint of the certificate found in Certificate Transparency; null where not recorded. Since 2.15.0, for a served host of source ctlogs without certificate record (and where the record holds only the precertificate): the SHA-256 of the presented certificate with the same issuer organisation, serial number and validity; null where none. R1."
                   },
                   "served": {
                     "anyOf": [
@@ -135,7 +135,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Since 2.14.0: whether a probed address presented the same certificate (equal SHA-256); null where sha256 is null or the host was not probed. R1."
+                    "description": "Since 2.14.0: whether a probed address presented the same certificate (equal SHA-256); null where sha256 is null or the host was not probed. Since 2.15.0 also false for a served host whose sha256 is null when every presented certificate differs from the Certificate Transparency certificate in issuer organisation, serial number or validity. R1."
                   },
                   "logged": {
                     "anyOf": [
@@ -146,7 +146,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Since 2.14.0: earliest SCT timestamp of the certificate's log entries as listed by the source (ctlogs.dev sightings), UTC; null where not stated. R1."
+                    "description": "Since 2.14.0: earliest SCT timestamp of the certificate's log entries as listed by the source (ctlogs.dev sightings), UTC; null where not stated (since 2.15.0 also for a served host whose certificate record was not requested). R1."
                   },
                   "log": {
                     "anyOf": [
@@ -191,7 +191,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Since 2.14.0: log ID (hexadecimal), entry index and log URL of the log entry with the earliest SCT timestamp; null where not stated. R1."
+                    "description": "Since 2.14.0: log ID (hexadecimal), entry index and log URL of the log entry with the earliest SCT timestamp; null where not stated (since 2.15.0 also for a served host whose certificate record was not requested). R1."
                   },
                   "fetched": {
                     "anyOf": [
