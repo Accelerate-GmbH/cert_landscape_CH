@@ -22,6 +22,17 @@ function chart(points, cfg) {
     <text class="val" x="${x(pts.length - 1)}" y="${y(last.overall) - 10}" text-anchor="middle">${fmt(last.overall)}</text></svg>`;
 }
 
+// change of the Certificate Transparency source between two points (history `source_change`, data contract
+// 2.14.0): a change of value can come from the changed source, not from the entity
+const SRC_NAME = { ctlogs: "ctlogs.dev", crtsh: "crt.sh", certspotter: "Cert Spotter" };
+export function sourceNote(p) {
+  const sc = p && p.source_change;
+  if (!sc) return "";
+  const txt = sc.to === "ctlogs" ? t("src_change_ctlogs", { m: monthName(p.month) })
+    : t("src_change", { m: monthName(p.month), from: SRC_NAME[sc.from] || sc.from, to: SRC_NAME[sc.to] || sc.to });
+  return `<p class="notice small" data-src-change>${esc(txt)}</p>`;
+}
+
 function table(points) {
   const cats = Object.keys(CATS);
   return `<div class="scroll"><table class="trendtab"><thead><tr><th>${esc(t("month"))}</th><th>${esc(t("overall"))}</th>
@@ -39,7 +50,7 @@ export function render(h, cfg) {
   else if (rated.length === 1) body = `<p>${dot(light(rated[0].overall, cfg))} <b>${fmt(rated[0].overall)}</b> · ${esc(t("trend_one", { m: monthName(rated[0].month) }))}</p>`;
   else {
     const first = rated[0], last = rated[rated.length - 1], d = Math.round((last.overall - first.overall) * 10) / 10;
-    body = `<p class="sub">${esc(t("change", { d: (d > 0 ? "+" : d < 0 ? "−" : "±") + fmt(Math.abs(d)), m: monthName(first.month) }))}</p>${chart(pts, cfg)}${table(pts)}`;
+    body = `<p class="sub">${esc(t("change", { d: (d > 0 ? "+" : d < 0 ? "−" : "±") + fmt(Math.abs(d)), m: monthName(first.month) }))}</p>${pts.map(sourceNote).join("")}${chart(pts, cfg)}${table(pts)}`;
   }
   const preds = (h.predecessors || []).map((p) => {
     const lp = (p.points || []).filter((x) => x.overall !== null && x.overall !== undefined).pop();

@@ -65,6 +65,53 @@
             "additionalProperties": {
               "$ref": "common.schema.json#/$defs/score"
             }
+          },
+          "ct_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ctlogs",
+                  "crtsh",
+                  "certspotter"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since 2.14.0: Certificate Transparency source of the point's run (family answering the most discovery queries per run.json ct_sources_used); null where unknown. R1."
+          },
+          "source_change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "enum": [
+                      "ctlogs",
+                      "crtsh",
+                      "certspotter"
+                    ]
+                  },
+                  "to": {
+                    "enum": [
+                      "ctlogs",
+                      "crtsh",
+                      "certspotter"
+                    ]
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since 2.14.0: change of the Certificate Transparency source against the entity's previous point; null where none or unknown. R1."
           }
         },
         "required": [
@@ -76,7 +123,9 @@
           "knockouts",
           "mail",
           "hosts",
-          "checks"
+          "checks",
+          "ct_source",
+          "source_change"
         ],
         "additionalProperties": false
       }
@@ -150,6 +199,53 @@
                   "additionalProperties": {
                     "$ref": "common.schema.json#/$defs/score"
                   }
+                },
+                "ct_source": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "ctlogs",
+                        "crtsh",
+                        "certspotter"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Since 2.14.0: Certificate Transparency source of the point's run (family answering the most discovery queries per run.json ct_sources_used); null where unknown. R1."
+                },
+                "source_change": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "enum": [
+                            "ctlogs",
+                            "crtsh",
+                            "certspotter"
+                          ]
+                        },
+                        "to": {
+                          "enum": [
+                            "ctlogs",
+                            "crtsh",
+                            "certspotter"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Since 2.14.0: change of the Certificate Transparency source against the entity's previous point; null where none or unknown. R1."
                 }
               },
               "required": [
@@ -161,7 +257,9 @@
                 "knockouts",
                 "mail",
                 "hosts",
-                "checks"
+                "checks",
+                "ct_source",
+                "source_change"
               ],
               "additionalProperties": false
             }

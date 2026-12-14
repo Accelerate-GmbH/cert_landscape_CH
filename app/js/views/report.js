@@ -6,6 +6,7 @@
 import * as data from "../data.js";
 import { LEVEL_ONE, LEVEL_DAT, CATS, LIGHT_WORD, checkName, checkText, monthName, t } from "../text.js";
 import { esc, fmt, light, dot } from "../ui.js";
+import { sourceNote } from "./trend.js";
 
 const date = (d) => (d || "").split("-").reverse().map(Number).join(".");
 const delta = (a, b) => (a === null || a === undefined || b === null || b === undefined ? null : Math.round((a - b) * 10) / 10);
@@ -71,6 +72,7 @@ export async function render(el, params, role) {
   const basis = prev
     ? `<p class="sub" data-rep-basis>${esc(t("rep_change_basis", { m0: monthName(prev.month), d0: date(prev.run), n0: hostsOf(prev), m1: monthName(cur.month), d1: date(cur.run), n1: hostsOf(cur) }))}</p>`
       + (prev.hosts !== cur.hosts ? `<p class="notice small" data-rep-hosts>${esc(t("rep_hosts_differ", { n0: hostsOf(prev), n1: hostsOf(cur) }))}</p>` : "")
+      + sourceNote(cur)
     : `<p class="sub" data-rep-basis>${esc(t("rep_first_assessment"))} ${esc(t("rep_hosts", { n: hostsOf(cur) }))} · ${esc(date(cur.run))}</p>`;
   const bmNote = `<p class="muted small" data-rep-bm>${esc(latest ? t("rep_bm_ref", { d: bmDate }) : t("rep_bm_archived", { d: bmDate, m: monthName(cur.month) }))}</p>`;
   const values = `${basis}<table class="deps rep"><thead><tr><th></th><td>${runHead(cur)}</td>${prev ? `<td>${runHead(prev)}</td><td>${esc(t("rep_delta"))}</td>` : ""}<td>${esc(t("rep_best_cur", { lv: LEVEL_DAT[d.kind] }))}</td></tr></thead><tbody>

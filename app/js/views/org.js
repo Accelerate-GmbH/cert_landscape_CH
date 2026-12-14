@@ -51,6 +51,8 @@ export async function render(el, params, role) {
   const ofLine = d.parent ? ` · ${esc(t("office_of"))} <a href="#/org/${encodeURIComponent(d.parent)}">${esc(parentName)}</a>`
     + (d.office ? ` · <a href="${esc(d.office.src)}" rel="noopener" title="${esc(t("office_src"))}">${esc(tx(d.office, "abbr"))}</a>` : "") : "";
   const kos = Object.fromEntries((d.hosts || []).filter((h) => h.knockout).map((h) => [h.host, h.knockout]));
+  // rating rules 0.2.0 (data contract 2.14.0): hosts without a served certificate do not count when not_counted is present
+  const counted = (d.posture || {}).not_counted ? false : undefined;
   // knock-outs by reason, in words (docs/RATING.md, Knock-outs)
   const koCount = {};
   Object.values(kos).forEach((r) => { const k = evid.koKind(r); koCount[k] = (koCount[k] || 0) + 1; });
@@ -323,7 +325,7 @@ export async function render(el, params, role) {
      ${d.ct_history ? `<section id="ctsec"><h2>${esc(t("ct_hist_title"))}</h2><p class="sub">${esc(t("ct_hist_sub"))}</p>
        <p><button class="link" id="ctload" aria-expanded="false">${esc(t("ct_hist_load"))}</button> · ${evid.ctAttr()}</p><div id="ctbody"></div></section>` : ""}`;
 
-  evid.wire(el, d.key, kos);
+  evid.wire(el, d.key, kos, counted);
   // hostname history (cthistory/<level>-<id>.json, data contract 2.13.0): loaded on request
   const ctb = el.querySelector("#ctload");
   if (ctb) ctb.addEventListener("click", async () => {
@@ -340,7 +342,7 @@ export async function render(el, params, role) {
     const v = hq.value.trim().toLowerCase();
     const tb = el.querySelector("#hostrows");
     tb.innerHTML = hostRows(v ? rated.filter((h) => h.host.includes(v)).slice(0, 50) : rated.slice(0, 10));
-    evid.wire(tb, d.key, kos);
+    evid.wire(tb, d.key, kos, counted);
   });
   // a next step opens the hosts that do not (fully) meet its check, from the evidence file
   el.querySelectorAll("[data-fail]").forEach((b) => b.addEventListener("click", async () => {
@@ -350,10 +352,10 @@ export async function render(el, params, role) {
     try { ev = (await data.evidence(d.key)).hosts || {}; } catch { /* no evidence file */ }
     const bad = rated.filter((h) => ((ev[h.host] || {}).chk || []).some((c) => ids.includes(c[0]) && (c[1] === "fail" || c[1] === "partial")));
     tb.innerHTML = hostRows(bad.slice(0, 100));
-    evid.wire(tb, d.key, kos);
+    evid.wire(tb, d.key, kos, counted);
     note.hidden = false;
     note.innerHTML = `${esc(t("src_filtered", { c: ids.map(checkName).join(", "), n: bad.length }))}${bad.length > 100 ? " " + esc(t("src_first", { n: 100 })) : ""} · <button class="link" id="hostreset">${esc(t("src_reset"))}</button>`;
-    note.querySelector("#hostreset").addEventListener("click", () => { tb.innerHTML = hostRows(rated.slice(0, 10)); evid.wire(tb, d.key, kos); note.hidden = true; });
+    note.querySelector("#hostreset").addEventListener("click", () => { tb.innerHTML = hostRows(rated.slice(0, 10)); evid.wire(tb, d.key, kos, counted); note.hidden = true; });
     el.querySelector("#hostsec").scrollIntoView();
   }));
   el.querySelectorAll("[data-jump]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); el.querySelector("#" + a.dataset.jump)?.scrollIntoView(); }));
@@ -364,7 +366,7 @@ export async function render(el, params, role) {
     panel.hidden = false;
     panel.innerHTML = `<p class="muted">${esc(t("loading"))}</p>`;
     panel.innerHTML = await blockDetail(x.dataset.blk);
-    evid.wire(panel, d.key, kos);
+    evid.wire(panel, d.key, kos, counted);
     panel.querySelectorAll("[data-export]").forEach((btn) => btn.addEventListener("click", () => {
       exp.run(btn.dataset.export, exportOf(x.dataset.blk), d.key, x.dataset.blk).catch(() => { btn.textContent = t("blk_export_fail"); });
     }));
@@ -375,7 +377,7 @@ export async function render(el, params, role) {
       try { ev = (await data.evidence(d.key)).hosts || {}; } catch { /* no evidence file */ }
       const bad = rated.filter((h) => ((ev[h.host] || {}).chk || []).some((k) => k[0] === c && (k[1] === "fail" || k[1] === "partial")));
       tb.innerHTML = hostRows(bad.slice(0, 50));
-      evid.wire(tb, d.key, kos);
+      evid.wire(tb, d.key, kos, counted);
       if (note) note.textContent = t("src_filtered", { c: checkName(c), n: bad.length });
       panel.querySelector("#bdhosts").scrollIntoView({ block: "start" });
     }));
