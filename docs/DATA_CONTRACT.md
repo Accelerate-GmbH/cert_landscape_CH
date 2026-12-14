@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.15.0)
+# Public data for the web app (schema 2, version 2.16.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -1113,7 +1113,18 @@ commercial register entries, which do not record shareholders; GLEIF records
 with the reporting exception `NON_CONSOLIDATING`, `NON_PUBLIC` or `NO_LEI`,
 or with a lapsed registration); GLEIF establishes the controlling company
 where it reports an ultimate parent, or the reporting exception
-`NATURAL_PERSONS` or `NO_KNOWN_PERSON`. `operator.country`,
+`NATURAL_PERSONS` or `NO_KNOWN_PERSON`. Since 2.16.0 (decision of Daniel
+Saeuberli, 14.12.2026, pipeline issue #381 criterion 3, variant C, pipeline
+docs/adr/ADR-041.md), an entry of `config/stack.toml` with
+`substantiated_by = "group_sources"` is substantiated through its control
+chain: a parent established by GLEIF, a commercial register, a federal
+enactment, a UK register chain ending at the statement «no registrable
+person or registrable relevant legal entity», or a parent or acquirer named
+in an SEC filing or a company publication (primary sources with exact link);
+its `country` is that of the uppermost company of the chain; `country_sources`
+lists the entry's sources followed by the links of the chain (`group_sources`
+other than `secondary`), and `country_checked` is the latest of their
+retrieval dates. `operator.country`,
 `operator.parent.country`, `parent_country` and `groups[].country` are
 `gleif`, each with the link of its record. In `ca_group` (since 2.11.0),
 `country`, `direct.parent.country` and `ultimate.parent.country` are
@@ -1126,7 +1137,9 @@ linked in its `url`, of type `source_type`).
 row of the same provider in `providers.json` (identified by `via[].provider`
 where present, else by name): the curated entry of a provider listed in
 `config/stack.toml` with `country` (`curated` or `assessment` as in that
-row), else `asn`. A country in `stack.ca` has the origin of the CA row of
+row), else `asn`. Since 2.16.0 the country of such a row is the `country`
+of that entry at publication (`tlsmap public`), not the value recorded at
+the measurement, so that it equals the provider row. A country in `stack.ca` has the origin of the CA row of
 the same name (`ccadb`, or `curated`/`assessment` under OC-1). `stack.host` and the country of `ips` in `evidence` are `asn`.
 The country in the values of `sov.dns` and `sov.hosting` is `asn`; in the
 value of `sov.ca` (`owner (CC)`) and `stack.root` it is `ccadb`, except for a
@@ -1235,6 +1248,28 @@ an unknown country is left out with its parentheses. The strings ` (??)`,
 published values. Implemented by `clean_value` in `src/tlsmap/public.py`;
 the rating is computed from the unpublished value before this step.
 
+**MV-5 (failed lookups and requests).** Since 2.16.0 (rating rules 0.3.0,
+pipeline docs/adr/ADR-041.md). The check status `fail` and the check values
+`none` and `MTA-STS absent` shall state an observation: a DNS answer with the
+response code NOERROR and no record of the queried type, or NXDOMAIN, or an
+HTTP response 404 or 410 (or content that is not the requested file). A
+lookup or request without such an answer (SERVFAIL, REFUSED, any other DNS
+response code, a query no resolver answered, a network failure, a timeout,
+a certificate error, HTTP 429 or any other HTTP status) shall be published
+as the check status `n/a`; the reason shall be stated in the evidence
+`chk[4]` of a host check and in the `value` of a mail check
+(`mail.detail[].checks[].value`), as text beginning `not assessed: `
+followed by the failed query or request (for example
+`not assessed: DNS query failed (CAA www.example.ch: SERVFAIL)`). The text
+after the prefix is informative; it is not an enumeration. Applies to the
+host checks `own.caa`, `own.sectxt`, `prv.ech` and to the mail checks
+`mail.spf`, `mail.dmarc`, `mail.tlsrpt`, `mail.transport` (and to all six
+mail checks of a domain whose MX query failed). Values measured before
+2.16.0 are not corrected: in batches measured earlier a `fail` of these
+checks can stand for a failed lookup or request. `no_data` `dns_error`
+(section «Closed enumerations») applies the same distinction to entities
+without a host in use.
+
 ## Closed enumerations
 
 Each enumeration is closed: `tlsmap public` shall emit no other value, and a
@@ -1247,7 +1282,8 @@ values are kept as emitted (they are identifiers, not text).
 | | `shared` | only domains shared with the canton or other municipalities |
 | | `ct_error` | the Certificate Transparency query failed for every domain |
 | | `no_certs` | no current certificate in Certificate Transparency |
-| | `not_resolving` | certificates exist, but no name resolves in DNS |
+| | `not_resolving` | certificates exist, but no name resolves in DNS (every name answered NXDOMAIN, or NOERROR without address) |
+| | `dns_error` | (since 2.16.0) certificates exist, no name is in use, and the address query of at least one name had no definitive answer (SERVFAIL, REFUSED, no resolver answered; MV-5) |
 | | `not_assessed` | names in use, but no check could be made |
 | | `null` | the entity has a value (`posture.overall` not `null`) |
 | Check status (evidence `chk[1]`, mail detail `status`) | `pass`, `partial`, `fail`, `n/a` | docs/RATING.md |
@@ -1778,3 +1814,5 @@ ID-11 on the output and `file_stem`.
 | 2026-12-14 | `evidence`; `entities` (`posture.not_counted`, `hosts[].deployment`, `mail.detail[].mx[].port`, `.protocol`); `history` (`ct_source`, `source_change`); `rss`; «Closed enumerations»; «Numbers»; «Dates and times» | Explicit deployment status per certificate observation (issue #403): evidence host members `deployment` (`served`, `ct_only`, `not_probed`) and `observations` (per probed address: port 443, protocol `tls`, time, certificate presented, SHA-256); `cert` members `sha256`, `served`, `logged` (earliest SCT timestamp), `log` (log ID, entry index, log URL) and `fetched` (retrieval time); port 25 and protocol `smtp-starttls` of the SMTP greetings. Rating rules 0.2.0 (decision of Daniel Saeuberli, 14.12.2026; pipeline docs/adr/ADR-040.md): `posture.not_counted`. Change of the Certificate Transparency source marked per history point (`ct_source`, `source_change`; decision of Daniel Saeuberli, 14.12.2026) and in the RSS item. The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.14.0 |
 | 2026-12-14 | `evidence` (`cert.sha256`, `cert.served`, `cert.logged`, `cert.log`) | Certificate records of ctlogs.dev only for certificates of hosts without a served certificate (decision of Daniel Saeuberli, 14.12.2026; pipeline docs/adr/ADR-039.md amendment 1, CTL-8, CTL-8a): for a served host with `src` `ctlogs` without certificate record, `sha256` is the SHA-256 of the presented certificate equal to the Certificate Transparency certificate by issuer organisation, serial number and validity (else `null`), `served` `false` also where `sha256` is `null` and every presented certificate differs, `logged` and `log` `null`; where the record holds only the precertificate, `sha256` from the equal presented certificate. Hosts with `deployment` `ct_only` or `not_probed` unchanged. Nullability of the members unchanged | normative | 2.15.0 |
 | 2026-12-14 | «Measures per building block»; «Closed enumerations» (`m` in `entities/*.json` `layers`) | For `checks`, `n` is the number of assessed check results (pairs of rated host and listed check with status `pass`, `partial` or `fail`), not the number of hosts, and `v` = 100 × (pass + ½ × partial) / `n`, as `tlsmap public` (`public.block_value`, `public._share`) computes it; the text described a share of hosts (decision of Daniel Saeuberli, 14.12.2026: «fix inconsistencies») | clarification | 2.15.0 |
+| 2026-12-14 | «Missing and unknown values» MV-5 (new); «Closed enumerations» (`no_data`) | A failed lookup or request is published as check status `n/a` with the reason in evidence `chk[4]` or mail `value`, prefix `not assessed: `; `fail`, `none` and `MTA-STS absent` state observations only (rating rules 0.3.0, decision of Daniel Saeuberli, 14.12.2026, pipeline docs/adr/ADR-041.md; issue #163, EXTERNAL_SERVICES DF-06, DF-07, DF-09, DF-11). `no_data` value `dns_error`; `not_resolving` restricted to names whose absence is established | normative (addition to a closed enumeration; semantics of `fail`) | 2.16.0 |
+| 2026-12-14 | «Origin of country values» OC-1, OC-2 | Provider countries substantiated through the control chain (`substantiated_by = "group_sources"` in `config/stack.toml`; decision of Daniel Saeuberli, 14.12.2026, pipeline issue #381 criterion 3, variant C, pipeline docs/adr/ADR-041.md): `country_origin` `curated`, `country_sources` extended by the chain links, `country_checked` the latest retrieval date; dependency countries of listed providers are the curated country at publication | normative (semantics of `curated`; no schema change) | 2.16.0 |

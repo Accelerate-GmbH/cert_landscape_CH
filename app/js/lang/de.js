@@ -433,6 +433,7 @@ export default {
   "nr_ct_error": "die Abfrage bei Certificate Transparency ist gescheitert",
   "nr_no_certs": "kein gültiges Zertifikat in Certificate Transparency gefunden",
   "nr_not_resolving": "Zertifikate vorhanden, aber kein Name löst im DNS auf",
+  "nr_dns_error": "Zertifikate vorhanden, kein Name in Gebrauch, und die DNS-Abfrage mindestens eines Namens ist fehlgeschlagen",
   "nr_not_assessed": "Namen in Gebrauch, aber keine Prüfung möglich",
   "reg_count_swiyu": "{n} Teilnehmende der Trust Registry",
   "office_of": "Teil von",
@@ -727,7 +728,7 @@ export default {
   },
   "ext": {
    "name": "Erweiterte Dienste",
-   "hint": "Transportsicherheit, Mail, Privatsphäre, Sicherheitskontakt"
+   "hint": "Transportsicherheit, Mail, ECH-Konfiguration im DNS, Sicherheitskontakt"
   },
   "trust": {
    "name": "Vertrauensinfrastruktur",
@@ -764,7 +765,7 @@ export default {
   "trust.timestamp": "Zeitstempel",
   "ext.transport": "TLS, HSTS, PQC",
   "ext.mail": "Mail",
-  "ext.privacy": "Privatsphäre",
+  "ext.privacy": "ECH-Konfiguration im DNS",
   "ext.contact": "Sicherheitskontakt",
   "dpi.identity": "Identität",
   "dpi.authentication": "Authentifizierung",

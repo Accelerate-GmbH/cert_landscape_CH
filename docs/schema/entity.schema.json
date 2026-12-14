@@ -809,6 +809,7 @@
         "ct_error",
         "no_certs",
         "not_resolving",
+        "dns_error",
         "not_assessed",
         null
       ]
@@ -1739,6 +1740,7 @@
               "ct_error",
               "no_certs",
               "not_resolving",
+              "dns_error",
               "not_assessed"
             ]
           }
