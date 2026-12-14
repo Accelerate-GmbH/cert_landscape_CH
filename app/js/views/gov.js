@@ -60,7 +60,12 @@ export async function render(el, params) {
   const only = params.blk && BLOCKS[params.blk] ? params.blk : "";
   const cantons = [...new Set(g.laws.filter((l) => l.level === "canton").map((l) => l.canton))].sort();
   const kt = cantons.includes(params.canton) ? params.canton : "";
-  const laws = g.laws.filter((l) => (!only || l.blocks.includes(only)) && (l.level !== "canton" || !kt || l.canton === kt));
+  // jurisdiction (private #368): all, the Confederation only, or one canton together with federal law
+  const fedOnly = !kt && params.jur === "federal";
+  const laws = g.laws.filter((l) => (!only || l.blocks.includes(only)) && (l.level !== "canton" ? true : !fedOnly && (!kt || l.canton === kt)));
+  // tasks: the building blocks named by at least one provision, in the order of the text file
+  const named = new Set(g.laws.flatMap((l) => l.provisions.flatMap((p) => p.blocks)));
+  const tasks = Object.keys(BLOCKS).filter((b) => named.has(b));
   const fed = laws.filter((l) => l.level !== "canton"), can = laws.filter((l) => l.level === "canton");
   const qs = (o) => "#/governance?" + new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
   const one = (l) => `<section class="law" id="law-${esc(l.id)}">
@@ -74,7 +79,7 @@ export async function render(el, params) {
   const ALL = ["ZH", "BE", "LU", "UR", "SZ", "OW", "NW", "GL", "ZG", "FR", "SO", "BS", "BL", "SH", "AR", "AI", "SG", "GR", "AG", "TG", "TI", "VD", "VS", "NE", "GE", "JU"];
   const fedAll = g.laws.filter((l) => l.level !== "canton");
   const missing = ALL.filter((c) => !cantons.includes(c));
-  const levels = only || kt ? "" : `<figure class="levels" aria-label="${esc(t("lvl_title"))}">
+  const levels = only || kt || fedOnly ? "" : `<figure class="levels" aria-label="${esc(t("lvl_title"))}">
     <div class="lv"><div class="lvh">${esc(t("lvl_bund"))}</div>
       <div class="chips">${fedAll.map((l) => `<a class="chip" href="#/governance/${encodeURIComponent(l.id)}">${esc(lawText(l, "abbr"))}</a>`).join("")}</div></div>
     <div class="lvarrow" aria-hidden="true">↓</div>
@@ -87,9 +92,12 @@ export async function render(el, params) {
     <figcaption class="muted small">${esc(t("lvl_caption"))}</figcaption></figure>`;
   el.innerHTML = `<section class="lead"><h1>${esc(t("gov_h1"))}</h1>
       <p>${esc(t("gov_intro"))}</p>
-      ${only ? `<p>${esc(t("gov_filtered", { b: BLOCKS[only] }))} · <a href="${qs({ canton: kt })}">${esc(t("gov_show_all"))}</a></p>` : ""}
-      ${cantons.length ? `<p><label>${esc(t("gov_canton"))} <select id="govkt"><option value="">${esc(t("gov_all_cantons"))}</option>
-        ${cantons.map((c) => `<option${c === kt ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></p>` : ""}
+      ${only ? `<p>${esc(t("gov_filtered", { b: BLOCKS[only] }))} · <a href="${qs({ canton: kt, jur: fedOnly ? "federal" : "" })}">${esc(t("gov_show_all"))}</a></p>` : ""}
+      <div class="filters" data-gov-filters><label>${esc(t("gov_task"))} <select id="govblk"><option value="">${esc(t("gov_task_all"))}</option>
+        ${tasks.map((b) => `<option value="${esc(b)}"${b === only ? " selected" : ""}>${esc(BLOCKS[b] || b)}</option>`).join("")}</select></label>
+      <label>${esc(t("gov_jur"))} <select id="govjur"><option value="">${esc(t("gov_jur_all"))}</option><option value="federal"${fedOnly ? " selected" : ""}>${esc(t("gov_jur_fed"))}</option>
+        ${cantons.map((c) => `<option value="${esc(c)}"${c === kt ? " selected" : ""}>${esc(t("gov_jur_kt", { c }))}</option>`).join("")}</select></label></div>
+      <p class="muted small" data-gov-kind>${esc(t("gov_kind_note"))}</p>
       <p class="muted small">${esc(t("checked_on", { d: date(g.checked) }))} · ${esc(t("gov_de_only"))}</p></section>
     ${levels}
     ${fed.length ? `<h2 class="lvl">${esc(t("gov_federal"))}</h2>${fed.map(one).join("")}` : ""}
@@ -100,6 +108,8 @@ export async function render(el, params) {
           return `<details class="kt-group"><summary><span class="kt">${esc(c)}</span> ${ls.map((l) => esc(ktAbbr(l))).join(", ")}
             <span class="muted small">· ${esc(t("gov_acts", { n: ls.length }))}</span></summary>${ls.map(one).join("")}</details>`; }).join("")}` : ""}
     ${laws.length ? "" : `<p class="muted">${esc(t("gov_none"))}</p>`}`;
-  el.querySelector("#govkt")?.addEventListener("change", (ev) => { location.hash = qs({ blk: only, canton: ev.target.value }); });
+  el.querySelector("#govjur")?.addEventListener("change", (ev) => { const v = ev.target.value;
+    location.hash = qs({ blk: only, canton: v === "federal" ? "" : v, jur: v === "federal" ? "federal" : "" }); });
+  el.querySelector("#govblk")?.addEventListener("change", (ev) => { location.hash = qs({ blk: ev.target.value, canton: kt, jur: fedOnly ? "federal" : "" }); });
   if (params.law) document.getElementById("law-" + params.law)?.scrollIntoView();
 }

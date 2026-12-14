@@ -548,6 +548,14 @@
     {
      "outcome": "table.basics td.num",
      "match": "\\d"
+    },
+    {
+     "outcome": "[data-worked]",
+     "match": "0[.,]3 × 33 \\+ 0[.,]3 × 38 \\+ 0[.,]3 × 100 \\+ 0[.,]1 × 0 = 51[.,]3, \\S+ 51"
+    },
+    {
+     "outcome": "[data-agg]",
+     "match": "\\b3\\b"
     }
    ],
    "persona": "fach"
@@ -991,6 +999,63 @@
     }
    ],
    "persona": "beschaffung"
+  },
+  {
+   "id": "GOV1",
+   "story": "I want to filter the legal bases by task (building block) and jurisdiction, and see whether each act is in force (private #368).",
+   "steps": [
+    {
+     "go": "#/governance"
+    },
+    {
+     "expect": "[data-gov-filters]"
+    },
+    {
+     "outcome": "#govblk",
+     "match": "swiyu"
+    },
+    {
+     "outcome": "#govjur",
+     "match": "nur Bund"
+    },
+    {
+     "outcome": "[data-gov-kind]",
+     "match": "Erlasse"
+    },
+    {
+     "go": "#/governance?jur=federal"
+    },
+    {
+     "outcome": "section.law"
+    },
+    {
+     "outcome": "section.law h2 .kt",
+     "absent": true
+    },
+    {
+     "outcome": "details.kt-group",
+     "absent": true
+    },
+    {
+     "go": "#/governance?canton=ZH"
+    },
+    {
+     "outcome": "section.law h2 .kt",
+     "match": "^ZH$"
+    },
+    {
+     "go": "#/governance?blk=trust.swiyu&jur=federal"
+    },
+    {
+     "outcome": "section.law h2",
+     "match": "BGEID"
+    },
+    {
+     "outcome": "section.law .badge",
+     "match": "angenommen|in Kraft"
+    }
+   ],
+   "persona": "kanton"
   }
  ]
 }
