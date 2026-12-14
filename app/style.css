@@ -22,6 +22,9 @@ h2 { font-size: 17px; margin: 28px 0 10px; }
 .sub { color: var(--text-2); margin: 6px 0; }
 
 .top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+/* on a narrow screen the wrapped header takes about half of the height (371 of 664 px, iPhone 13): it scrolls
+   with the page there, so that a drill-down target is not hidden below it (ui.js reveal) */
+@media (max-width: 760px) { .top { position: static; } }
 /* publisher logo before the title, links to accelerate.swiss (served from the site, no third-party request) */
 .brandlogo { display: inline-flex; align-items: center; padding-right: 14px; border-right: 1px solid var(--line); }
 .brandlogo img { display: block; height: 28px; width: auto; }
@@ -336,3 +339,11 @@ table.reg[data-regtable] td:nth-child(8) { min-width: 180px; }
 .fbbtn:hover, .fbbtn:focus-visible { filter: brightness(1.1); }
 @media print { .fbbtn, .fb { display: none !important; } }
 .notice { border-left: 4px solid var(--bad); padding: .6em .9em; }
+/* drill-down target (ui.js reveal): marked briefly; a focus set by the page shows no outline after a pointer click */
+.drill-hit { animation: drillhit 1.8s ease-out; }
+@keyframes drillhit { from { box-shadow: 0 0 0 3px var(--accent); } to { box-shadow: 0 0 0 3px transparent; } }
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+@media (prefers-reduced-motion: reduce) { .drill-hit { animation: none; } }
+.crumbs { font-size: 13px; color: var(--text-2); margin: 0 0 6px; }
+.crumbs a { color: var(--accent); }
+.ents li.me { background: var(--accent-soft); border-radius: 4px; }

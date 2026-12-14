@@ -44,14 +44,16 @@ function customers(p, params, dir, meta, names, cfg, route, um) {
     if (params.kt) ks = ks.filter((k) => (names[k] || [])[1] === params.kt);
     if (!ks.length) return "";
     ks.sort((a, b) => ((names[a] || [a])[0]).localeCompare((names[b] || [b])[0]));
-    return `<details${ks.length <= 30 ? " open" : ""}><summary><b>${esc(fname(f))}</b> · ${ks.length} ${esc(LEVEL_MANY[level])}
+    // the function the page was opened for (fn) and the one holding the entity it was opened from (org) are open
+    const open = ks.length <= 30 || f === params.fn || ks.includes(params.org);
+    return `<details${open ? " open" : ""} data-fn="${esc(f)}"><summary><b>${esc(fname(f))}</b> · ${ks.length} ${esc(LEVEL_MANY[level])}
       <span class="muted small">· ${esc(fnInfo(f, dir.functions))}</span></summary>${fnDetail(f, dir.functions)}
-      <ul class="ents val">${ks.map((k) => `<li>${val(k)} <a href="#/org/${encodeURIComponent(k)}">${esc((names[k] || [k])[0])}</a>${(names[k] || [])[1] && level === "municipality" ? ` <span class="muted small">${esc(names[k][1])}</span>` : ""}</li>`).join("")}</ul></details>`;
+      <ul class="ents val">${ks.map((k) => `<li${k === params.org ? ' class="me" data-from-org aria-current="true"' : ""}>${val(k)} <a href="#/org/${encodeURIComponent(k)}">${esc((names[k] || [k])[0])}</a>${(names[k] || [])[1] && level === "municipality" ? ` <span class="muted small">${esc(names[k][1])}</span>` : ""}</li>`).join("")}</ul></details>`;
   }).join("");
   const cantons = !["municipality", "organisation", "education"].includes(level) ? [] : [...new Set(Object.values(p.entities || {}).flat().filter((k) => k.startsWith(level + ":")).map((k) => (names[k] || [])[1]).filter(Boolean))].sort();
-  return { level, html: `<section data-provider-customers><h2>${esc(t("who_depends"))}</h2>${um ? `<div class="tabs">${["", ...fns].map((f) => `<a class="tab${f === (params.fn || "") ? " on" : ""}" href="${hash(route, { level, fn: f })}">${esc(f ? fname(f) : t("um_all"))}</a>`).join("")}</div>${um.html}` : ""}
+  return { level, html: `<section data-provider-customers><h2>${esc(t("who_depends"))}</h2>${um ? `<div class="tabs">${["", ...fns].map((f) => `<a class="tab${f === (params.fn || "") ? " on" : ""}" href="${hash(route, { level, fn: f, org: params.org, to: "cust" })}">${esc(f ? fname(f) : t("um_all"))}</a>`).join("")}</div>${um.html}` : ""}
     <p class="muted small">${esc(t("cust_value_note"))}</p>${counts}
-    <div class="tabs">${used.map(([k, nm]) => `<a class="tab${k === level ? " on" : ""}" href="${hash(route, { level: k, fn: params.fn })}">${esc(nm)}</a>`).join("")}</div>
+    <div class="tabs">${used.map(([k, nm]) => `<a class="tab${k === level ? " on" : ""}" href="${hash(route, { level: k, fn: params.fn, org: params.org, to: "cust" })}">${esc(nm)}</a>`).join("")}</div>
     ${cantons.length > 1 ? `<div class="filters"><label>${esc(t("canton"))} <select data-f="kt"><option value="">${esc(t("all"))}</option>${cantons.map((c) => `<option${c === params.kt ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>` : ""}
     ${lists || `<p class="muted">–</p>`}<p class="muted small">${esc(t("deps_note"))}</p></section>` };
 }
@@ -142,7 +144,9 @@ export async function render(el, params, kind) {
   const backBlk = main && main.blocks.find((b) => !own(b));
   const back = main ? (backBlk ? `<a href="#/baustein/${encodeURIComponent(backBlk)}">← ${esc(BLOCKS[backBlk] || backBlk)}</a>` : `<a href="#/">← ${esc(t("overview"))}</a>`)
     : `<a href="${hash("abhaengigkeiten", { level: cust ? cust.level : "municipality" })}">← ${esc(t("deps_title"))}</a>`;
-  el.innerHTML = `<section class="lead org"><div class="kind">${esc(svcs.length ? t("svc_kind") : t("kind_" + p.kind) || p.kind)}</div>
+  const from = params.org && names[params.org] ? `<nav class="crumbs" data-crumbs aria-label="${esc(t("crumbs_label"))}"><a href="#/org/${encodeURIComponent(params.org)}">${esc(names[params.org][0])}</a>
+      › <span aria-current="page">${esc(title)}</span></nav>` : "";
+  el.innerHTML = `<section class="lead org">${from}<div class="kind">${esc(svcs.length ? t("svc_kind") : t("kind_" + p.kind) || p.kind)}</div>
       <h1>${esc(title)} ${p ? cc(p.country) : ""}</h1>${svcs.length ? "" : country}${op}<p>${back}</p>${swyReg ? "" : envTabs}</section>
     ${svcs.length ? `<section data-service><h2>${esc(t("svc_about"))}</h2>${desc}</section>` : ""}
     ${svcs.length ? "" : cust ? cust.html : ""}
@@ -156,5 +160,7 @@ export async function render(el, params, kind) {
   bindRegTables(el);
   evid.wire(el, null);
   const sel = el.querySelector("[data-f=kt]");
-  if (sel) sel.addEventListener("change", () => { location.hash = hash(route, { level: cust.level, kt: sel.value, fn: params.fn }); });
+  if (sel) sel.addEventListener("change", () => { location.hash = hash(route, { level: cust.level, kt: sel.value, fn: params.fn, org: params.org, to: "cust" }); });
+  // a tab or filter of the customers keeps them in view (drill-down target, main.js)
+  return params.to === "cust" ? el.querySelector("[data-provider-customers]") : null;
 }

@@ -73,8 +73,8 @@ export async function renderList(el, params) {
   const lead = top && top.exact ? t("cluster_lead", { name: top.name, n: top.n, total, p: pctText(top.n, total), lv: LEVEL_DAT[level], f: f ? fname(f) : t("any_function") }) : "";
 
   const line = (r, i) => {
-    const link = r.id ? `<a href="${hash("anbieter/" + encodeURIComponent(r.id), { level })}">${esc(r.name)}</a>` : esc(r.name);
-    const fns = byGroup ? r.members.map((m) => (m.id ? `<a href="${hash("anbieter/" + encodeURIComponent(m.id), { level })}">${esc(m.name)}</a>` : esc(m.name))).join(", ")
+    const link = r.id ? `<a href="${hash("anbieter/" + encodeURIComponent(r.id), { level, fn: f })}">${esc(r.name)}</a>` : esc(r.name);
+    const fns = byGroup ? r.members.map((m) => (m.id ? `<a href="${hash("anbieter/" + encodeURIComponent(m.id), { level, fn: f })}">${esc(m.name)}</a>` : esc(m.name))).join(", ")
       : FUNCS.filter((x) => (r.counts[level] || {})[x]).map((x) => `<span class="fn${x === f ? " on" : ""}">${esc(fname(x))} ${(r.counts[level] || {})[x]}</span>`).join(" ");
     return `<tr><td class="rk">${i + 1}</td><td>${link} ${cc(r.country)}${!byGroup && r.parent ? `<div class="small muted">${esc(r.parent)}</div>` : ""}</td>
       <td class="num">${r.exact ? `<b>${r.n}</b> <span class="muted small">${pctText(r.n, total)} %</span><div class="share"><span style="width:${pct(r.n, total)}%"></span></div>` : `<span class="muted small" data-union="unavailable">${esc(t("union_unavailable"))}</span>`}</td>

@@ -2,7 +2,7 @@
 // the weakest checks as next steps, dependencies and the weakest services.
 import * as data from "../data.js";
 import { LAYERS, BLOCKS, BLOCK_WHAT, LEVEL_ONE, LEVEL_MANY, LEVEL_DAT, APPS, CATS, WHY, checkName, checkText, t, tx } from "../text.js";
-import { esc, fmt, light, dot, bar, cc, uidRef, store, HOME_KEY, LIGHT_WORD } from "../ui.js";
+import { esc, fmt, light, dot, bar, cc, uidRef, store, HOME_KEY, LIGHT_WORD, pushRoute, replaceRoute, reveal } from "../ui.js";
 import * as trend from "./trend.js";
 import * as evid from "./evidence.js";
 import * as exp from "../export.js";
@@ -58,6 +58,11 @@ export async function render(el, params, role) {
   Object.values(kos).forEach((r) => { const k = evid.koKind(r); koCount[k] = (koCount[k] || 0) + 1; });
   const koSplit = Object.keys(koCount).length ? ` (${Object.entries(koCount).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${esc(t("ko_short_" + k))}`).join(", ")})` : "";
   const provId = new Map((dir ? dir.rows : []).map((r) => [r.name, r.id]));
+  // addresses of the drill-downs of this page (#/org/<key>?blk=<block>&fail=<checks>&to=<section>), and of a
+  // provider opened from it: at the level of this entity, with the function and this entity marked
+  const qs = (q) => new URLSearchParams(Object.entries(q).filter(([, v]) => v)).toString();
+  const here = (q = {}) => `#/org/${encodeURIComponent(d.key)}${qs(q) ? "?" + qs(q) : ""}`;
+  const provHref = (id, fn) => `#/anbieter/${encodeURIComponent(id)}?${qs({ level: d.kind, fn, org: d.key })}`;
   const cfg = meta.cfg, B = bm[d.kind] || {};
   const p = d.posture || {};
   const home = store.get(HOME_KEY) === d.key;
@@ -113,7 +118,7 @@ export async function render(el, params, role) {
     + (u.env && u.env !== "prod" ? " · " + t("env_" + u.env) : "");
   // drill-down: a building block leads to the hosts that fail its checks, to the
   // mail values per domain, or to the dependencies it is measured from
-  const drillAttr = (b, k) => `data-blk="${esc(k)}" role="button" tabindex="0" aria-controls="blkdetail"`;
+  const drillAttr = (b, k) => `data-blk="${esc(k)}" role="button" tabindex="0" aria-controls="blkdetail" aria-expanded="false"`;
   // the layer model with the entity's own values and the benchmark
   const layers = ORDER.map((lid) => {
     const L = meta.model.layer.find((x) => x.id === lid);
@@ -160,15 +165,17 @@ export async function render(el, params, role) {
     const v = (dep.via || []).find((x) => x.part === part && x.name === name);
     return v ? v.ev.map(([k, where, what]) => `${PROOF[k] || k}: ${where} → ${what}`).join("; ") : "";
   };
-  const depRow = (label, arr, withN, part) => (arr && arr.length ? `<tr><th>${esc(label)}</th><td>${arr.slice(0, 6).map((x) => {
+  const depRow = (label, arr, withN, part, fn = part) => (arr && arr.length ? `<tr><th>${esc(label)}</th><td>${arr.slice(0, 6).map((x) => {
     const pr = part ? proof(part, x[0]) : "";
     const v = part && (dep.via || []).find((y) => y.part === part && y.name === x[0]);
     const id = v ? v.provider : provId.get(x[0]);
-    const nm = id ? `<a href="#/anbieter/${encodeURIComponent(id)}">${esc(x[0])}</a>` : esc(x[0]);
+    const nm = id ? `<a href="${provHref(id, fn)}">${esc(x[0])}</a>` : esc(x[0]);
     return `<span${pr ? ` class="proof" title="${esc(pr)}"` : ""}>${nm}</span> ${cc(x[1])}${withN && x[2] ? ` <span class="muted">${x[2]}</span>` : ""}`;
   }).join("<br>")}</td></tr>` : "");
-  const deps = `<table class="deps"><tbody>${depRow(t("dep_mail"), dep.mail, false, "mail")}${depRow(t("dep_send"), dep.send, false, "send")}${depRow(t("dep_saas"), dep.saas, false, "saas")}
-    ${depRow(t("dep_idp"), dep.idp, false, "idp")}${depRow(t("dep_cloud"), dep.cloud, true, "cloud")}</tbody></table>
+  // certification authorities from the certificates of the hosts (entity «stack», ca: [[name, country, n_hosts], …])
+  const stack = d.stack || {};
+  const deps = `<table class="deps" data-deps><tbody>${depRow(t("dep_mail"), dep.mail, false, "mail")}${depRow(t("dep_send"), dep.send, false, "send")}${depRow(t("dep_saas"), dep.saas, false, "saas")}
+    ${depRow(t("dep_idp"), dep.idp, false, "idp")}${depRow(t("dep_cloud"), dep.cloud, true, "cloud")}${depRow(t("fn_ca"), stack.ca, true, null, "ca")}</tbody></table>
     <p class="muted small">${esc(t("deps_org_note"))}</p>`;
 
   // services × functions (entity "services"): per service the provider of each basic function
@@ -277,7 +284,14 @@ export async function render(el, params, role) {
       let ev = {};
       try { ev = (await data.evidence(d.key)).hosts || {}; } catch { /* no evidence file */ }
       const bad = rated.filter((h) => ((ev[h.host] || {}).chk || []).some((c) => b.checks.includes(c[0]) && (c[1] === "fail" || c[1] === "partial")));
-      parts = sec(t("blk_sec_checks"), `<div class="bd-cards">${cards}</div>`)
+      // «Certificate and CA»: the certification authorities issuing the certificates of the hosts, each leading to its page
+      const caCard = ([name, c, n]) => { const id = provId.get(name);
+        return `<div class="bd-card"><b>${id ? `<a href="${provHref(id, "ca")}">${esc(name)}</a>` : esc(name)}</b> ${cc(c)}
+          ${n ? `<div class="muted small">${esc(t("blk_n_hosts", { n }))}</div>` : ""}${id ? `<div class="bd-act"><a href="${provHref(id, "ca")}">${esc(t("blk_provider_page"))}</a></div>` : ""}</div>`; };
+      const caSec = key === "net.cert" && (stack.ca || []).length ? sec(t("blk_sec_ca"), `<div class="bd-cards" data-ca-list>${stack.ca.map(caCard).join("")}</div>
+          ${(stack.root || []).length ? `<p class="muted small">${esc(t("blk_ca_roots"))}: ${stack.root.map(([o, n]) => `${esc(o)} ${esc(t("blk_n_hosts", { n }))}`).join(" · ")}</p>` : ""}
+          <p class="muted small">${esc(t("blk_ca_note"))}</p>`, "bdca") : "";
+      parts = sec(t("blk_sec_checks"), `<div class="bd-cards">${cards}</div>`) + caSec
         + sec(t("blk_sec_ev"), `<p class="muted small" id="bdnote">${esc(t("blk_hosts", { n: bad.length }))}</p>${bad.length
           ? `<table class="hosts"><tbody id="bdrows">${hostRows(bad.slice(0, 50))}</tbody></table>${bad.length > 50 ? `<p class="muted small">${esc(t("src_first", { n: 50 }))}</p>` : ""}`
           : `<p>${esc(t("blk_all_ok"))}</p><table class="hosts"><tbody id="bdrows"></tbody></table>`}`, "bdhosts");
@@ -304,10 +318,10 @@ export async function render(el, params, role) {
         const id = via ? via.provider : provId.get(x[0]);
         const ev = via ? via.ev.map(([k, where, what]) => { const u = verify(k, where);
           return `<li><span class="muted">${esc(PROOF[k] || k)}</span> <span class="mono">${esc(where)}</span> → <span class="mono">${esc(what)}</span>${u ? ` · <a href="${esc(u)}" rel="noopener noreferrer">${esc(t("ev_check"))}</a>` : ""}</li>`; }).join("") : "";
-        return `<div class="bd-card"><b>${id ? `<a href="#/anbieter/${encodeURIComponent(id)}">${esc(x[0])}</a>` : esc(x[0])}</b> ${cc(x[1])}
+        return `<div class="bd-card"><b>${id ? `<a href="${provHref(id, part)}">${esc(x[0])}</a>` : esc(x[0])}</b> ${cc(x[1])}
           ${part === "cloud" && x[2] ? `<div class="muted small">${esc(t("blk_n_hosts", { n: x[2] }))}</div>` : ""}
           ${ev ? `<div class="muted small">${esc(t("blk_recognised"))}</div><ul class="bd-ev">${ev}</ul>` : part === "cloud" ? `<div class="muted small">${esc(t("blk_cloud_ev"))}</div>` : ""}
-          ${id ? `<div class="bd-act"><a href="#/anbieter/${encodeURIComponent(id)}">${esc(t("blk_provider_page"))}</a></div>` : ""}</div>`;
+          ${id ? `<div class="bd-act"><a href="${provHref(id, part)}">${esc(t("blk_provider_page"))}</a></div>` : ""}</div>`;
       }).join("");
       parts = sec(t("blk_sec_prov"), cards ? `<div class="bd-cards">${cards}</div>` : `<p class="muted">${esc(t("blk_none_found"))}</p>`)
         + (part === "cloud" && rated.length ? sec(t("blk_cloud_hosts"), `<table class="hosts"><tbody id="bdrows">${hostRows(rated.slice(0, 50))}</tbody></table>`, "bdhosts") : "");
@@ -352,9 +366,9 @@ export async function render(el, params, role) {
     evid.wire(tb, d.key, kos, counted);
   });
   // a next step opens the hosts that do not (fully) meet its check, from the evidence file
-  el.querySelectorAll("[data-fail]").forEach((b) => b.addEventListener("click", async () => {
-    const ids = b.dataset.fail.split(",").filter(Boolean), note = el.querySelector("#hostnote"), tb = el.querySelector("#hostrows");
-    if (!tb) return;
+  const showFailing = async (ids) => {
+    const note = el.querySelector("#hostnote"), tb = el.querySelector("#hostrows");
+    if (!tb) return null;
     let ev = {};
     try { ev = (await data.evidence(d.key)).hosts || {}; } catch { /* no evidence file */ }
     const bad = rated.filter((h) => ((ev[h.host] || {}).chk || []).some((c) => ids.includes(c[0]) && (c[1] === "fail" || c[1] === "partial")));
@@ -362,14 +376,30 @@ export async function render(el, params, role) {
     evid.wire(tb, d.key, kos, counted);
     note.hidden = false;
     note.innerHTML = `${esc(t("src_filtered", { c: ids.map(checkName).join(", "), n: bad.length }))}${bad.length > 100 ? " " + esc(t("src_first", { n: 100 })) : ""} · <button class="link" id="hostreset">${esc(t("src_reset"))}</button>`;
-    note.querySelector("#hostreset").addEventListener("click", () => { tb.innerHTML = hostRows(rated.slice(0, 10)); evid.wire(tb, d.key, kos, counted); note.hidden = true; });
-    el.querySelector("#hostsec").scrollIntoView();
+    note.querySelector("#hostreset").addEventListener("click", () => { tb.innerHTML = hostRows(rated.slice(0, 10)); evid.wire(tb, d.key, kos, counted); note.hidden = true; replaceRoute(here()); });
+    return el.querySelector("#hostsec");
+  };
+  el.querySelectorAll("[data-fail]").forEach((b) => b.addEventListener("click", async () => {
+    const ids = b.dataset.fail.split(",").filter(Boolean);
+    if (!ids.length || !el.querySelector("#hostrows")) return;
+    pushRoute(here({ fail: ids.join(",") }));
+    reveal(await showFailing(ids));
   }));
-  el.querySelectorAll("[data-jump]").forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); el.querySelector("#" + a.dataset.jump)?.scrollIntoView(); }));
+  // sections of this page reached from a cell or a step (mail values per domain)
+  const SECTIONS = ["mailsrc", "depsec", "hostsec", "ctsec"];
+  el.querySelectorAll("[data-jump]").forEach((a) => a.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    const sec = el.querySelector("#" + a.dataset.jump);
+    if (!sec) return;
+    pushRoute(here({ to: a.dataset.jump }));
+    reveal(sec);
+  }));
   const panel = el.querySelector("#blkdetail");
-  el.querySelectorAll("[data-blk]").forEach((x) => x.addEventListener("click", async () => {
-    el.querySelectorAll("[data-blk].on").forEach((y) => y.classList.remove("on"));
+  // detail of a building block below the layer model; fail: the hosts of one of its checks only
+  const showBlock = async (x, fail) => {
+    el.querySelectorAll("[data-blk].on").forEach((y) => { y.classList.remove("on"); y.setAttribute("aria-expanded", "false"); });
     x.classList.add("on");
+    x.setAttribute("aria-expanded", "true");
     panel.hidden = false;
     panel.innerHTML = `<p class="muted">${esc(t("loading"))}</p>`;
     panel.innerHTML = await blockDetail(x.dataset.blk);
@@ -377,25 +407,43 @@ export async function render(el, params, role) {
     panel.querySelectorAll("[data-export]").forEach((btn) => btn.addEventListener("click", () => {
       exp.run(btn.dataset.export, exportOf(x.dataset.blk), d.key, x.dataset.blk).catch(() => { btn.textContent = t("blk_export_fail"); });
     }));
-    panel.querySelector("[data-blkclose]").addEventListener("click", () => { panel.hidden = true; x.classList.remove("on"); x.focus(); });
-    panel.querySelectorAll("[data-pfail]").forEach((btn) => btn.addEventListener("click", async () => {
-      const c = btn.dataset.pfail, tb = panel.querySelector("#bdrows"), note = panel.querySelector("#bdnote");
+    panel.querySelector("[data-blkclose]").addEventListener("click", () => {
+      panel.hidden = true; x.classList.remove("on"); x.setAttribute("aria-expanded", "false");
+      replaceRoute(here());
+      x.focus();
+    });
+    const failIn = async (c) => {
+      const tb = panel.querySelector("#bdrows"), note = panel.querySelector("#bdnote");
+      if (!tb) return null;
       let ev = {};
       try { ev = (await data.evidence(d.key)).hosts || {}; } catch { /* no evidence file */ }
       const bad = rated.filter((h) => ((ev[h.host] || {}).chk || []).some((k) => k[0] === c && (k[1] === "fail" || k[1] === "partial")));
       tb.innerHTML = hostRows(bad.slice(0, 50));
       evid.wire(tb, d.key, kos, counted);
       if (note) note.textContent = t("src_filtered", { c: checkName(c), n: bad.length });
-      panel.querySelector("#bdhosts").scrollIntoView({ block: "start" });
+      return panel.querySelector("#bdhosts");
+    };
+    panel.querySelectorAll("[data-pfail]").forEach((btn) => btn.addEventListener("click", async () => {
+      pushRoute(here({ blk: x.dataset.blk, fail: btn.dataset.pfail }));
+      reveal(await failIn(btn.dataset.pfail));
     }));
-    panel.scrollIntoView({ block: "start" });
+    return fail && panel.querySelector(`[data-pfail="${CSS.escape(fail)}"]`) ? failIn(fail) : panel;
+  };
+  el.querySelectorAll("[data-blk]").forEach((x) => x.addEventListener("click", async () => {
+    pushRoute(here({ blk: x.dataset.blk }));
+    reveal(await showBlock(x));
   }));
   el.querySelectorAll('div[role="button"]').forEach((x) => x.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); x.click(); } }));
-  // stable address of a building block of this organisation (#/org/<key>?blk=<block>): opens its detail
-  if (params.blk) [...el.querySelectorAll("[data-blk]")].find((x) => x.dataset.blk === params.blk)?.click();
   el.querySelector("[data-home]").addEventListener("click", (ev) => {
     const k = ev.currentTarget.dataset.home;
     store.set(HOME_KEY, store.get(HOME_KEY) === k ? null : k);
     render(el, params, role);
   });
+  // the item the address names (drill-down target): a building block (?blk=, with ?fail= the hosts of one of its
+  // checks), the hosts failing checks (?fail=) or a section (?to=); the router brings it into view
+  const blkEl = params.blk && [...el.querySelectorAll("[data-blk]")].find((x) => x.dataset.blk === params.blk);
+  if (blkEl) return showBlock(blkEl, params.fail);
+  if (params.fail) return showFailing(params.fail.split(",").filter(Boolean));
+  if (SECTIONS.includes(params.to)) return el.querySelector("#" + params.to);
+  return null;
 }
