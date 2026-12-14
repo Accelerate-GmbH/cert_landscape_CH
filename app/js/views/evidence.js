@@ -69,7 +69,15 @@ function cutLine(host, trunc) {
   return hit.map((x) => `<p class="small">${esc(t("ev_ct_cut", { d: x.domain, n: x.rows ?? "–" }))}</p>`).join("");
 }
 
-export function table(host, ev, ko, trunc) {
+// deployment status of the host's certificate (evidence `deployment`, data contract 2.14.0); `counted` false:
+// the entity's values leave the host out (posture.not_counted present, rating rules 0.2.0)
+function depLine(ev, counted) {
+  if (!ev || !["served", "ct_only", "not_probed"].includes(ev.deployment)) return "";
+  const out = ev.deployment !== "served" && counted === false ? " " + t("ev_dep_not_counted") : "";
+  return `<p class="small" data-dep="${esc(ev.deployment)}">${esc(t("ev_dep_" + ev.deployment) + out)}</p>`;
+}
+
+export function table(host, ev, ko, trunc, counted) {
   const koLine = ko ? `<p class="ko-line"><span class="tag red">${esc(t("tag_ko"))}</span> ${esc(koReason(ko))} ${esc(t("ko_effect"))}
       <span class="muted small">${esc(t("ko_measured"))}: <span class="mono">${esc(ko)}</span></span></p>` : "";
   // the certificate actually served at each address that does not validate (from the run of 2.12.2026 with its names)
@@ -93,7 +101,8 @@ export function table(host, ev, ko, trunc) {
   const fromCt = c && ["crtsh", "ctlogs", "certspotter"].includes(c.src);
   return `<div class="ev">${koBlock}<p class="small">${esc(t("ev_measured", { d: when(ev.at) }))}
       ${ev.ips.length ? " · " + ev.ips.map((x) => `${esc(x[0])}${x[2] ? ` (AS${esc(x[1])} ${esc(x[2])}, ${esc(x[3])})` : ""}`).join(", ") : ""}</p>
-    ${c ? `<p class="small">${esc(t(fromCt ? "ev_cert_ct" : "ev_cert"))}: ${esc(c.iss || "")}${c.org ? ` · ${esc(c.org)}` : ""}${c.val ? ` · ${esc(c.val)}` : ""}${c.key ? ` · ${esc(t("ev_key", { k: c.key }))}` : ""}${c.nb ? ` · ${esc(t("ev_from", { d: c.nb.slice(0, 10) }))}` : ""}${c.exp ? ` · ${esc(t("ev_until", { d: c.exp.slice(0, 10) }))}` : ""}${cu ? ` · <a href="${esc(cu)}" rel="noopener noreferrer">${esc(t("ev_cert_src"))}</a>` : ""}${c.src === "ctlogs" ? " · " + ctAttr() : ""}</p>` : ""}
+    ${depLine(ev, counted)}
+    ${c ? `<p class="small">${esc(t(fromCt ? "ev_cert_ct" : "ev_cert"))}: ${esc(c.iss || "")}${c.org ? ` · ${esc(c.org)}` : ""}${c.val ? ` · ${esc(c.val)}` : ""}${c.key ? ` · ${esc(t("ev_key", { k: c.key }))}` : ""}${c.nb ? ` · ${esc(t("ev_from", { d: c.nb.slice(0, 10) }))}` : ""}${c.exp ? ` · ${esc(t("ev_until", { d: c.exp.slice(0, 10) }))}` : ""}${c.logged ? ` · ${esc(t("ev_logged", { d: when(c.logged) }))}` : ""}${c.fetched ? ` · ${esc(t("ev_fetched", { d: when(c.fetched) }))}` : ""}${cu ? ` · <a href="${esc(cu)}" rel="noopener noreferrer">${esc(t("ev_cert_src"))}</a>` : ""}${c.src === "ctlogs" ? " · " + ctAttr() : ""}</p>` : ""}
     ${fs ? `<p class="small">${esc(t("ev_first_seen", { d: fs.logged, nb: fs.not_before }))} · <a href="${esc(fs.src)}" rel="noopener noreferrer">${esc(t("ev_first_src"))}</a> · ${ctAttr()}</p>` : ""}
     ${cutLine(host, trunc)}
     ${productLine(ev.product)}
@@ -101,7 +110,7 @@ export function table(host, ev, ko, trunc) {
 }
 
 // opens the evidence below a host row; the file is loaded once per entity
-export function wire(el, key, kos = {}) {
+export function wire(el, key, kos = {}, counted) {
   el.querySelectorAll("[data-ev]").forEach((b) => b.addEventListener("click", async () => {
     const host = b.dataset.ev, row = b.closest("tr");
     const next = row.nextElementSibling;
@@ -114,7 +123,7 @@ export function wire(el, key, kos = {}) {
     } catch { /* no evidence file */ }
     const tr = document.createElement("tr");
     tr.className = "evrow";
-    tr.innerHTML = `<td colspan="${row.children.length}">${table(host, ev, kos[host], trunc)}</td>`;
+    tr.innerHTML = `<td colspan="${row.children.length}">${table(host, ev, kos[host], trunc, counted)}</td>`;
     row.after(tr);
     b.setAttribute("aria-expanded", "true");
   }));

@@ -113,6 +113,96 @@
                       }
                     ],
                     "description": "Since 2.13.0: page of the certificate at its Certificate Transparency source (crt.sh: https://crt.sh/?id=<id>; ctlogs.dev: https://ctlogs.dev/cert/<id>); null for Cert Spotter, for `src` \"\" and without id. R1."
+                  },
+                  "sha256": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.14.0 (issue #403): SHA-256 fingerprint of the certificate found in Certificate Transparency; null where not recorded. R1."
+                  },
+                  "served": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.14.0: whether a probed address presented the same certificate (equal SHA-256); null where sha256 is null or the host was not probed. R1."
+                  },
+                  "logged": {
+                    "anyOf": [
+                      {
+                        "$ref": "common.schema.json#/$defs/dateTime"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.14.0: earliest SCT timestamp of the certificate's log entries as listed by the source (ctlogs.dev sightings), UTC; null where not stated. R1."
+                  },
+                  "log": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]+$"
+                          },
+                          "entry": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "entry",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.14.0: log ID (hexadecimal), entry index and log URL of the log entry with the earliest SCT timestamp; null where not stated. R1."
+                  },
+                  "fetched": {
+                    "anyOf": [
+                      {
+                        "$ref": "common.schema.json#/$defs/dateTime"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.14.0: UTC instant at which the discovery query that returned the certificate was answered (possibly from the producer's cache, at most 72 hours old); null where not recorded. R1."
                   }
                 },
                 "required": [
@@ -124,7 +214,12 @@
                   "exp",
                   "nb",
                   "key",
-                  "url"
+                  "url",
+                  "sha256",
+                  "served",
+                  "logged",
+                  "log",
+                  "fetched"
                 ],
                 "additionalProperties": false,
                 "allOf": [
@@ -415,6 +510,100 @@
               }
             ],
             "description": "Since 2.13.0: first appearance of the host name in Certificate Transparency from the hostname history of ctlogs.dev (docs/DATA_CONTRACT.md, entry `cthistory/<level>-<id>.json`, HH-5); null where no history holds the name. R1."
+          },
+          "deployment": {
+            "enum": [
+              "served",
+              "ct_only",
+              "not_probed"
+            ],
+            "description": "Since 2.14.0 (issue #403): deployment status of the host's certificate: served (a probed address presented a certificate), ct_only (probed, none presented one), not_probed. R1."
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ip": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "port": {
+                  "const": 443
+                },
+                "protocol": {
+                  "const": "tls"
+                },
+                "at": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/dateTime"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "presented": {
+                  "type": "boolean"
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "ip",
+                "port",
+                "protocol",
+                "at",
+                "presented",
+                "sha256"
+              ],
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "presented": {
+                        "const": false
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "sha256": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "presented": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "sha256": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "description": "Since 2.14.0 (issue #403): one entry per address the live probe connected to (TLS, port 443, SNI = host). R1."
           }
         },
         "required": [
@@ -424,7 +613,9 @@
           "chk",
           "product",
           "discovered",
-          "first_seen"
+          "first_seen",
+          "deployment",
+          "observations"
         ],
         "additionalProperties": false
       }

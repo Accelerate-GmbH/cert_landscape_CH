@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.13.0)
+# Public data for the web app (schema 2, version 2.14.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -238,14 +238,33 @@ results, CSV and Excel exports stay in the pipeline repository.
 `history/<level>-<id>.json`
 : the time series of one entity, one point per month:
   `{"schema": 2, "key", "points": [point, …], "predecessors": [{"key", "name", "merged", "points": [point, …]}, …]}`.
-  A point: `{"month": "YYYY-MM", "run": "YYYY-MM-DD", "overall", "categories": {ownership, sovereignty, security, privacy}, "light", "knockouts", "mail", "hosts", "checks"}`,
+  A point: `{"month": "YYYY-MM", "run": "YYYY-MM-DD", "overall", "categories": {ownership, sovereignty, security, privacy}, "light", "knockouts", "mail", "ct_source", "hosts", "checks", "source_change"}`,
   `hosts` the number of rated hosts, `checks` `{check: 0–100}` the share per
   check (pass 1, partial ½, over the assessed hosts; missing where no host
   was assessed); both from the run's `results.json.gz`, `null`/`{}` where it
   is missing,
   values 0–100 with one decimal or `null`. Read from the dated run folders of
   the pipeline (`output/YYYY-MM-DD/entities.csv`); within a month the latest
-  run that contains the entity counts. `predecessors`: municipalities merged
+  run that contains the entity counts.
+  `ct_source` (since 2.14.0; closed enumeration `ctlogs`, `crtsh`,
+  `certspotter`, `null`): the Certificate Transparency source of the point's
+  run, read from `ct_sources_used` of the run's `run.json` (pipeline
+  `output/YYYY-MM-DD/run.json`): the source family that answered the most
+  discovery queries, with `crtsh_db` counted as `crtsh` (both read crt.sh);
+  answers taken from the previous snapshot (`previous`) and failed queries
+  (`none`) do not count; `null` where `run.json` or the member is missing, no
+  family answered, or two families answered equally often.
+  `source_change` (since 2.14.0; decision of Daniel Saeuberli, 14.12.2026,
+  «maybe we should explain the history»; pipeline docs/adr/ADR-040.md):
+  `{"from", "to"}` (values of `ct_source`) where the point's `ct_source`
+  differs from the `ct_source` of the entity's previous point and both are
+  not `null`; `null` otherwise (the first point, an unknown source on either
+  side, or the same source). The marker is set automatically by `tlsmap
+  public`; it states that a change of value against the previous point can
+  come from the changed source (for `to` `ctlogs`: more hosts are discovered
+  and measured) and is not by itself a change of the entity's posture. A
+  consumer that shows the change between two points shall show the marker
+  where it is not `null`. `predecessors`: municipalities merged
   into this one (BFS register of municipalities, `data/municipalities/mutations.json`
   in the pipeline repository), each with its own series up to the merge;
   `merged` is the date of the merge. Every entity of `index.json` has a file,
@@ -563,10 +582,10 @@ results, CSV and Excel exports stay in the pipeline repository.
 `evidence/<level>-<id>.json`
 : the evidence behind the values of one entity, loaded only when a host is
   opened: `{"schema": 2, "key", "hosts": {host: {"at", "ips", "cert",
-  "chk", "product", "discovered", "first_seen"}}, "ct_truncated"}`, only for hosts listed in its entity file. `at` the time of the
+  "chk", "product", "discovered", "first_seen", "deployment", "observations"}}, "ct_truncated"}`, only for hosts listed in its entity file. `at` the time of the
   first live measurement (UTC), `null` where no address of the host was
   measured live, `ips` `[[ip, asn, as_name, country], …]`,
-  `cert` `{"src", "id", "iss", "org", "val", "exp", "nb", "key", "url"}` or `null`,
+  `cert` `{"src", "id", "iss", "org", "val", "exp", "nb", "key", "url", "sha256", "served", "logged", "log", "fetched"}` or `null`,
   `chk` `[[check, status, value, method, detail], …]` with `method` how the
   value was obtained (e.g. `dns-ns-asn`, `rdap`, `tls`) and `detail` the zone,
   register entry or URL it refers to. `value` is a string, except for
@@ -603,6 +622,53 @@ results, CSV and Excel exports stay in the pipeline repository.
   `src` `""` and without `id`. A consumer that shows a value of a `ctlogs`
   certificate shall show the attribution «Certificate data: ctlogs.dev» with a
   visible link to `https://ctlogs.dev` (licence of 14.12.2026, ADR-039 D3).
+  Since 2.14.0 (issue #403), describing the observation of the certificate in
+  Certificate Transparency: `sha256` the SHA-256 fingerprint of that
+  certificate (64 lower-case hexadecimal digits), `null` where not recorded
+  (crt.sh records carry it only where the certificate was downloaded;
+  ctlogs.dev certificate records state `final_sha256`, `null` where ctlogs.dev
+  holds only the precertificate); `served` `true` where an address of the
+  host presented a certificate with the same fingerprint at the live
+  measurement (an entry of `observations` with equal `sha256`), `false` where
+  the host was probed (`deployment` `served` or `ct_only`) and no address
+  presented it, `null` where `sha256` is `null` or the host was not probed;
+  `logged` the earliest SCT timestamp (RFC 6962 section 3.2, the time at which
+  a log promised to incorporate the entry) among the log entries of the
+  certificate that the source lists, a UTC instant `YYYY-MM-DDTHH:MM:SSZ`;
+  `log` `{"id", "entry", "url"}` of that log entry: `id` the log ID
+  (RFC 6962 section 3.2, SHA-256 of the log's public key) in lower-case
+  hexadecimal as the source states it, `entry` its index in the log (integer,
+  `null` where not stated), `url` the log's URL (`null` where not stated);
+  both from the ctlogs.dev certificate record (`GET /v1/cert/<id>`, member
+  `sightings`: `log_id`, `entry_idx`, `log_url`, `sct_ts`; pipeline
+  `docs/ARCHITECTURE.md` section 4.7.8, CTL-8) or carried from the previous
+  snapshot's row of the same certificate; `null` for crt.sh and Cert Spotter
+  records (their search answers state no log entry), where the record was
+  not fetched, and in snapshots before 2.14.0; `fetched` the UTC instant at
+  which the discovery query that returned the certificate was answered,
+  `null` where not recorded (snapshots before 2.14.0); the answer can come from
+  the producer's HTTP cache, which keeps a Certificate Transparency answer at
+  most `cache_ttl_hours.ct` (72) hours (pipeline CTE-6), so the retrieval from
+  the source can lie up to that long before `fetched`. The crt.sh reference of
+  a `crtsh` certificate is `id` with `url`.
+  `deployment` (since 2.14.0, issue #403; closed enumeration): the deployment
+  status of the host's certificate. `served`: the live probe connected to at
+  least one address of the host and that address presented a certificate in
+  the TLS handshake; `ct_only`: the probe connected to at least one address
+  and none presented a certificate, so certificate data come from Certificate
+  Transparency only (`cert.src` not `""`) or are absent; `not_probed`: no
+  address of the host was probed (the probe did not run or was refused for
+  the batch, or no address was eligible, e.g. IPv6 addresses where the probe
+  host has no IPv6). From rating rules 0.2.0 only `served` hosts count
+  towards the entity's values (docs/RATING.md, «Hosts that do not answer»).
+  `observations` (since 2.14.0, issue #403): one entry per address the live
+  probe connected to, `[{"ip", "port", "protocol", "at", "presented",
+  "sha256"}]`: the TLS connection to `ip` on `port` 443 with the host name as
+  SNI (`protocol` `tls`, closed enumeration), `at` the time of the
+  connection (UTC instant, `null` where not recorded), `presented` whether a
+  certificate was presented, `sha256` its SHA-256 fingerprint (`null` where
+  none was presented); `[]` where the host was not probed. The endpoint host
+  is the evidence key `host`.
   `cert` is `null` where neither Certificate Transparency nor the live
   measurement gave a certificate. Where an address serves a
   certificate that does not validate, `served` lists it per address:
@@ -699,6 +765,12 @@ results, CSV and Excel exports stay in the pipeline repository.
   `#/org/<key>/bericht?m=YYYY-MM` under `[public] site` of
   `config/settings.toml`. German only. The key in the links and the file
   name in `atom:link href` are percent-encoded (RFC 3986 section 2.1).
+  Since 2.14.0 the description of an item whose history point has a
+  `source_change` ends with a German sentence stating the change of the
+  Certificate Transparency source and that a change of values can come from
+  it (for `to` `ctlogs`: «Ab <Monat> werden Hosts mit ctlogs.dev gefunden; es
+  werden mehr Hosts gemessen; eine Veränderung der Werte kann aus der
+  breiteren Abdeckung stammen.»).
   Format, elements and media type:
   section «Encoding, syntax and media types» (SER-4 to SER-6).
 
@@ -718,7 +790,15 @@ results, CSV and Excel exports stay in the pipeline repository.
 : one entity: `schema`, `key`, `kind`, `id`, `name`, `canton`, `domains`, `uid`,
   `uid_name`, `sector`, `subsector`, `place`;
   `posture` (`overall`, `categories`, `lights`, `checks` with
-  pass/partial/fail/assessed, `resources`, `knockouts`, `distribution`);
+  pass/partial/fail/assessed, `resources`, `knockouts`, `distribution`,
+  `not_counted`);
+  `not_counted` (since 2.14.0; rating rules 0.2.0, docs/RATING.md «Hosts that
+  do not answer»): `{"ct_only", "not_probed"}`, the number of rated hosts of
+  the entity with that deployment status (evidence `deployment`), which do not
+  count towards `overall`, `categories`, `lights`, `distribution`,
+  `knockouts` and `resources`; their DNS-based checks count in `checks`, so
+  `checks.*.assessed` can exceed `resources`; `null` for a snapshot rated
+  before rating rules 0.2.0 (every rated host counted);
   `lights` `{"overall", "ownership", "sovereignty", "security", "privacy"}`
   the traffic-light colour of each value (`green` from `cfg.green`, `yellow`
   from `cfg.yellow`, else `red`; `none` for a `null` value), `{}` without
@@ -731,7 +811,9 @@ results, CSV and Excel exports stay in the pipeline repository.
   check `{"check", "status", "value", "src"}`, `value` a string, `src` the DNS query the value
   was read from, `null` for `mail.starttls`; `mx` (since 2.7.0; ADR-036 D1,
   issue #372) the SMTP greetings of the domain's mail servers, `[{"host",
-  "method", "greeting", "withheld", "ip", "at"}]`, `[]` where none was
+  "method", "greeting", "withheld", "ip", "at", "port", "protocol"}]` (`port`
+  25 and `protocol` `smtp-starttls` since 2.14.0, issue #403: the connection
+  of the STARTTLS probe), `[]` where none was
   recorded, specified in section «Product identification» (PI-1 to PI-4));
   `src` where the entity's values come from: `{"evidence"` (path of the
   evidence file of its hosts), `"checks"`, `"scores"`, `"aggregation"`,
@@ -762,8 +844,10 @@ results, CSV and Excel exports stay in the pipeline repository.
   was missing; all values of the entity are those of the snapshot of that
   date, not of this snapshot);
   `hosts` (`host`, `overall`, `cats`, `status`, `critical`, `knockout`,
-  `unreachable`); `cats` the four category values of the host in the order
-  ownership, sovereignty, security, privacy (0–100 or `null`).
+  `unreachable`, `deployment`); `cats` the four category values of the host in the order
+  ownership, sovereignty, security, privacy (0–100 or `null`); `deployment`
+  (since 2.14.0) the host's `deployment` in the evidence file, `null` where the
+  evidence file has no entry for the host.
   `plan` (Phase 3, not shown on the site before the good practice is
   approved): `{"base", "target", "target_kind": "benchmark", "goal": null,
   "proposed_value", "reaches", "items": [{"check", "hosts", "sample",
@@ -1144,6 +1228,10 @@ values are kept as emitted (they are identifiers, not text).
 | `part` in `dependencies.via` | `mail`, `send`, `saas`, `idp`, `idp_hint` | section «Dependencies» |
 | `kind` of a proof in `dependencies.via[].ev` | `mx`, `spf`, `txt`, `dkim`, `cname`, `redirect`, `path`, `csp` | section «Dependencies» |
 | evidence `cert.src` | `ctlogs` (since 2.13.0), `crtsh`, `certspotter`, `""` | `""`: no certificate of the host in Certificate Transparency |
+| evidence `deployment`; `entities` `hosts[].deployment` (since 2.14.0) | `served`, `ct_only`, `not_probed`; `hosts[].deployment` also `null` | entry `evidence`; `null`: no evidence entry for the host |
+| evidence `observations[].protocol` (since 2.14.0) | `tls` | TLS on port 443 (`src/tlsmap/probe.py`) |
+| `mail.detail[].mx[].protocol` (since 2.14.0) | `smtp-starttls` | SMTP on port 25 with STARTTLS (`src/tlsmap/mail.py`) |
+| `history` `points[].ct_source`, `source_change.from`, `source_change.to` (since 2.14.0) | `ctlogs`, `crtsh`, `certspotter`; `ct_source` also `null` | entry `history/<level>-<id>.json` |
 | evidence `discovered` (since 2.10.0) | `ct`, `dns-standard`, `listed` | entry `evidence/<level>-<id>.json` |
 | `items[].effort` of `requirements.json` (since 2.12.0) | `setting` (a setting the organisation or its provider changes), `provider` (configuration by the provider, possibly a new option), `switch` (a change of provider or product) | entry `requirements.json`; definitions of `config/practice.toml` |
 | `usage.unit` (`infrastructure.json`) | `participants`, `entries`, `holders` | entry `infrastructure.json` |
@@ -1302,7 +1390,7 @@ conforming (`57`, `57.0`, `57.6` all have precision 1). Ranges are closed.
 | Benchmark | `benchmarks.json`: `value`, `mean`; `entities`: `plan.target` | number | unit of the series, 0–100 | `value`: an entity value of the series, precision of the series (0 for `overall`, `cat:*`, `mail`, `blk:` of `m` `mail`; 1 for `chk:*`, which is the share of `posture.checks`, and the other `blk:*`); `mean`: 1, mean of the group's values; `plan.target`: `mean` in mode `top`, else `value` of `overall` |
 | Fraction | `meta.json`: `model.benchmark.top_share`; `benchmarks.json`: `share` | number | fraction, 0–1 | as in `config/model.toml`, not rounded |
 | Configuration | `meta.json`: `cfg` (all members), `mail_weights.*`, `model.benchmark.min_group` | number | as defined in docs/RATING.md | as in `config/settings.toml` or `config/model.toml`, not rounded |
-| Constant, identifier | `schema` where present (2); `infrastructure.json`: register `sequence` (sequence number of the Trusted List) | integer | none | as stated, or as published by the register |
+| Constant, identifier | `schema` where present (2); `infrastructure.json`: register `sequence` (sequence number of the Trusted List); `evidence`: `cert.log.entry` (index of the entry in the log, as the source states it; since 2.14.0), `observations[].port` (443; since 2.14.0); `entities`: `mail.detail[].mx[].port` (25; since 2.14.0) | integer | none | as stated, or as published by the register |
 | Count | every other number field (below) | integer | number of the objects the field's entry names, ≥ 0 | exact |
 
 Count fields: `entities`: `posture.checks.*.*`, `posture.resources`,
@@ -1311,7 +1399,7 @@ Count fields: `entities`: `posture.checks.*.*`, `posture.resources`,
 `cloud`, `apps`) and `stack` (`host`, `ca`, `root`), `services[].hosts`,
 `services[].cells.*.count.*`, `uses[].service_hosts`, `uses[].counts.*`,
 `uses[].evidence[].n`, `parts[].hosts`, `parts[].knockouts`,
-`plan.items[].hosts`; `evidence`: the `value` of `own.ct` (number of SCTs),
+`plan.items[].hosts`, `posture.not_counted.*` (since 2.14.0); `evidence`: the `value` of `own.ct` (number of SCTs),
 `ct_truncated[].pages`, `ct_truncated[].rows` (since 2.13.0; `null` where not recorded);
 `history`: `hosts`, `knockouts`; `overview.json`: `entities`, `rated`,
 `objects`, `lights.*`; `benchmarks.json`: `group`, `n`; `meta.json`:
@@ -1345,7 +1433,7 @@ classes below. A date of class C or L shall not be read as an instant.
 
 | Class | Meaning | Fields |
 | --- | --- | --- |
-| I (instant, UTC) | a point in time in UTC | `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
+| I (instant, UTC) | a point in time in UTC | `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
 | U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0) |
 | L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
@@ -1657,3 +1745,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-12 | `providers.json`, `providers/<id>.json`; «Origin of country values» OC-1; «Closed enumerations»; «Dates and times»; ID-4 | Row member `ca_group`: group parents of a certification authority of `config/ca_registry.toml` (LEI of the CA owner, direct and ultimate parent or reporting exception from GLEIF Level 2 data, retrieval and search dates, complementary primary sources with source type); `null` for every other row; informative, `sov.ca` unchanged (issue #312). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.11.0 |
 | 2026-12-13 | `requirements.json` (new entry); «Closed enumerations»; «Dates and times»; ID-21 (new) | New file `requirements.json`: the approved good-practice entries of `config/practice.toml` as a requirements list for specifications (requirement, next step, effort, sources with links to the exact location, conformity checks, rating rule, check date) per building block; entries with `approved = false` are never exported; empty list while no entry is approved (issue #307). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.12.0 |
 | 2026-12-14 | `evidence`; `cthistory/<level>-<id>.json` (new entry, HH-1 to HH-6); `entities`; «Closed enumerations»; «Numbers»; DT-2; ID-16 | Certificate Transparency source ctlogs.dev (decision of Daniel Saeuberli, 14.12.2026, ADR-039): `cert.src` value `ctlogs`; `cert` members `nb` (validity start), `key` (key type and size) and `url` (page of the certificate at its source); evidence host member `first_seen` and evidence member `ct_truncated` (queries cut by the page cap); new per-entity hostname history file with entity member `ct_history` («History should be shown», 14.12.2026); attribution «Certificate data: ctlogs.dev» with a visible link required of a consumer that shows these values. The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.13.0 |
+| 2026-12-14 | `evidence`; `entities` (`posture.not_counted`, `hosts[].deployment`, `mail.detail[].mx[].port`, `.protocol`); `history` (`ct_source`, `source_change`); `rss`; «Closed enumerations»; «Numbers»; «Dates and times» | Explicit deployment status per certificate observation (issue #403): evidence host members `deployment` (`served`, `ct_only`, `not_probed`) and `observations` (per probed address: port 443, protocol `tls`, time, certificate presented, SHA-256); `cert` members `sha256`, `served`, `logged` (earliest SCT timestamp), `log` (log ID, entry index, log URL) and `fetched` (retrieval time); port 25 and protocol `smtp-starttls` of the SMTP greetings. Rating rules 0.2.0 (decision of Daniel Saeuberli, 14.12.2026; pipeline docs/adr/ADR-040.md): `posture.not_counted`. Change of the Certificate Transparency source marked per history point (`ct_source`, `source_change`; decision of Daniel Saeuberli, 14.12.2026) and in the RSS item. The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.14.0 |

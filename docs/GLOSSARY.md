@@ -4,8 +4,8 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.2.0 |
-| Date | 12.12.2026 |
+| Version | 1.3.0 |
+| Date | 14.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
 | Decision references | ADR-009 (D-TERM, terms T1 to T8), ADR-023 (D-TERM-2, resolution of the open items of ADR-009); conventions: ADR-022 (D-NORM-2), ADR-017 (D-LANG) |
@@ -203,6 +203,17 @@
 | Machine-readable names kept | Fields `overall`, `categories`, `cats`, `v`, `value` (benchmark entries), `posture.overall`; file `scores.json`; series `overall`, `cat:<category>`, `blk:<layer>.<block>`. |
 | Decision | ADR-009 T5. |
 | Notes | (a) Qualified forms: **overall value**, **category value**, **mail value**. (b) A value of 0 is a measured result (no check met, or a knock-out) and never represents a missing value (`docs/DATA_CONTRACT.md`, section «Missing and unknown values»). (c) Precision and rounding (integer or one decimal) are not a terminology question; open under BL-054 (ADR-023 section 3, item 11). (d) «Value» is distinct from «measured value» and from «value exchange» (open, section 6). (e) «Aggregated values» («verdichtete Werte», AQ-143) are values of aggregates; the aggregation method is specified in `docs/AGGREGATION.md`. |
+
+#### deployment status
+
+| | |
+|---|---|
+| Definition | The state of observation of a host's certificate at the live measurement: **served** (the live probe connected to at least one address of the host on port 443 and that address presented a certificate in the TLS handshake), **ct_only** (the probe connected to at least one address and none presented a certificate; certificate data, if any, come from Certificate Transparency only) or **not_probed** (no address of the host was probed). |
+| Source | Project definition (issue #403; `docs/RATING.md`, «Hosts that do not answer», rating rules 0.2.0; ADR-040). |
+| Deprecated synonyms | «deployed certificate» for a certificate known only from Certificate Transparency. |
+| Machine-readable names kept | Evidence `deployment`, entity `hosts[].deployment`, `posture.not_counted` (`docs/DATA_CONTRACT.md` 2.14.0); hostname row and `hostnames.csv` column `deployment`; machine values `served`, `ct_only`, `not_probed`; settings key `require_served`. |
+| Decision | ADR-040 (decision of Daniel Saeuberli, 14.12.2026). |
+| Notes | (a) The validity dates of a certificate in Certificate Transparency do not establish that an endpoint serves it (issue #403). (b) From rating rules 0.2.0 only hosts with status served count towards an organisation's values. (c) «Served» is distinct from «valid»: a served certificate can fail validation (knock-out). |
 
 #### measured value
 
@@ -947,3 +958,4 @@ The following deviations of existing artefacts from the decided terms were found
 | 1.0.1 | 12.12.2026 | Line references into `config/settings.toml` and `src/tlsmap/pipeline.py` renumbered after the change of BL-055 (issue #175); statements unchanged. | editorial |
 | 1.1.0 | 12.12.2026 | Term «product identification» added (section 3.6); field `product` added to the term «evidence» (ADR-036 D1, issue #372). | normative (addition) |
 | 1.2.0 | 12.12.2026 | Term «discovery source» added (section 3.6); field `discovered` added to the term «evidence»; line reference into `src/tlsmap/pipeline.py` renumbered (issue #321). | normative (addition) |
+| 1.3.0 | 14.12.2026 | Term «deployment status» added (section 3.3; issue #403, ADR-040). | normative (addition) |

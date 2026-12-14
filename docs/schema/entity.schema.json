@@ -187,6 +187,32 @@
           },
           "required": [],
           "additionalProperties": false
+        },
+        "not_counted": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ct_only": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "not_probed": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "ct_only",
+                "not_probed"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Since 2.14.0 (rating rules 0.2.0): rated hosts not counted towards the entity's values, per deployment status; null for snapshots rated before 0.2.0. R1."
         }
       },
       "required": [
@@ -196,7 +222,8 @@
         "checks",
         "resources",
         "knockouts",
-        "distribution"
+        "distribution",
+        "not_counted"
       ],
       "additionalProperties": false
     },
@@ -319,6 +346,14 @@
                     },
                     "at": {
                       "$ref": "common.schema.json#/$defs/dateTime"
+                    },
+                    "port": {
+                      "const": 25,
+                      "description": "Since 2.14.0 (issue #403): port of the SMTP connection. R1."
+                    },
+                    "protocol": {
+                      "const": "smtp-starttls",
+                      "description": "Since 2.14.0 (issue #403): SMTP with STARTTLS. R1."
                     }
                   },
                   "required": [
@@ -327,7 +362,9 @@
                     "greeting",
                     "withheld",
                     "ip",
-                    "at"
+                    "at",
+                    "port",
+                    "protocol"
                   ],
                   "additionalProperties": false,
                   "allOf": [
@@ -840,6 +877,21 @@
           },
           "unreachable": {
             "type": "boolean"
+          },
+          "deployment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "served",
+                  "ct_only",
+                  "not_probed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since 2.14.0: deployment status of the host (evidence `deployment`); null where the evidence file has no entry. R1."
           }
         },
         "required": [
@@ -849,7 +901,8 @@
           "status",
           "critical",
           "knockout",
-          "unreachable"
+          "unreachable",
+          "deployment"
         ],
         "additionalProperties": false
       }

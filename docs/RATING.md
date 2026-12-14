@@ -1,4 +1,4 @@
-# Trust & Sovereignty Posture rating – proposal v0.1 (draft for discussion; rating rules version 0.1.1)
+# Trust & Sovereignty Posture rating – proposal v0.1 (draft for discussion; rating rules version 0.2.0)
 
 > Code, configuration and data files named in this document are kept in the
 > non-public pipeline repository; see README.md.
@@ -11,13 +11,13 @@ compound score, and every check execution is logged.
 
 All weights and thresholds below are parameters in `config/settings.toml`
 (`[trust_posture]`). They are proposals for the body that will own the standard
-to confirm or change.
+to confirm or change. Version history: 0.2.0 of 14 December 2026 adds the deployment status rule (section «Hosts that do not answer»; docs/adr/ADR-040.md); 0.1.1 of 9 December 2026 marked rules in use before their review as provisional (docs/adr/ADR-030.md item G); 0.1.0 of 8 December 2026 is the first stated version (docs/adr/ADR-024.md).
 
 ## 1. What is rated
 
 A **resource** is a hostname under an entity's domain that resolves in public
 DNS (for example `www.zg.ch`, `login.stadtzug.ch`). Hostnames come from
-Certificate Transparency; see [METHOD.md](../METHOD.md) for discovery.
+Certificate Transparency; see [METHOD.md](../METHOD.md) for discovery. Since rating rules 0.2.0 a resource counts towards the values of its entity only when the live probe saw it serve a certificate (section «Hosts that do not answer»).
 
 An **endpoint** is one address (A or AAAA record) of a resource. Live checks
 connect to every endpoint with the resource's name as SNI, because a resource
@@ -119,7 +119,7 @@ keeps its rating, which then rests on the DNS checks only; the connection
 checks are not assessed. Such hosts are marked "not reachable" on the map
 and in `hostnames.csv` (`unreachable`), so the score is not mistaken for a
 rated live service (decided 19 November 2026; 1,392 hosts in the first full
-run).
+run). Since rating rules 0.2.0 (decision Daniel Saeuberli, 14 December 2026; docs/adr/ADR-040.md; reviewed under #45 after implementation, provisional until then): every resource has a deployment status, **served** (the live probe connected to at least one of its addresses on port 443 and that address presented a certificate), **ct_only** (the probe connected to at least one address and none presented a certificate; the certificate is known from Certificate Transparency only, if at all) or **not_probed** (no address of the resource was probed). Only served resources count towards an entity's overall and category scores, traffic lights, distribution of lights, knock-outs and eligibility (`require_served` in the settings). A ct_only or not_probed resource stays listed with its status as discovery evidence and keeps its own score, in which the certificate-based checks own.identity and sov.ca are not assessed (previously read from the certificate in Certificate Transparency); its DNS-based checks own.dnssec, own.caa, own.sectxt, sov.dns, sov.registrar, sov.hosting, sov.tld, prv.ech and sec.private_dns are assessed as before and count in the entity's per-check counts and in the building blocks computed from them. Consequences: a failed sec.private_dns, which occurs only on hosts that serve nothing, no longer lowers an entity's scores; an entity without a served resource (for example in a batch whose probe was refused) has no overall value.
 
 ### D. Connection privacy
 
@@ -166,7 +166,7 @@ from 50, **red** below 50.
 An entity's scores are the weighted mean over its resources, with critical
 resources counting **three times**. The rating also reports, per check, how
 many resources passed, partly passed and failed, the distribution of green,
-yellow and red resources, and the number of knock-outs.
+yellow and red resources, and the number of knock-outs. Since rating rules 0.2.0 only resources with deployment status served enter the scores, lights, distribution, knock-outs and eligibility; the per-check counts include every rated resource (section «Hosts that do not answer»).
 
 **Trust & Sovereignty Posture eligible** (proposal for the later signal): no knock-out and all
 four categories green.
