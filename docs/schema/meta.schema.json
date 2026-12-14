@@ -628,6 +628,24 @@
         "source_commit"
       ],
       "additionalProperties": false
+    },
+    "manifest": {
+      "description": "docs/DATA_CONTRACT.md 2.17.0, entry `meta.json`, `manifest`, and MF-4: path and SHA-256 of the provenance manifest of this build (docs/adr/ADR-042.md; BL-045, issue #165).",
+      "type": "object",
+      "properties": {
+        "path": {
+          "const": "manifest.json"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -645,7 +663,8 @@
     "versions",
     "provisional",
     "batches",
-    "producer"
+    "producer",
+    "manifest"
   ],
   "additionalProperties": false
 }

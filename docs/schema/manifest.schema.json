@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "manifest.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `manifest.json` (since 2.17.0, MF-1 to MF-7; docs/adr/ADR-042.md; BL-045, issue #165): path, SHA-256 and size of every published file except manifest.json and meta.json, and the build they belong to.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "algorithm": {
+      "description": "MF-1: hash function of `files[].sha256`, SHA-256 of FIPS 180-4.",
+      "const": "sha-256"
+    },
+    "run_id": {
+      "description": "MF-1: `producer.run_id` of meta.json (ID-20).",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{1,20}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source_commit": {
+      "description": "MF-1: `producer.source_commit` of meta.json (ID-20).",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "versions": {
+      "description": "MF-1: `versions` of meta.json (docs/adr/ADR-024.md).",
+      "type": "object",
+      "properties": {
+        "contract": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+        },
+        "rating": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+        },
+        "pipeline": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+        }
+      },
+      "required": [
+        "contract",
+        "rating",
+        "pipeline"
+      ],
+      "additionalProperties": false
+    },
+    "built": {
+      "description": "MF-1: `built` of meta.json (DT-2 class I).",
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "files": {
+      "description": "MF-2: one entry per listed file, ascending order of `path` by Unicode code point, each path once.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "description": "MF-2: path relative to the folder, segments separated by «/»; no empty, «.» or «..» segment; not manifest.json or meta.json.",
+            "type": "string",
+            "pattern": "^(?!(?:manifest|meta)\\.json$)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!/)(?!.*/$)[^\\\\\\u0000-\\u001f\\u007f]+$"
+          },
+          "sha256": {
+            "description": "MF-2: SHA-256 of the octets of the file, 64 lowercase hexadecimal digits.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "description": "MF-2: number of octets of the file (NUM-3 class Count).",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "size"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "algorithm",
+    "run_id",
+    "source_commit",
+    "versions",
+    "built",
+    "files"
+  ],
+  "additionalProperties": false
+}
