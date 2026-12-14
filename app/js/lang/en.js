@@ -375,7 +375,7 @@ export default {
   fb_ctx_ev: "evidence opened last {e} with links to check it",
   fb_ctx_set: "settings {s}",
   fb_note: "«Send» opens a prefilled issue on GitHub; a GitHub account is needed. After submission the text is moved to the private repository and removed from the issue. The edit history of the issue stays visible to everyone on GitHub. Do not enter personal data.",
-  fb_note_report: "A detailed report lists every measured value of the organisation down to each host, including values not shown on this page. Name the organisation and the e-mail address for delivery in the text. That address remains visible in the edit history of the issue. Each request and each delivery is logged with the address, date and organisation. The report is sent as an encrypted archive; the password follows through a second channel agreed by e-mail.",
+  fb_note_report: "A detailed report lists every measured value of the organisation down to each host, including values not shown on this page. Name the organisation and the e-mail address for delivery in the text. That address remains visible in the edit history of the issue. Each request and each delivery is logged with the address, date and organisation. The report is sent unencrypted by e-mail, with a SHA-256 checksum to check its integrity.",
   fb_send: "Review on GitHub",
   no_provider_found: "no provider recognised",
   use_only: "use, no value of its own",
