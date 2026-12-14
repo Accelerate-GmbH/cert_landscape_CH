@@ -210,7 +210,7 @@ later.
 
 | Resource | Situation | Result |
 |---|---|---|
-| A canton login portal | SwissSign OV, DNSSEC, CAA, 2 SCTs; Swiss DNS and hosting; TLS 1.3; PQ enabled but not preferred; no ECH | ownership 100, sovereignty 100, security 75, privacy 0 → overall 82, green |
+| A canton login portal | SwissSign OV, DNSSEC, CAA, 2 SCTs; Swiss DNS and hosting; TLS 1.3; PQ enabled but not preferred; no ECH | ownership 100, sovereignty 100, security 75, privacy 0 → overall 82 (weighted mean 82.5; scores are rounded to the nearest integer with halves rounded to even, Python `round()`, `src/tlsmap/posture.py`), green |
 | A municipal website | Let's Encrypt DV, no DNSSEC, no CAA, 2 SCTs; Swiss DNS, hosting on a US CDN; TLS 1.3, PQ preferred; no ECH | ownership 33, sovereignty 38, security 100, privacy 0 → overall 51, yellow |
 | Any resource with an expired certificate | – | knock-out, overall 0, red |
 

@@ -839,6 +839,28 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Decision | Decision of 14.12.2026 (AQ-162, issue #197). |
 | Notes | (a) Examples given by the decision: the qualified electronic signature under ZertES and verifiable credentials that establish who acted. The ZertES defines the qualified electronic signature as «eine geregelte elektronische Signatur, die auf einem qualifizierten Zertifikat beruht» ([ZertES Art. 2 Bst. e](https://www.fedlex.admin.ch/eli/cc/2016/752/de#art_2)); the Obligationenrecht equates the qualified electronic signature combined with a qualified time stamp under the ZertES with the handwritten signature, subject to deviating statutory or contractual rules ([OR Art. 14 Abs. 2bis](https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_14)). (b) Legal compliance is a separate property; it is covered by the legal bases of the governance view (`config/governance.toml`; «legal-basis register» in the decision). (c) The radar does not assess whether a transaction is legally valid and enforceable; the term describes the purpose of the trust infrastructure in `docs/PRODUCT.md` §3 and §5. |
 
+#### replaceability
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123). |
+| Definition | Property of a building block of an organisation: the organisation can switch its provider without loss of data or function, because (a) its data can be exported in an open, documented format, (b) the interfaces used follow open standards, (c) at least one other provider meets the same requirements, and (d) the switch costs are known per category of «switch costs». |
+| Source | Project definition (decision of 14.12.2026, #123); `docs/PRODUCT.md` lines 17, 46, 142, 590 («how replaceable», «substitutability»). |
+| Deprecated synonyms | «substitutability» (`docs/PRODUCT.md`:590), «Ersetzbarkeit». |
+| Machine-readable names kept | `config/stack.toml` `[functions.*]`; `providers.json` (substitutability per function). |
+| Notes | Criteria (a) to (d) are assessed per function; an assessment is published only when approved (`approved = true`). |
+
+#### source check
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123). |
+| Definition | Verification, before publication, that every statement, value and item carries a source linking to the exact location (RFC section, article of an enactment, register entry, DNS query, certificate) and a check date; an item without such a source is published only as an assessment or not at all. |
+| Source | Decision of Daniel Saeuberli of 22.11.2026 («Sources and verification»); REQ-CON-009. |
+| Deprecated synonyms | «Quellenprüfung». |
+| Machine-readable names kept | `sources`, `checked` members of curated configuration entries; `tools/check_repo.py` curated-statement checks. |
+| Notes | «Working method» (RES-TERM-01, AQ-084) is retired: no source defines it and no requirement depends on it (decision of 14.12.2026, #123). |
+
 ## 4 Abbreviations
 
 | Abbreviation | Expansion | Source or entry |
@@ -953,7 +975,7 @@ The following terms are not defined. They shall not be used in normative text un
 
 | Id | Term | Status | Owner | Open questions |
 |---|---|---|---|---|
-| RES-TERM-01 | «Swiss control» («Schweizer Kontrolle», «in der Schweiz kontrolliert»), «control layer» («Kontrollschicht»), «lever» («Hebel»), «replaceability», «working method» | Research item opened by ADR-023 section 3, item 3. Not defined; no normative use until resolved. Requirements that depend on these terms (sovereignty concepts in `docs/PRODUCT.md`) cannot be written in verifiable form until then (ADR-023 section 6). | Daniel Saeuberli | AQ-018, AQ-022, AQ-084 Definitions of «Swiss control», «control layer» and «lever» proposed 09.12.2026 (section 3.4; ADR-030 item F); «replaceability» and «working method» open. |
+| RES-TERM-01 | «Swiss control» («Schweizer Kontrolle», «in der Schweiz kontrolliert»), «control layer» («Kontrollschicht»), «lever» («Hebel»), «replaceability», «working method» | Research item opened by ADR-023 section 3, item 3. Not defined; no normative use until resolved. Requirements that depend on these terms (sovereignty concepts in `docs/PRODUCT.md`) cannot be written in verifiable form until then (ADR-023 section 6). | Daniel Saeuberli | AQ-018, AQ-022, AQ-084 Definitions of «Swiss control», «control layer» and «lever» proposed 09.12.2026 (section 3.4; ADR-030 item F); «replaceability» approved and «working method» retired 14.12.2026 (#123). |
 | OT-01 | «private» («Bei Privaten»): private-sector organisations, private-sector operators or private individuals | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-010 |
 | OT-02 | «Grundbaustein» (basic building block) and «Grunddienste» (basic services): synonymous or distinct | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-025 |
 | OT-03 | «Werteaustausch» (value exchange): definition; whether it equals digital payments. Distinct from «value» (ADR-009 section 10, R-3). | Open (ADR-023 section 3, item 9). | Daniel Saeuberli | AQ-158 |
@@ -980,7 +1002,7 @@ OT-07 to OT-09 are additions of this glossary to the list of ADR-023 section 3, 
 | AQ-057 | «Posture» undefined | posture | Answered (ADR-009 T6). |
 | AQ-061 | GEVER undefined | GEVER | Answered (ADR-023 section 3, item 9). |
 | AQ-079 | «Login» as provider type and as capability | service; authentication | Partly: login is a service; its use as provider type is open. |
-| AQ-084 | Control layer, levers, replaceability, working method | RES-TERM-01 | Open. |
+| AQ-084 | Control layer, levers, replaceability, working method | RES-TERM-01 | Resolved 14.12.2026 (#123): control layer, lever and replaceability approved; working method retired. |
 | AQ-108 | DPI undefined | DPI | Answered (ADR-023 section 3, item 9). |
 | AQ-129 | Identity / identifier not distinguished | identity; identifier; identification | Answered (ADR-023 section 3, item 4); ISO source to be verified; description of `dpi.identity` recorded as conflict C-10. |
 | AQ-141 | «Authority» and «agency» | authorisation; OT-07 | Partly: authorisation defined; authority, agency, delegation, representation open. |
