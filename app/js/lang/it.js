@@ -375,7 +375,7 @@ export default {
   fb_ctx_ev: "ultima prova aperta {e} con link di verifica",
   fb_ctx_set: "impostazioni {s}",
   fb_note: "«Invia» apre una issue precompilata su GitHub; serve un account GitHub. Dopo l'invio il testo viene trasferito nel repository privato e tolto dalla issue. La cronologia delle modifiche della issue resta visibile a tutti su GitHub. Non inserire dati personali.",
-  fb_note_report: "Il rapporto dettagliato contiene ogni valore misurato dell'organizzazione fino al singolo host, compresi valori non mostrati su questa pagina. Indicate nel testo l'organizzazione e l'indirizzo e-mail per la consegna. Questo indirizzo resta visibile nella cronologia delle modifiche della issue. Ogni richiesta e ogni consegna viene registrata con indirizzo, data e organizzazione. Il rapporto viene inviato come archivio cifrato; la password segue tramite un secondo canale concordato per e-mail.",
+  fb_note_report: "Il rapporto dettagliato contiene ogni valore misurato dell'organizzazione fino al singolo host, compresi valori non mostrati su questa pagina. Indicate nel testo l'organizzazione e l'indirizzo e-mail per la consegna. Questo indirizzo resta visibile nella cronologia delle modifiche della issue. Ogni richiesta e ogni consegna viene registrata con indirizzo, data e organizzazione. Il rapporto viene inviato non cifrato per e-mail, con una somma di controllo SHA-256 per verificarne l'integrità.",
   fb_send: "Verifica su GitHub",
   no_provider_found: "nessun fornitore riconosciuto",
   use_only: "utilizzo, senza valore proprio",
