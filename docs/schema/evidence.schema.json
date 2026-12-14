@@ -57,6 +57,7 @@
                 "properties": {
                   "src": {
                     "enum": [
+                      "ctlogs",
                       "crtsh",
                       "certspotter",
                       ""
@@ -77,6 +78,41 @@
                   },
                   "exp": {
                     "type": "string"
+                  },
+                  "nb": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.13.0: start of validity (not_before, YYYY-MM-DDTHH:MM:SSZ) of the certificate found in Certificate Transparency; \"\" where `src` is \"\"; null where the snapshot did not record it (before 2.13.0). R1."
+                  },
+                  "key": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.13.0: key type and size of the certificate found in Certificate Transparency, «<key type> <bits>» (e.g. «RSA 2048», «EC-secp256r1 256»); null where not recorded. R1."
+                  },
+                  "url": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^https://(crt\\.sh/\\?id=|ctlogs\\.dev/cert/)[^\\s]+$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.13.0: page of the certificate at its Certificate Transparency source (crt.sh: https://crt.sh/?id=<id>; ctlogs.dev: https://ctlogs.dev/cert/<id>); null for Cert Spotter, for `src` \"\" and without id. R1."
                   }
                 },
                 "required": [
@@ -85,7 +121,10 @@
                   "iss",
                   "org",
                   "val",
-                  "exp"
+                  "exp",
+                  "nb",
+                  "key",
+                  "url"
                 ],
                 "additionalProperties": false,
                 "allOf": [
@@ -104,6 +143,9 @@
                         },
                         "exp": {
                           "const": ""
+                        },
+                        "url": {
+                          "const": null
                         }
                       }
                     }
@@ -344,6 +386,35 @@
               "listed"
             ],
             "description": "Since 2.10.0: discovery source of the host (docs/DATA_CONTRACT.md, entry `evidence/<level>-<id>.json`; issue #321). R1."
+          },
+          "first_seen": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "logged": {
+                    "$ref": "common.schema.json#/$defs/date"
+                  },
+                  "not_before": {
+                    "$ref": "common.schema.json#/$defs/date"
+                  },
+                  "src": {
+                    "type": "string",
+                    "pattern": "^https://ctlogs\\.dev/\\?q=[^\\s]+$"
+                  }
+                },
+                "required": [
+                  "logged",
+                  "not_before",
+                  "src"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since 2.13.0: first appearance of the host name in Certificate Transparency from the hostname history of ctlogs.dev (docs/DATA_CONTRACT.md, entry `cthistory/<level>-<id>.json`, HH-5); null where no history holds the name. R1."
           }
         },
         "required": [
@@ -352,16 +423,51 @@
           "cert",
           "chk",
           "product",
-          "discovered"
+          "discovered",
+          "first_seen"
         ],
         "additionalProperties": false
       }
+    },
+    "ct_truncated": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pages": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "rows": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "domain",
+          "pages",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Since 2.13.0: discovery queries of the entity whose ctlogs.dev answer was cut by the page cap (newest certificates kept, older omitted; pipeline docs/ARCHITECTURE.md section 4.7.8, CTL-6); [] when none. R1."
     }
   },
   "required": [
     "schema",
     "key",
-    "hosts"
+    "hosts",
+    "ct_truncated"
   ],
   "additionalProperties": false
 }

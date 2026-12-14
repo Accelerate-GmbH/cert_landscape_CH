@@ -16,7 +16,7 @@ function verify(c, host, ev) {
   // the zone a DNS check refers to: its own detail, else that of the name server check
   const zoneOf = (x) => (x && !/^https?:/.test(x) && !/\s/.test(x) ? x : "");
   const zone = zoneOf(detail) || zoneOf((ev.chk.find((x) => x[0] === "sov.dns") || [])[4]) || host;
-  const cert = ev.cert && ev.cert.src === "crtsh" && ev.cert.id ? `https://crt.sh/?id=${q(ev.cert.id)}` : null;
+  const cert = certUrl(ev.cert);
   const asn = (ev.ips.find((x) => x[1]) || [])[1];
   if (id === "sov.registrar" && /^https:\/\//.test(detail || "")) return detail;
   if (id === "own.sectxt" && /^https:\/\//.test(detail || "")) return detail;
@@ -29,6 +29,17 @@ function verify(c, host, ev) {
   if (["sec.tls13", "sec.pqc", "sec.hsts", "own.revocation"].includes(id) && method !== "none") return `https://www.ssllabs.com/ssltest/analyze.html?d=${q(host)}`;
   return null;
 }
+
+// the page of the certificate at its Certificate Transparency source (evidence cert.url since data contract
+// 2.13.0; before, only crt.sh ids); a link to a source other than crt.sh and ctlogs.dev is not followed
+export function certUrl(c) {
+  if (!c) return null;
+  if (typeof c.url === "string" && /^https:\/\/(crt\.sh\/\?id=|ctlogs\.dev\/cert\/)/.test(c.url)) return c.url;
+  return c.src === "crtsh" && c.id ? `https://crt.sh/?id=${q(c.id)}` : null;
+}
+
+// attribution required for data from ctlogs.dev (licence of 14.12.2026, ADR-039 D3): a plain link, no request at page load
+export const ctAttr = () => `<span class="muted small">${esc(t("ct_attr"))}: <a href="https://ctlogs.dev" rel="noopener noreferrer">ctlogs.dev</a></span>`;
 
 export const when = (s) => (s ? new Date(s).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "–");
 
@@ -51,7 +62,14 @@ export function productLine(p) {
     <span class="muted">(${esc(t("ev_product_src", { ip: p.ip, d: when(p.at) }))}; ${esc(t("ev_product_note"))})</span></p>`;
 }
 
-export function table(host, ev, ko) {
+// a Certificate Transparency answer cut by the page cap for a domain of this host (evidence ct_truncated)
+function cutLine(host, trunc) {
+  const bare = host.replace(/^\*\./, "");
+  const hit = (trunc || []).filter((x) => bare === x.domain || bare.endsWith("." + x.domain));
+  return hit.map((x) => `<p class="small">${esc(t("ev_ct_cut", { d: x.domain, n: x.rows ?? "–" }))}</p>`).join("");
+}
+
+export function table(host, ev, ko, trunc) {
   const koLine = ko ? `<p class="ko-line"><span class="tag red">${esc(t("tag_ko"))}</span> ${esc(koReason(ko))} ${esc(t("ko_effect"))}
       <span class="muted small">${esc(t("ko_measured"))}: <span class="mono">${esc(ko)}</span></span></p>` : "";
   // the certificate actually served at each address that does not validate (from the run of 2.12.2026 with its names)
@@ -71,9 +89,13 @@ export function table(host, ev, ko) {
       <td>${link ? `<a href="${esc(link)}" rel="noopener noreferrer">${esc(t("ev_check"))}</a>` : ""}</td></tr>`;
   }).join("");
   const c = ev.cert;
+  const cu = certUrl(c), fs = ev.first_seen;
+  const fromCt = c && ["crtsh", "ctlogs", "certspotter"].includes(c.src);
   return `<div class="ev">${koBlock}<p class="small">${esc(t("ev_measured", { d: when(ev.at) }))}
       ${ev.ips.length ? " · " + ev.ips.map((x) => `${esc(x[0])}${x[2] ? ` (AS${esc(x[1])} ${esc(x[2])}, ${esc(x[3])})` : ""}`).join(", ") : ""}</p>
-    ${c ? `<p class="small">${esc(t(c.src === "crtsh" ? "ev_cert_ct" : "ev_cert"))}: ${esc(c.iss || "")}${c.org ? ` · ${esc(c.org)}` : ""}${c.val ? ` · ${esc(c.val)}` : ""}${c.exp ? ` · ${esc(t("ev_until", { d: c.exp.slice(0, 10) }))}` : ""}</p>` : ""}
+    ${c ? `<p class="small">${esc(t(fromCt ? "ev_cert_ct" : "ev_cert"))}: ${esc(c.iss || "")}${c.org ? ` · ${esc(c.org)}` : ""}${c.val ? ` · ${esc(c.val)}` : ""}${c.key ? ` · ${esc(t("ev_key", { k: c.key }))}` : ""}${c.nb ? ` · ${esc(t("ev_from", { d: c.nb.slice(0, 10) }))}` : ""}${c.exp ? ` · ${esc(t("ev_until", { d: c.exp.slice(0, 10) }))}` : ""}${cu ? ` · <a href="${esc(cu)}" rel="noopener noreferrer">${esc(t("ev_cert_src"))}</a>` : ""}${c.src === "ctlogs" ? " · " + ctAttr() : ""}</p>` : ""}
+    ${fs ? `<p class="small">${esc(t("ev_first_seen", { d: fs.logged, nb: fs.not_before }))} · <a href="${esc(fs.src)}" rel="noopener noreferrer">${esc(t("ev_first_src"))}</a> · ${ctAttr()}</p>` : ""}
+    ${cutLine(host, trunc)}
     ${productLine(ev.product)}
     <div class="scroll"><table class="evt"><thead><tr><th>${esc(t("check"))}</th><th>${esc(t("value"))}</th><th>${esc(t("ev_method"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
@@ -84,11 +106,15 @@ export function wire(el, key, kos = {}) {
     const host = b.dataset.ev, row = b.closest("tr");
     const next = row.nextElementSibling;
     if (next && next.classList.contains("evrow")) { next.remove(); b.setAttribute("aria-expanded", "false"); return; }
-    let ev = null;
-    try { ev = ((await data.evidence(b.dataset.evkey || key)).hosts || {})[host] || null; } catch { /* no evidence file */ }
+    let ev = null, trunc = [];
+    try {
+      const file = await data.evidence(b.dataset.evkey || key);
+      ev = (file.hosts || {})[host] || null;
+      trunc = file.ct_truncated || [];
+    } catch { /* no evidence file */ }
     const tr = document.createElement("tr");
     tr.className = "evrow";
-    tr.innerHTML = `<td colspan="${row.children.length}">${table(host, ev, kos[host])}</td>`;
+    tr.innerHTML = `<td colspan="${row.children.length}">${table(host, ev, kos[host], trunc)}</td>`;
     row.after(tr);
     b.setAttribute("aria-expanded", "true");
   }));

@@ -31,8 +31,12 @@ non-public pipeline repository (`output/latest/`) and is not published.
 ## 2. Certificate discovery
 
 For each domain, all unexpired certificates for the domain and its subdomains
-are read from Certificate Transparency, via Cert Spotter (preferred, needs an
-API key) or crt.sh. The source and the date of its newest entry are recorded
+are read from Certificate Transparency, via ctlogs.dev (first source since
+14 December 2026, needs an API key; «Certificate data: ctlogs.dev»,
+https://ctlogs.dev), with crt.sh and Cert Spotter as fallback. ctlogs.dev also
+provides, per host name, the date it first appeared in Certificate
+Transparency and the host names certified under a domain since 2013; both are
+shown as history and do not enter the rating. The source and the date of its newest entry are recorded
 per domain; `ct_lag_days` in `run.json` is the gap between the run and the
 newest entry seen.
 

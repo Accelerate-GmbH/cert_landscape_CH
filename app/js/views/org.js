@@ -14,6 +14,23 @@ const share = (k) => {
   return n ? (100 * ((k.pass || 0) + 0.5 * (k.partial || 0))) / n : null;
 };
 
+// hostname history from ctlogs.dev: host names first seen per year, then the list (name, first seen, last expiry)
+function historyView(h) {
+  if (!h || !(h.hosts || []).length) return `<p class="muted">${esc(t("ct_hist_none"))}</p>`;
+  const years = {};
+  for (const r of h.hosts) { const y = String(r[1]).slice(0, 4); years[y] = (years[y] || 0) + 1; }
+  const ys = Object.keys(years).sort(), max = Math.max(...Object.values(years));
+  const yrows = ys.map((y) => `<tr><td>${esc(y)}</td><td class="num">${years[y]}</td>
+    <td><span class="ctbar" style="display:inline-block;height:8px;background:var(--accent);width:${Math.max(1, Math.round(160 * years[y] / max))}px"></span></td></tr>`).join("");
+  const cut = (h.queries || []).filter((x) => !x.complete).map((x) => `<p class="small">${esc(t("ct_hist_cut", { q: x.name }))}</p>`).join("");
+  const list = h.hosts.map((r) => `<tr><td class="mono">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[3] || "–")}</td></tr>`).join("");
+  const qs = (h.queries || []).map((x) => `<a href="${esc(x.url)}" rel="noopener noreferrer">${esc(x.name)}</a>`).join(", ");
+  return `<div class="scroll"><table class="evt"><thead><tr><th>${esc(t("ct_hist_year"))}</th><th>${esc(t("ct_hist_new"))}</th><th></th></tr></thead><tbody>${yrows}</tbody></table></div>
+    ${cut}<details><summary>${esc(t("ct_hist_list", { n: h.hosts.length }))}</summary>
+    <div class="scroll"><table class="evt"><thead><tr><th>${esc(t("ct_hist_name"))}</th><th>${esc(t("ct_hist_first"))}</th><th>${esc(t("ct_hist_last"))}</th></tr></thead><tbody>${list}</tbody></table></div></details>
+    <p class="muted small">${esc(t("ct_hist_query"))}: ${qs}${h.fetched ? ` · ${esc(t("ct_hist_fetched", { d: h.fetched }))}` : ""}</p>`;
+}
+
 export async function render(el, params, role) {
   const key = params.key || store.get(HOME_KEY);
   if (!key) {
@@ -302,9 +319,22 @@ export async function render(el, params, role) {
      <div class="two"><section><h2>${esc(t("next_steps"))}</h2>${steps}</section>
      <section><h2>${esc(t("areas"))}</h2>${cats || "<p>–</p>"}${calc}<h2 id="depsec">${esc(t("deps_title"))}</h2>${deps}${usesTbl}</section></div>
      ${mailTbl}${partsTbl}
-     <section id="hostsec"><h2>${esc(t("weakest"))}</h2><p id="hostnote" class="small" hidden></p>${hostList}</section>`;
+     <section id="hostsec"><h2>${esc(t("weakest"))}</h2><p id="hostnote" class="small" hidden></p>${hostList}</section>
+     ${d.ct_history ? `<section id="ctsec"><h2>${esc(t("ct_hist_title"))}</h2><p class="sub">${esc(t("ct_hist_sub"))}</p>
+       <p><button class="link" id="ctload" aria-expanded="false">${esc(t("ct_hist_load"))}</button> · ${evid.ctAttr()}</p><div id="ctbody"></div></section>` : ""}`;
 
   evid.wire(el, d.key, kos);
+  // hostname history (cthistory/<level>-<id>.json, data contract 2.13.0): loaded on request
+  const ctb = el.querySelector("#ctload");
+  if (ctb) ctb.addEventListener("click", async () => {
+    const body = el.querySelector("#ctbody");
+    if (ctb.getAttribute("aria-expanded") === "true") { body.innerHTML = ""; ctb.setAttribute("aria-expanded", "false"); return; }
+    ctb.setAttribute("aria-expanded", "true");
+    body.innerHTML = `<p class="muted">${esc(t("loading"))}</p>`;
+    let h = null;
+    try { h = await data.cthistory(d.ct_history); } catch { /* no history file */ }
+    body.innerHTML = historyView(h);
+  });
   const hq = el.querySelector("#hostq");
   if (hq) hq.addEventListener("input", () => {
     const v = hq.value.trim().toLowerCase();
