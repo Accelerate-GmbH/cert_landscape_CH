@@ -4,7 +4,7 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.4.0 |
+| Version | 1.4.1 |
 | Date | 14.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
@@ -641,12 +641,12 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 
 | | |
 |---|---|
-| Definition | The condition under which the publish workflow advances the branch `published` (fast-forward) to the checked commit: `tools/check_aggregation.py` reports no deviation and `tools/check_site.mjs` passes. |
+| Definition | The condition under which the publish workflow advances the branch `published` (fast-forward) by a data-only commit holding the data of the checked commit of `main`: `tools/check_aggregation.py` reports no deviation and `tools/check_site.mjs` passes. |
 | Source | Project definition; ADR-020 section 5.1, item 6. |
 | Deprecated synonyms | None. |
 | Machine-readable names kept | Branch `published`; tools `tools/check_aggregation.py`, `tools/check_site.mjs`. |
 | Decision | ADR-003, ADR-020. |
-| Notes | A snapshot that fails the gate is committed to `main` but does not reach the website (ADR-020 section 6). |
+| Notes | A snapshot that fails the gate is committed to `main` but does not reach the website (ADR-020 section 6). Since the amendment of 14.12.2026 (ADR-020 section 10) `published` carries data-only commits: their tree holds only the published data paths (`tools/publication.py` of the private repository), no workflow file and no code. |
 
 #### published snapshot
 
@@ -1067,3 +1067,4 @@ The following deviations of existing artefacts from the decided terms were found
 | 1.2.0 | 12.12.2026 | Term «discovery source» added (section 3.6); field `discovered` added to the term «evidence»; line reference into `src/tlsmap/pipeline.py` renumbered (issue #321). | normative (addition) |
 | 1.3.0 | 14.12.2026 | Term «deployment status» added (section 3.3; issue #403, ADR-040). | normative (addition) |
 | 1.4.0 | 14.12.2026 | Decisions of 14.12.2026 on AQ-156, AQ-157 and AQ-162 (issue #197): terms «identity building block», «identity and access management», «E-ID» (sections 3.5, 3.7), «switch costs» and «legally valid and enforceable» (new section 3.8) added; entries «identity», «authentication» and «swiyu» supplemented (notes, deprecated synonyms; definitions unchanged); sources BGEID, ZertES, OR, RFC 7643, RFC 7644, OASIS SAML 2.0 Core and OpenID Connect Core 1.0 added (sections 1, 2); ZertES expansion corrected; abbreviations fedpol, OIDC, OR, SAML, SCIM added; conflict C-10 resolved, C-19 to C-21 recorded; OT-07 note; outstanding items 6 to 9. | normative (addition) |
+| 1.4.1 | 14.12.2026 | Entry «publication gate»: definition and notes follow the amendment of ADR-020 (section 10, data-only branch `published`, issue #170); the condition itself is unchanged. | clarification |

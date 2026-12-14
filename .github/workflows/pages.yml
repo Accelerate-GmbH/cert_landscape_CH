@@ -3,7 +3,9 @@ name: publish map
 # Code of the site comes from main (web/, app/). The data is read at build
 # time from the branch «published» of the non-public pipeline repository,
 # never from its main (publication gate, docs/adr/ADR-020.md there): that
-# branch holds only snapshots that passed the checks. The data goes only into
+# branch holds only snapshots that passed the checks, as data-only commits
+# (only the paths of the sparse checkout below and output/latest/run.json; no
+# workflow files, no code; ADR-020 section 10 there). The data goes only into
 # the deployed site, never into this repository. The pipeline repository
 # starts this workflow with the event data-published after it moved «published».
 # Needs a token with read access to the contents of
@@ -59,7 +61,7 @@ jobs:
           cp src-data/output/latest/map.json src-data/output/latest/hosts.json src-data/output/latest/search.json pub/map/
           cp -r src-data/output/latest/resources pub/map/resources
           cp -r src-data/output/public/v2/. pub/v2/
-          git -C src-data rev-parse --short HEAD > pub/SOURCE
+          git -C src-data rev-parse --short HEAD > pub/SOURCE   # the data-only publication commit
           rm -rf src-data
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
