@@ -404,7 +404,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | Property of an operator or network that serves a building block of an organisation: its country code (domicile) is `CH`, or it is the organisation's own network (its operator name matches the organisation). |
 | Source | Implemented behaviour: `src/tlsmap/posture.py` `_local()` (country code `CH` or operator key in the organisation's own tokens); `docs/RATING.md` §B («local (own or Swiss)», «the organisation's own network counted as local»). |
 | Deprecated synonyms | None. |
@@ -415,7 +415,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | In the rule of `sov.dns`: the group to which an independent operator is assigned: «local» for a local operator; one group for all EU/EEA countries (`eea_countries` of `config/settings.toml`); otherwise its country code. |
 | Source | Implemented behaviour: `src/tlsmap/posture.py` `dns_status()`; `docs/RATING.md` §B, rule of `sov.dns` («the EU/EEA counts as one»). |
 | Deprecated synonyms | None. |
@@ -426,7 +426,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | In «counts with the seat»: the organisation's own network is treated as local, whatever country the network is registered in. No register seat is read for this rule. |
 | Source | `docs/RATING.md` §B («A network that belongs to the rated organisation itself … counts with the organisation's seat»); implemented behaviour `src/tlsmap/posture.py` `_local()`. |
 | Deprecated synonyms | None. |
@@ -437,7 +437,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | State of a building block of an organisation in which every operator and network that serves it is local; for the measured blocks, the sovereignty checks of the block are «pass». |
 | Source | Derived from «local» (this glossary) and the pass conditions of `sov.ca`, `sov.dns`, `sov.hosting`, `sov.registrar` in `docs/RATING.md` §B. |
 | Deprecated synonyms | «Schweizer Kontrolle», «in der Schweiz kontrolliert» (German source texts). |
@@ -448,7 +448,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | A view across all layers of the model, not a layer of its own: per building block, the lever an organisation must hold to act on its own and the checks that show whether it holds it. |
 | Source | `config/model.toml`, comment on `[[control]]` («The control layer is a view across all layers …»); answers AQ-018 (view, not layer). |
 | Deprecated synonyms | «Kontrollschicht». |
@@ -459,7 +459,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed** (09.12.2026, `docs/adr/ADR-030.md` item F); applies after approval by Daniel Saeuberli. |
+| Status | **Approved** by Daniel Saeuberli 14.12.2026 (#123); proposed 09.12.2026 (`docs/adr/ADR-030.md` item F). |
 | Definition | An arrangement under an organisation's own authority that lets it act without the consent of its provider: switch the provider, revoke access, or decide who may act in its name. |
 | Source | `config/model.toml`, comment on `[[control]]`; review #63 («what an organisation must hold in order to act on its own»). |
 | Deprecated synonyms | «Hebel». |
