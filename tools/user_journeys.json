@@ -1,5 +1,5 @@
 {
- "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys; stories: the story identifiers a journey plays (US-001 to US-058 in docs/PRODUCT.md section 7, US-059 to US-068 in docs/REQUIREMENTS.md section 3.3 of the private repository); refs: the reference of a regression check that plays no user story through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control), download (selector whose click starts a download; the content matches each regular expression of «match», «{asof}» standing for the date of the data in the footer). Expected names and counts refer to the published data of 3.12.2026 and are updated with the data.",
+ "about": "User stories of docs/PRODUCT.md (private repository, section 7) as journeys; stories: the story identifiers a journey plays (US-001 to US-058 in docs/PRODUCT.md section 7, US-059 to US-068 in docs/REQUIREMENTS.md section 3.3 of the private repository); refs: the reference of a regression check that plays no user story through /v2, each played from the position of a user group: its role (lay or tech), language and home organisation. target = true: the journey needs the proposal (map of users, UID pages) and is expected to fail until it is built; proposal: what would close the gap. Steps: go (hash route), fill [selector, text], click (selector), expect (visible selector), text (text in main), outcome (selector whose text matches «match»; with «count» exactly that many elements match; with «absent» no element matches: negative control), download (selector whose click starts a download; the content matches each regular expression of «match», «{asof}» standing for the date of the data in the footer). Expected names and counts refer to the published data of 3.12.2026 and are updated with the data. Drill-down context steps (Daniel Saeuberli, 14.12.2026: a drill-down stays in the context of the navigation): route (regular expression on the decoded address after the click), inview (selector whose element starts inside the viewport below the sticky header), focus (selector on or around the focused element), back (the browser's back button), scroll (scrolls the selector to the vertical centre before a click), restored (after back: the address and scroll position at the moment of the last click are restored, tolerance 3 px).",
  "personas": {
   "gemeinde": {
    "name": "Municipal IT",
@@ -1264,6 +1264,748 @@
     }
    ],
    "persona": "medien"
+  },
+  {
+   "id": "DD01",
+   "stories": [
+    "US-048",
+    "US-049"
+   ],
+   "story": "Drill-down to the certification authority: from my organisation, the building block «Certificate and CA» opens its detail in place, names the certification authorities with their hosts, and leads to the page of one CA at my level; back returns to the open building block at the same position.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "scroll": "[data-blk='net.cert']"
+    },
+    {
+     "click": "[data-blk='net.cert']"
+    },
+    {
+     "route": "^#/org/municipality:295\\?(.*&)?blk=net\\.cert(&|$)"
+    },
+    {
+     "inview": "#blkdetail"
+    },
+    {
+     "focus": "#blkdetail"
+    },
+    {
+     "outcome": "#blkdetail h2",
+     "match": "Zertifikat und CA"
+    },
+    {
+     "outcome": "#blkdetail [data-ca-list]",
+     "match": "Let's Encrypt[\\s\\S]*34"
+    },
+    {
+     "scroll": "#blkdetail [data-ca-list] a[href*='x-ca-let-s-encrypt']"
+    },
+    {
+     "click": "#blkdetail [data-ca-list] a[href*='x-ca-let-s-encrypt']"
+    },
+    {
+     "route": "^#/anbieter/x-ca-let-s-encrypt\\?(?=.*level=municipality)(?=.*fn=ca)(?=.*org=municipality:295)"
+    },
+    {
+     "inview": "h1"
+    },
+    {
+     "outcome": "h1",
+     "match": "Let's Encrypt"
+    },
+    {
+     "outcome": "[data-crumbs]",
+     "match": "Horgen[\\s\\S]*Let's Encrypt"
+    },
+    {
+     "outcome": "[data-provider-customers] [data-from-org]",
+     "match": "Horgen"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    },
+    {
+     "inview": "#blkdetail [data-ca-list] a[href*='x-ca-let-s-encrypt']"
+    },
+    {
+     "outcome": "#blkdetail h2",
+     "match": "Zertifikat und CA"
+    }
+   ],
+   "persona": "pki"
+  },
+  {
+   "id": "DD02",
+   "stories": [
+    "US-048",
+    "US-049"
+   ],
+   "story": "Drill-down to the CA check of a service: in the matrix of services and functions, the certification authority of a service leads to the hosts whose CA is not in Switzerland; back returns to the matrix.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "scroll": "table.matrix button[data-fail='sov.ca']"
+    },
+    {
+     "click": "table.matrix button[data-fail='sov.ca']"
+    },
+    {
+     "route": "^#/org/municipality:295\\?fail=sov\\.ca$"
+    },
+    {
+     "inview": "#hostsec"
+    },
+    {
+     "focus": "#hostsec"
+    },
+    {
+     "outcome": "#hostnote",
+     "match": "Zertifizierungsstelle in der Schweiz"
+    },
+    {
+     "outcome": "#hostrows tr"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    },
+    {
+     "outcome": "#hostnote:not([hidden])",
+     "absent": true
+    }
+   ],
+   "persona": "pki"
+  },
+  {
+   "id": "DD03",
+   "stories": [
+    "US-049",
+    "US-048"
+   ],
+   "story": "Drill-down to the identity check of a certificate: the cell «identity» of a service leads to the hosts whose certificate does not name the operator (French).",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "scroll": "table.matrix button[data-fail='own.identity']"
+    },
+    {
+     "click": "table.matrix button[data-fail='own.identity']"
+    },
+    {
+     "route": "^#/org/municipality:295\\?fail=own\\.identity$"
+    },
+    {
+     "inview": "#hostsec"
+    },
+    {
+     "outcome": "#hostnote",
+     "match": "Exploitant vérifié dans le certificat"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "fach"
+  },
+  {
+   "id": "DD04",
+   "stories": [
+    "US-048",
+    "US-049",
+    "US-066"
+   ],
+   "story": "The stable address of a building block opens its detail in view; within it, the hosts failing the CA check are listed in view; back returns to the check cards.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295?blk=net.cert"
+    },
+    {
+     "inview": "#blkdetail"
+    },
+    {
+     "outcome": "#blkdetail h2",
+     "match": "Zertifikat und CA"
+    },
+    {
+     "scroll": "#blkdetail [data-pfail='sov.ca']"
+    },
+    {
+     "click": "#blkdetail [data-pfail='sov.ca']"
+    },
+    {
+     "route": "^#/org/municipality:295\\?blk=net\\.cert&fail=sov\\.ca$"
+    },
+    {
+     "inview": "#bdhosts"
+    },
+    {
+     "outcome": "#bdnote",
+     "match": "Zertifizierungsstelle in der Schweiz"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "pki"
+  },
+  {
+   "id": "DD05",
+   "stories": [
+    "US-019",
+    "US-048"
+   ],
+   "story": "Drill-down from the dependencies of my canton to the certification authority it relies on, at the cantonal level; back returns to the dependencies.",
+   "steps": [
+    {
+     "go": "#/org/canton%3A1"
+    },
+    {
+     "scroll": "[data-deps] a[href*='x-ca-digicert']"
+    },
+    {
+     "click": "[data-deps] a[href*='x-ca-digicert']"
+    },
+    {
+     "route": "^#/anbieter/x-ca-digicert\\?(?=.*level=canton)(?=.*fn=ca)"
+    },
+    {
+     "inview": "h1"
+    },
+    {
+     "outcome": "h1",
+     "match": "DigiCert"
+    },
+    {
+     "outcome": "[data-provider-customers] [data-from-org]",
+     "match": "Zürich"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "kanton"
+  },
+  {
+   "id": "DD06",
+   "stories": [
+    "US-048",
+    "US-019"
+   ],
+   "story": "From the dependencies filtered by certification authority, a CA opens with the level of the list; back returns to the same row.",
+   "steps": [
+    {
+     "go": "#/abhaengigkeiten?level=municipality&f=ca"
+    },
+    {
+     "scroll": "table.prov a[href*='x-ca-swisssign']"
+    },
+    {
+     "click": "table.prov a[href*='x-ca-swisssign']"
+    },
+    {
+     "route": "^#/anbieter/x-ca-swisssign\\?(?=.*level=municipality)(?=.*fn=ca)"
+    },
+    {
+     "outcome": "h1",
+     "match": "SwissSign"
+    },
+    {
+     "outcome": "[data-provider-customers] table.cnt + .tabs .tab.on",
+     "match": "Gemeinden"
+    },
+    {
+     "outcome": "[data-provider-customers] details[open] summary",
+     "match": "Zertifikate \\(CA\\)"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "pki"
+  },
+  {
+   "id": "DD07",
+   "stories": [
+    "US-048",
+    "US-026"
+   ],
+   "story": "From the page of a CA, a customer opens its organisation page; back returns to the same place in the customer list.",
+   "steps": [
+    {
+     "go": "#/anbieter/x-ca-swisssign?level=municipality&fn=ca"
+    },
+    {
+     "scroll": "[data-provider-customers] details[open] ul.ents li:nth-child(20) a"
+    },
+    {
+     "click": "[data-provider-customers] details[open] ul.ents li:nth-child(20) a"
+    },
+    {
+     "route": "^#/org/municipality:\\d+$"
+    },
+    {
+     "inview": "h1"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "pki"
+  },
+  {
+   "id": "DD08",
+   "stories": [
+    "US-053",
+    "US-067"
+   ],
+   "story": "From the overview, the building block «Certificate and CA» opens its map; back returns to the same position in the overview (Italian).",
+   "steps": [
+    {
+     "go": "#/?level=municipality"
+    },
+    {
+     "scroll": ".block[data-key='net.cert']"
+    },
+    {
+     "click": ".block[data-key='net.cert']"
+    },
+    {
+     "route": "^#/karte/blk:net\\.cert\\?level=municipality$"
+    },
+    {
+     "outcome": "h1",
+     "match": "Certificato e CA"
+    },
+    {
+     "inview": "h1"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "medien"
+  },
+  {
+   "id": "DD09",
+   "stories": [
+    "US-033",
+    "US-034"
+   ],
+   "story": "From the overview of the federal level, the building block «Certificate and CA» opens the ranking sorted by it, in view; back returns to the overview.",
+   "steps": [
+    {
+     "go": "#/?level=federal"
+    },
+    {
+     "scroll": ".block[data-key='net.cert']"
+    },
+    {
+     "click": ".block[data-key='net.cert']"
+    },
+    {
+     "route": "^#/vergleich\\?(?=.*level=federal)(?=.*sort=blk:net\\.cert)"
+    },
+    {
+     "inview": "#rank"
+    },
+    {
+     "focus": "#rank"
+    },
+    {
+     "outcome": "#rank table.rank th:nth-child(3)",
+     "match": "Zertifikat und CA"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "bund"
+  },
+  {
+   "id": "DD10",
+   "stories": [
+    "US-035",
+    "US-039"
+   ],
+   "story": "From the overview, a building block of the digital public infrastructure opens its page; back returns to the overview.",
+   "steps": [
+    {
+     "go": "#/?level=municipality"
+    },
+    {
+     "scroll": ".block[data-key='dpi.authentication']"
+    },
+    {
+     "click": ".block[data-key='dpi.authentication']"
+    },
+    {
+     "route": "^#/baustein/dpi\\.authentication$"
+    },
+    {
+     "inview": "h1"
+    },
+    {
+     "outcome": "h1",
+     "match": "Authentifizierung"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "bund"
+  },
+  {
+   "id": "DD11",
+   "stories": [
+    "US-012"
+   ],
+   "story": "From the governance box of the overview, an act opens at its entry, in view and focused; back returns to the overview.",
+   "steps": [
+    {
+     "go": "#/"
+    },
+    {
+     "scroll": ".ctrl a[href='#/governance/zertes']"
+    },
+    {
+     "click": ".ctrl a[href='#/governance/zertes']"
+    },
+    {
+     "route": "^#/governance/zertes$"
+    },
+    {
+     "inview": "#law-zertes"
+    },
+    {
+     "focus": "#law-zertes"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "kanton",
+   "refs": [
+    "private #368"
+   ]
+  },
+  {
+   "id": "DD12",
+   "stories": [],
+   "story": "The stable address of a cantonal act opens its entry, also when the acts of its canton are collapsed.",
+   "steps": [
+    {
+     "go": "#/governance/zh_idg"
+    },
+    {
+     "inview": "#law-zh_idg"
+    },
+    {
+     "outcome": "#law-zh_idg h2",
+     "match": "IDG"
+    }
+   ],
+   "persona": "kanton",
+   "refs": [
+    "private #368"
+   ]
+  },
+  {
+   "id": "DD13",
+   "stories": [
+    "US-011"
+   ],
+   "story": "From the dependencies of my municipality, the mail provider opens at my level and function with my municipality marked; back returns to the dependencies.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "scroll": "[data-deps] a[href*='anbieter/swisscom']"
+    },
+    {
+     "click": "[data-deps] a[href*='anbieter/swisscom']"
+    },
+    {
+     "route": "^#/anbieter/swisscom\\?(?=.*level=municipality)(?=.*fn=mail)(?=.*org=municipality:295)"
+    },
+    {
+     "inview": "h1"
+    },
+    {
+     "outcome": "[data-provider-customers] [data-from-org]",
+     "match": "Horgen"
+    },
+    {
+     "outcome": "[data-crumbs]",
+     "match": "Horgen"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "DD14",
+   "stories": [
+    "US-010",
+    "US-015"
+   ],
+   "story": "A next step opens the hosts behind it, in view; back returns to the next steps.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "scroll": "ol.steps button[data-fail]"
+    },
+    {
+     "click": "ol.steps button[data-fail]"
+    },
+    {
+     "route": "^#/org/municipality:295\\?fail=[a-z]+\\.[a-z0-9]+$"
+    },
+    {
+     "inview": "#hostsec"
+    },
+    {
+     "outcome": "#hostnote"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "DD15",
+   "stories": [
+    "US-010",
+    "US-049"
+   ],
+   "story": "A mail cell of the matrix opens the mail values per domain, in view; back returns to the matrix.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "scroll": "table.matrix button[data-jump='mailsrc']"
+    },
+    {
+     "click": "table.matrix button[data-jump='mailsrc']"
+    },
+    {
+     "route": "^#/org/municipality:295\\?to=mailsrc$"
+    },
+    {
+     "inview": "#mailsrc"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "DD16",
+   "stories": [
+    "US-018",
+    "US-022"
+   ],
+   "story": "From the ranking, a municipality opens its page; back returns to the same row of the ranking.",
+   "steps": [
+    {
+     "go": "#/vergleich?level=municipality&sort=blk:net.cert"
+    },
+    {
+     "scroll": "table.rank tbody tr:nth-child(30) a"
+    },
+    {
+     "click": "table.rank tbody tr:nth-child(30) a"
+    },
+    {
+     "route": "^#/org/municipality:\\d+$"
+    },
+    {
+     "inview": "h1"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "kanton"
+  },
+  {
+   "id": "DD17",
+   "stories": [
+    "US-018"
+   ],
+   "story": "On the map of cantons, a canton opens its page; back returns to the map.",
+   "steps": [
+    {
+     "go": "#/karte/overall?level=canton"
+    },
+    {
+     "scroll": "svg.chmap"
+    },
+    {
+     "click": "svg.chmap a[href='#/org/canton%3A1']"
+    },
+    {
+     "route": "^#/org/canton:1$"
+    },
+    {
+     "outcome": "h1",
+     "match": "Zürich"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "kanton"
+  },
+  {
+   "id": "DD18",
+   "stories": [
+    "US-048"
+   ],
+   "story": "Closing the detail of a building block removes it from the address and returns the focus to the building block.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295?blk=net.cert"
+    },
+    {
+     "click": "#blkdetail [data-blkclose]"
+    },
+    {
+     "route": "^#/org/municipality:295$"
+    },
+    {
+     "focus": "[data-blk='net.cert']"
+    },
+    {
+     "outcome": "#blkdetail:not([hidden])",
+     "absent": true
+    }
+   ],
+   "persona": "pki"
+  },
+  {
+   "id": "DD19",
+   "stories": [
+    "US-026",
+    "US-039"
+   ],
+   "story": "From the page of a building block of the digital public infrastructure, a service opens its page; back returns to the building block.",
+   "steps": [
+    {
+     "go": "#/baustein/dpi.authentication"
+    },
+    {
+     "scroll": "section.imp h3 a"
+    },
+    {
+     "click": "section.imp h3 a"
+    },
+    {
+     "route": "^#/dienst/"
+    },
+    {
+     "inview": "h1"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "beschaffung"
+  },
+  {
+   "id": "DD20",
+   "stories": [
+    "US-003"
+   ],
+   "story": "From the monthly report, the link to the organisation opens its page; back returns to the report.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295/bericht"
+    },
+    {
+     "scroll": "a[href='#/org/municipality%3A295']"
+    },
+    {
+     "click": "a[href='#/org/municipality%3A295']"
+    },
+    {
+     "route": "^#/org/municipality:295$"
+    },
+    {
+     "outcome": "h1",
+     "match": "Horgen"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "gemeinde"
   }
  ]
 }

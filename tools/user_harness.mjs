@@ -19,6 +19,15 @@
 // (project rule: no requests to third parties when a page is opened; BL-015).
 // Exit code 1 when a journey of today's site breaks; targets of the proposal
 // (target = true) do not fail the run.
+//
+// Drill-down context (Daniel Saeuberli, 14.12.2026: a drill-down stays in the
+// context of the navigation): context steps assert, after a click, that the
+// address names the clicked item («route»), that an element starts inside the
+// viewport below the sticky header («inview»), that the keyboard focus is on or
+// in an element («focus»), and, after «back», that the browser restores the
+// address and the scroll position of the moment of the click («restored»).
+// A failed context step marks the outcome as not shown and is named in the
+// report; it does not stop the journey.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -57,11 +66,15 @@ const KEY = /(?<![.\w])[a-z]{2,8}_[a-z]{2,}(?:_[a-z]+)*\b/g;
 const browser = await pw[ENGINE].launch();
 const ENGINE_LABEL = `${ENGINE} ${browser.version()}${process.env.HARNESS_DEVICE ? ", device " + process.env.HARNESS_DEVICE : ""}`;
 const results = [];
-for (const j of journeys) {
+// HARNESS_ONLY: a regular expression on journey ids; only those journeys are played (partial run)
+const ONLY = process.env.HARNESS_ONLY ? new RegExp(process.env.HARNESS_ONLY) : null;
+for (const j of journeys.filter((x) => !ONLY || ONLY.test(x.id))) {
   const who = personas[j.persona] || {};
   const ctx = await browser.newContext({ ...(DEVICE || { viewport: { width: 1200, height: 900 } }), locale: who.lang === "de" ? "de-CH" : `${who.lang}-CH` });
   await ctx.addInitScript(([role, lang, home]) => {
     try { localStorage.setItem("tp.role", role); localStorage.setItem("tp.lang", lang); if (home) localStorage.setItem("tp.home", home); } catch { /* storage blocked */ }
+    // address and scroll position at the moment of the last click (reference of the step «restored»)
+    document.addEventListener("click", () => { window.__drill = { hash: location.hash, y: Math.round(window.scrollY) }; }, true);
   }, [who.role || "lay", who.lang || "de", who.home || ""]);
   const page = await ctx.newPage();
   const errors = [];
@@ -76,8 +89,39 @@ for (const j of journeys) {
   // outcome steps (BL-026): {"outcome": selector, "match": regular expression on its text}; they assert the
   // story outcome and are reported apart from reachability (the other steps). Variants (private #356):
   // "count": n, exactly n elements match the selector; "absent": true, no element matches it (negative control)
-  let outcome = null;
+  let outcome = null, mark = null;
+  const ctxFail = [], outFail = [];
+  const ctxStep = async (s) => {
+    if (s.route !== undefined) {
+      const h = decodeURIComponent(await page.evaluate(() => location.hash));
+      return new RegExp(s.route).test(h) ? null : `route ${h} does not match ${s.route}`;
+    }
+    if (s.inview) {
+      return page.evaluate((sel) => {
+        const el = [...document.querySelectorAll(sel)].find((x) => x.getClientRects().length);
+        if (!el) return `inview ${sel}: not shown`;
+        const r = el.getBoundingClientRect(), hb = Math.max(0, (document.querySelector("header.top") || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom);
+        return r.top >= hb - 4 && r.top <= window.innerHeight - 24 ? null : `inview ${sel}: top ${Math.round(r.top)} outside ${Math.round(hb)} to ${window.innerHeight - 24}`;
+      }, s.inview);
+    }
+    if (s.focus) {
+      return page.evaluate((sel) => (document.activeElement && document.activeElement.closest(sel) ? null
+        : `focus ${sel}: focus on ${document.activeElement ? document.activeElement.tagName.toLowerCase() + (document.activeElement.id ? "#" + document.activeElement.id : "") : "none"}`), s.focus);
+    }
+    if (s.restored) {
+      if (!mark) return "restored: no click recorded";
+      const now = await page.evaluate(() => ({ hash: location.hash, y: Math.round(window.scrollY) }));
+      if (now.hash !== mark.hash) return `restored: address ${decodeURIComponent(now.hash)}, expected ${decodeURIComponent(mark.hash)}`;
+      return Math.abs(now.y - mark.y) <= 3 ? null : `restored: scroll ${now.y}, expected ${mark.y}`;
+    }
+    return null;
+  };
   for (const [i, s] of j.steps.entries()) {
+    if (s.route !== undefined || s.inview || s.focus || s.restored) {
+      const miss = await ctxStep(s).catch((e) => `${JSON.stringify(s)}: ${e.message}`);
+      if (miss) { ctxFail.push(`step ${i + 1} ${miss}`); outcome = false; } else if (outcome !== false) outcome = true;
+      continue;
+    }
     if (s.outcome) {
       try {
         if (s.absent) {
@@ -89,13 +133,18 @@ for (const j of journeys) {
           if (s.count !== undefined && (await page.locator(s.outcome).count()) !== s.count) throw new Error("count");
         }
         if (outcome !== false) outcome = true;
-      } catch { outcome = false; }
+      } catch (e) { outcome = false; outFail.push(`step ${i + 1} ${s.outcome} (${String(e.message).split("\n")[0].slice(0, 60)})`); }
       continue;
     }
     try {
       if (s.go) { const t0 = Date.now(); await page.goto(BASE + s.go); await page.waitForLoadState("networkidle"); loadMs = Date.now() - t0; }
       else if (s.fill) { await page.fill(s.fill[0], s.fill[1]); await page.waitForTimeout(700); }
-      else if (s.click) { clicks++; const t0 = Date.now(); await page.locator(s.click).first().click({ timeout: 3000 }); await page.waitForLoadState("networkidle"); await page.waitForTimeout(300); loadMs = Date.now() - t0; }
+      else if (s.click) { clicks++; const t0 = Date.now(); await page.locator(s.click).first().click({ timeout: 3000 }); await page.waitForLoadState("networkidle"); await page.waitForTimeout(300); loadMs = Date.now() - t0;
+        mark = await page.evaluate(() => window.__drill || null); }
+      // the browser's back button (drill-down context): the previous address with its scroll position
+      else if (s.back) { await page.goBack({ waitUntil: "commit" }).catch(() => null); await page.waitForLoadState("networkidle"); await page.waitForTimeout(400); }
+      // scrolls the page so that the selector is at the vertical centre (a position the step «restored» can check)
+      else if (s.scroll) { await page.locator(s.scroll).first().evaluate((el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(250); }
       else if (s.expect) { await page.locator(s.expect).first().waitFor({ state: "visible", timeout: 3000 }); }
       else if (s.text) { await page.locator("main").getByText(s.text, { exact: false }).first().waitFor({ timeout: 3000 }); }
       // download step (private #310): click the selector, wait for a download, and match its content against
@@ -133,8 +182,9 @@ for (const j of journeys) {
   if (keys.length) hints.push(`Untranslated text keys (${who.lang}): ${keys.slice(0, 4).join(", ")}.`);
   if (loadMs > 3000) hints.push(`Load time ${Math.round(loadMs / 100) / 10} s; reduce the data or load it later.`);
   // a request to another origin fails the journey (project rule: no third-party requests; finding VER-11)
-  if (outcome === false) hints.push("The story outcome is not shown; check the content of the page.");
-  results.push({ ...j, who, ok: !failed && outcome !== false && !foreign.length, failed, outcome: failed ? null : outcome, errors, clicks, loadMs, hints });
+  if (ctxFail.length) hints.push(`Drill-down context not kept: ${ctxFail.join("; ")}.`);
+  if (outcome === false) hints.push(`The story outcome is not shown; check the content of the page${outFail.length ? ` (${outFail.join("; ")})` : ""}.`);
+  results.push({ ...j, who, ok: !failed && outcome !== false && !foreign.length, failed, outcome: failed ? null : outcome, errors, clicks, loadMs, hints, ctxFail });
   await ctx.close();
 }
 await browser.close();
@@ -154,12 +204,14 @@ const sum = (f) => results.filter(f).length;
 // summary (private #356, #370): three kinds of evidence reported apart, no statement of story coverage:
 // reachability (the journey reaches its last step), task correctness (its asserted outcomes are shown) and
 // interviews (comprehension checks with real users, which this harness cannot perform)
-const asserted = results.filter((r) => r.steps.some((x) => x.outcome || x.download));
+const isDrill = (r) => r.steps.some((x) => x.route !== undefined || x.inview || x.focus || x.restored);
+const asserted = results.filter((r) => r.steps.some((x) => x.outcome || x.download) || isDrill(r));
 const stories = [...new Set(results.flatMap((r) => r.stories || []))].sort();
 out.push("", "## Evidence by kind", "",
   `* Automated reachability: ${sum((r) => !r.failed)} of ${results.length} journeys reach their last step without a request to another origin.`,
   `* Task correctness: ${asserted.filter((r) => r.outcome === true).length} of ${asserted.length} journeys with asserted outcomes show them; not shown ${asserted.filter((r) => r.outcome === false).length}, not reached ${asserted.filter((r) => r.failed).length}; ${results.length - asserted.length} journeys assert no outcome.`,
   `* Interview evidence: 0 of ${sum((r) => r.interview)} comprehension checks performed by this harness (${results.filter((r) => r.interview).map((r) => `${r.id} ${r.interview}`).join(", ") || "none"}); an interview record is evidence of its own and is not produced here.`,
+  `* Drill-down context: ${results.filter((r) => isDrill(r) && !r.failed && !r.ctxFail.length).length} of ${results.filter(isDrill).length} journeys with context steps keep the context (address, item in view, focus, back with scroll position); context steps failed ${results.reduce((a, r) => a + r.ctxFail.length, 0)}.`,
   `* Stories played: ${stories.length} (${stories.join(", ") || "none"}); journeys without a story id: ${results.filter((r) => !(r.stories || []).length).map((r) => r.id).join(", ") || "none"}.`);
 out.push("", `${sum((r) => r.ok && !r.target)} automated journeys passed; ${sum((r) => r.interview)} comprehension checks await interviews.`);
 out.push("", `Failed ${sum((r) => !r.ok && !r.target)} of ${sum((r) => !r.target)} automated journeys; reachable ${sum((r) => !r.failed)} of ${results.length}; outcome verified ${sum((r) => r.outcome === true)}, not shown ${sum((r) => r.outcome === false)}, not asserted ${sum((r) => !r.failed && r.outcome === null)}; targets of the proposal passed ${sum((r) => r.ok && r.target)} of ${sum((r) => r.target)}; suggestions ${results.reduce((a, r) => a + r.hints.length, 0)}.`);
