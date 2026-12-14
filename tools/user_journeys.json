@@ -106,6 +106,21 @@
     },
     {
      "outcome": ".block.red"
+    },
+    {
+     "outcome": ".verdict [data-verdict-label]",
+     "match": "^Gesamtwert: gewichtetes Mittel der vier Bereiche"
+    },
+    {
+     "outcome": ".verdict [data-next-first]",
+     "match": "Erster Schritt: .+ · \\d+([.,]\\d)? % der Prüfergebnisse erfüllt · (Betroffene Hosts zeigen|Werte pro Maildomain)"
+    },
+    {
+     "click": ".verdict [data-next-first] [data-fail]"
+    },
+    {
+     "outcome": "#hostnote",
+     "match": "\\d"
     }
    ],
    "persona": "gemeinde"
@@ -169,6 +184,21 @@
     {
      "outcome": "table.rep tbody tr:first-child",
      "match": "(^|\\s)46\\s+50\\s+−4(\\s|$)"
+    },
+    {
+     "outcome": "[data-rep-summary]",
+     "match": "Zeitraum: .+ \\(gemessen am 27\\.11\\.2026\\) bis .+ \\(gemessen am 3\\.12\\.2026\\)"
+    },
+    {
+     "outcome": "[data-rep-sum-cov]",
+     "match": "^Bewertete Hosts: 21 → 14 · Die Zahl der bewerteten Hosts unterscheidet sich"
+    },
+    {
+     "outcome": "[data-rep-sum-action]",
+     "match": "^Erster Schritt: .+, \\d+([.,]\\d)? % der Prüfergebnisse erfüllt$"
+    },
+    {
+     "outcome": "[data-rep-summary] a[href='#/grundlagen']"
     }
    ],
    "persona": "gemeinde"
