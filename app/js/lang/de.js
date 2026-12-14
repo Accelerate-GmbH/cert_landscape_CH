@@ -736,7 +736,7 @@ export default {
   "cloud.platform": "Anteil erkannter SaaS-Dienste aus der Schweiz",
   "ext.transport": "TLS 1.3, Post-Quanten-Verfahren, nur verschlüsselte Verbindung",
   "ext.mail": "Sechs Mail-Prüfungen von Serverstandort bis DMARC",
-  "ext.privacy": "Encrypted Client Hello verbirgt die besuchte Adresse",
+  "ext.privacy": "Ob DNS für den Host eine strukturell gültige Konfiguration für Encrypted Client Hello (ECH) veröffentlicht (HTTPS-Eintrag). Nicht festgestellt wird, ob ECH beim Verbindungsaufbau tatsächlich ausgehandelt wird und wie Personendaten bearbeitet werden.",
   "ext.contact": "security.txt mit Kontakt für Sicherheitsmeldungen",
   "dpi.authentication": "Anteil erkannter Login-Anbieter aus der Schweiz",
   "dpi.agents": "Ob überprüfbar ist, für welche Organisation ein KI-Agent handelt und welches KI-Modell ein Dienst verwendet: Nachweise, veröffentlichte Modelldaten (noch nicht gemessen)",
@@ -818,7 +818,7 @@ export default {
   "ownership": "Wer Domain, DNS und Zertifikate nicht selbst kontrolliert, kann im Ernstfall nicht selbst handeln.",
   "sovereignty": "Liegt ein Baustein bei einem Anbieter im Ausland, gilt dessen Recht und dessen Entscheid, etwa bei Sanktionen oder Ausfällen.",
   "security": "Veraltete Verschlüsselung macht Daten heute oder später lesbar, auch für Angreifer mit Quantencomputern.",
-  "privacy": "Ohne Schutz sieht jedes Netz unterwegs, welche Dienste jemand nutzt.",
+  "privacy": "Ohne Encrypted Client Hello steht der Name des aufgerufenen Hosts unverschlüsselt im Verbindungsaufbau; jedes Netz auf dem Weg kann ihn lesen. Die Prüfung zeigt nur, ob die Konfiguration in DNS veröffentlicht ist.",
   "mail": "Mail ist der häufigste Weg für Betrug und Datenabfluss; ohne Schutz lässt sich der Absender fälschen."
  },
  "light_word": {

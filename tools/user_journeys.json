@@ -818,6 +818,30 @@
     }
    ],
    "persona": "medien"
+  },
+  {
+   "id": "PRV1",
+   "story": "The building block of Encrypted Client Hello states what its check establishes and what it does not (private #362).",
+   "steps": [
+    {
+     "go": "#/karte/blk%3Aext.privacy?level=municipality"
+    },
+    {
+     "expect": "svg.chmap"
+    },
+    {
+     "outcome": "[data-map-what]",
+     "match": "Encrypted Client Hello \\(ECH\\).*HTTPS-Eintrag.*Nicht festgestellt wird, ob ECH .*ausgehandelt wird"
+    },
+    {
+     "go": "#/karte/overall?level=municipality"
+    },
+    {
+     "outcome": "[data-map-what]",
+     "absent": true
+    }
+   ],
+   "persona": "gemeinde"
   }
  ]
 }
