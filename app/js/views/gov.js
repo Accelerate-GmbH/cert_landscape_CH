@@ -111,5 +111,6 @@ export async function render(el, params) {
   el.querySelector("#govjur")?.addEventListener("change", (ev) => { const v = ev.target.value;
     location.hash = qs({ blk: only, canton: v === "federal" ? "" : v, jur: v === "federal" ? "federal" : "" }); });
   el.querySelector("#govblk")?.addEventListener("change", (ev) => { location.hash = qs({ blk: ev.target.value, canton: kt, jur: fedOnly ? "federal" : "" }); });
-  if (params.law) document.getElementById("law-" + params.law)?.scrollIntoView();
+  // the act named by the address (#/governance/<law>) is the target; main.js opens a collapsed canton around it
+  return params.law ? el.querySelector(`#law-${CSS.escape(params.law)}`) : null;
 }

@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.16.0)
+# Public data for the web app (schema 2, version 2.18.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -134,6 +134,14 @@ results, CSV and Excel exports stay in the pipeline repository.
   stay unpublished (entry `batches` above). A `meta.json` written before
   2.8.0 has no `producer`; the consumer shall treat run and commit as
   unknown.
+  `manifest` (since 2.17.0; BL-045, issue #165; docs/adr/ADR-042.md): the
+  provenance manifest of this build, `{"path", "sha256"}`: `path` the path
+  of the manifest relative to this folder, the constant `manifest.json`;
+  `sha256` the SHA-256 of the octets of that file, 64 lowercase hexadecimal
+  digits (section «Provenance manifest», MF-4; syntax ID-22). `meta.json`
+  itself is not listed in the manifest (MF-3). A `meta.json` written before
+  2.17.0 has no `manifest`; the consumer shall then treat the integrity of
+  the folder as not verifiable by this mechanism.
   `versions` (docs/adr/ADR-024.md) shall carry `contract`, `rating` and
   `pipeline`, each a string MAJOR.MINOR.PATCH (Semantic Versioning 2.0.0):
   the version of this contract (first line of this file), of the rating
@@ -169,6 +177,14 @@ results, CSV and Excel exports stay in the pipeline repository.
   its `i18n` carries `fr`, `it`, `en`; `office` and `parts[].office` carry
   `fr`, `it`. A language may be absent where no translation exists. The
   frontend shows `i18n[lang][field]`, else the object's own field.
+
+`manifest.json`
+: (since 2.17.0; BL-045, issue #165; docs/adr/ADR-042.md) the provenance
+  manifest of the folder: path, SHA-256 and size of every published file
+  except `manifest.json` and `meta.json`, with the run identifier, source
+  commit, versions and build time of the build that wrote them. Members,
+  order, serialisation and the verification procedure of a consumer:
+  section «Provenance manifest» (MF-1 to MF-7).
 
 `uids.json`
 : `{"schema": 2, "uids": ["105956490", …]}`: the UIDs (nine digits, ID-3) that
@@ -1284,7 +1300,8 @@ values are kept as emitted (they are identifiers, not text).
 | | `no_certs` | no current certificate in Certificate Transparency |
 | | `not_resolving` | certificates exist, but no name resolves in DNS (every name answered NXDOMAIN, or NOERROR without address) |
 | | `dns_error` | (since 2.16.0) certificates exist, no name is in use, and the address query of at least one name had no definitive answer (SERVFAIL, REFUSED, no resolver answered; MV-5) |
-| | `not_assessed` | names in use, but no check could be made |
+| | `no_served_host` | (since 2.18.0) names in use and rated, but no host in use served a certificate to the live probe: `posture.resources` is `0` and `posture.not_counted.ct_only` + `posture.not_counted.not_probed` is greater than `0`. Under rating rules 0.2.0 (docs/RATING.md, «Hosts that do not answer»; pipeline docs/adr/ADR-040.md) only hosts with evidence `deployment` `served` count, so the entity has no value. A consumer that shows the reason should name the date of the live measurement (latest evidence `observations[].at` of the entity's hosts) and the number of hosts known only from Certificate Transparency (`posture.not_counted.ct_only`) |
+| | `not_assessed` | names in use, but no check could be made (since 2.18.0: and `no_served_host` does not apply) |
 | | `null` | the entity has a value (`posture.overall` not `null`) |
 | Check status (evidence `chk[1]`, mail detail `status`) | `pass`, `partial`, `fail`, `n/a` | docs/RATING.md |
 | Check status letter (`hosts[].status`, one per check in `meta.json` `check_order`) | `p`, `h`, `f`, `-` | pass, partial, fail, n/a |
@@ -1310,6 +1327,7 @@ values are kept as emitted (they are identifiers, not text).
 | `country_origin` of `providers.json` `groups` (since 2.9.0) | `gleif`, `null` | section «Origin of country values», OC-1 |
 | `ca_group.complements[].level` of `providers.json` rows and `providers/<id>.json` (since 2.11.0) | `owner` (the legal entity of the CA owner), `direct` (direct parent), `intermediate` (a parent between direct and the top of the chain), `top_of_register_chain` (the last company of a register chain, with the register's statement on its controller), `group` (a parent, directly or indirectly; level not stated by the source) | entry `providers.json`, `ca_group` |
 | `ca_group.complements[].source_type` (since 2.11.0) | `commercial_register_psc` (UK Companies House register of persons with significant control), `sec_filing` (US SEC EDGAR filing), `company_publication` (the company's own publication), `ca_cps` (the CA's certificate policy or practice statement), `enactment` (a legal enactment), `secondary` (secondary source; never sole substantiation) | entry `providers.json`, `ca_group` |
+| `algorithm` of `manifest.json` (since 2.17.0) | `sha-256` | SHA-256 of FIPS 180-4; section «Provenance manifest», MF-1 |
 | evidence `chk[3]` (method) of `sov.registrar` (since 2.9.0) | `rdap-address`, `registrar-table`, `registrar-table-assessment`, `unrecorded` (country known); `rdap` (status `n/a`) | section «Origin of country values», OC-3 |
 
 The two `m` enumerations are distinct: an overview cell aggregates entities
@@ -1332,7 +1350,8 @@ This section is normative (BL-083 gap G-01, issue #340; evidence
 JSON text as defined by RFC 8259 (STD 90, December 2017), encoded in UTF-8
 (RFC 3629, STD 63) without a byte order mark (RFC 8259 section 8.1). Member
 names within an object are unique (RFC 8259 section 4). Formatting is not
-part of this contract: files are written compact or indented, without a
+part of this contract: files are written compact, indented or, for
+`manifest.json`, with one entry of `files` per line (MF-5), without a
 final line feed; non-ASCII characters are written unescaped, except in
 `uids.json` and `places.json`, which escape them (RFC 8259 section 7). A
 consumer shall accept every form RFC 8259 admits and shall not depend on the
@@ -1404,6 +1423,135 @@ the hosting service (GitHub Pages), not by the producer, and are not
 guaranteed by this contract; a consumer shall not depend on a response
 header, apart from decoding as SER-3 and SER-5 state.
 
+## Provenance manifest
+
+This section is normative (BL-045, issue #165; decision of Daniel
+Saeuberli, 14.12.2026, option A; docs/adr/ADR-042.md). «Shall» states a
+requirement on `tlsmap public` (the producer) unless a consumer is named.
+*Folder*: `output/public/v2/` of a data commit, or a copy of it, such as
+the data served under `/v2/data/` (SER-7). *SHA-256*: the hash function of
+that name of FIPS 180-4 («Secure Hash Standard (SHS)», NIST, August 2015,
+section 6.2), applied to the octets of a file; its value is written as 64
+lowercase hexadecimal digits.
+
+**MF-1 (manifest document).** The producer shall write the file
+`manifest.json` into the folder as the last step of `tlsmap public`, after
+the publication filter of section «Classification of published fields». It
+is a JSON object with exactly the members `schema` (2); `algorithm`, the
+hash function of `files[].sha256`, the closed value `sha-256` (section
+«Closed enumerations»); `run_id` and `source_commit`, equal to
+`producer.run_id` and `producer.source_commit` of `meta.json` of the same
+build (ID-20; `null` where those are `null`); `versions`, equal to
+`versions` of `meta.json`; `built`, equal to `built` of `meta.json` (DT-2
+class I); and `files` (MF-2). `producer.run_attempt` and
+`producer.workflow` are not repeated.
+
+**MF-2 (file list).** `files` shall hold one object `{"path", "sha256",
+"size"}` for each regular file of the folder at any depth, except the two
+files of MF-3, and no other entry. `path` is the path of the file relative
+to the folder: the names of its directories and of the file as written by
+the producer (UTF-8), separated by `/`; it has no leading or trailing `/`,
+no empty, `.` or `..` segment, no backslash and no control character
+(U+0000 to U+001F, U+007F). `sha256` is the SHA-256 of the octets of the
+file as written. `size` is the number of octets of the file (NUM-3 class
+Count). The entries shall be ordered by `path` in ascending order of
+Unicode code points, which equals the order of the UTF-8 octet sequences;
+each `path` occurs once; `files` is not empty. Directories are not listed,
+so an empty directory is not represented. The folder shall contain only
+regular files and directories; the producer stops with an error at a
+symbolic link or another file type.
+
+**MF-3 (excluded files).** `manifest.json` and `meta.json` directly in the
+folder shall not be listed. `manifest.json` cannot contain its own digest.
+`meta.json` carries the digest of the manifest (MF-4); if it were listed,
+the digest of the manifest would depend on the octets of `meta.json` and
+those octets on the digest. The members of `meta.json` that identify the
+build (`versions`, `built`, `producer.run_id`, `producer.source_commit`)
+are repeated in the manifest and compared in MF-7 step 4. The other
+members of `meta.json` (among them `cfg`, `model`, `counts`, `run`,
+`batches` and `sources`) are not covered by the manifest
+(docs/adr/ADR-042.md, section 10).
+
+**MF-4 (reference in `meta.json`).** After writing `manifest.json`, the
+producer shall add to `meta.json` the member `manifest` `{"path":
+"manifest.json", "sha256": <SHA-256 of the octets of manifest.json>}` and
+shall not change any file of the folder thereafter.
+
+**MF-5 (serialisation and octets).** `manifest.json` is a JSON text under
+SER-1 and SER-2: UTF-8 without a byte order mark, the members other than
+`files` on the first line, then one entry of `files` per line, no final
+line feed, non-ASCII characters of `path` unescaped. For a consumer that
+parses the file the layout is not part of this contract (SER-1). The
+digests of MF-2 and MF-4 are computed over octets: a consumer shall compute
+them over the octets of the file as received after removal of any content
+coding (RFC 9110, section 8.4.1), without decoding, re-serialising or
+normalising the content.
+
+**MF-6 (determinism).** For the same files and the same `versions`,
+`built`, `run_id` and `source_commit`, the producer shall write the same
+octets of `manifest.json`. No member other than `built` depends on the
+time of the build. Informative: two builds from the snapshot of 14.12.2026
+under different `PYTHONHASHSEED` values listed the same digest for every
+file (observed 14.12.2026, after the member order of `counts_all` and of
+group `counts` in `providers.json` and `providers/<id>.json` was fixed to
+the order of the levels; member order is not part of this contract,
+SER-1).
+
+**MF-7 (verification by a consumer).** A consumer that verifies a folder,
+or the files it uses from a folder, shall perform the following steps in
+this order. If a step fails, the files are not the files of the build the
+manifest describes, and the consumer shall not present them as such.
+
+1. Read `manifest` of `meta.json`. Where it is absent, or `path` is not
+   `manifest.json`, or `sha256` is not 64 lowercase hexadecimal digits,
+   stop: the folder was written before 2.17.0 or does not conform. Where
+   available, also obtain the expected digest of the manifest from a
+   source outside the folder (the annotation of the publication tag,
+   docs/adr/ADR-042.md, D3).
+2. Retrieve `manifest.json` and compute the SHA-256 of its octets (MF-5).
+   It shall equal `manifest.sha256` of `meta.json` and the value obtained
+   outside the folder, where one was obtained.
+3. Parse the manifest. `algorithm` shall be `sha-256`; a consumer that
+   does not implement the value shall stop. Each entry shall meet MF-2
+   (members, path syntax, digest syntax, `size` an integer ≥ 0), each
+   `path` shall occur once and the entries shall be in the order of MF-2.
+   A path that does not meet MF-2 shall not be resolved against the folder
+   (it could address a file outside it).
+4. `versions`, `built`, `run_id` and `source_commit` of the manifest shall
+   equal `versions`, `built`, `producer.run_id` and
+   `producer.source_commit` of `meta.json`.
+5. For each listed file (each file used, where the consumer verifies only
+   those): the file shall exist at `path` (on the site: the base URL of
+   SER-7 followed by `path`, each segment percent-encoded as UTF-8 octets
+   except the unreserved characters, RFC 3986 section 2.1); its number of
+   octets shall equal `size` and its SHA-256 shall equal `sha256`. A listed
+   file that does not exist is *missing*; a size or digest that differs is
+   a *mismatch*.
+6. For a complete copy of the folder: every regular file other than
+   `manifest.json` and `meta.json` shall be listed. A file not listed is
+   *extra*.
+
+`tools/verify_manifest.py <folder> [--expect-sha256 <hex>]` of the
+pipeline repository performs steps 1 to 6 on a local copy (exit status 0:
+every step passed; 1: a step failed, each failure listed; 2: usage error).
+`tools/check_repo.py` runs it on `output/public/v2/`; `tools/check_site.mjs`
+of the public repository performs steps 1 to 6 on the data folder of the
+site build.
+
+Limitations (informative). The manifest establishes that files are equal
+to the files listed in a manifest whose digest the consumer trusts. A
+manifest and a `meta.json` retrieved from the same origin as the files can
+be replaced consistently by a party able to change the deployed files; the
+manifest then detects corruption, incomplete deployment and files of
+different builds served together (for example from caches during a
+deployment; a consumer should retry once the site serves one build), not
+an unauthorised change. Detection of an unauthorised change requires the
+digest from outside the folder (step 1) or a signature; no signature is
+produced (docs/adr/ADR-042.md; an own signing key is reconsidered together
+with the signed widget, docs/PRODUCT.md PD-049 to PD-052). `run_id` and
+`source_commit` identify a run and a commit of a non-public repository
+(entry `meta.json`, `producer`); the public cannot resolve them.
+
 ## Numbers
 
 This section is normative (BL-054, issue #174). It applies to every number
@@ -1469,7 +1617,8 @@ Count fields: `entities`: `posture.checks.*.*`, `posture.resources`,
 `ct_truncated[].pages`, `ct_truncated[].rows` (since 2.13.0; `null` where not recorded);
 `history`: `hosts`, `knockouts`; `overview.json`: `entities`, `rated`,
 `objects`, `lights.*`; `benchmarks.json`: `group`, `n`; `meta.json`:
-`counts.*`; `providers.json` and `providers/<id>.json`: `counts.*.*`,
+`counts.*`; `manifest.json`: `files[].size` (number of octets of the file;
+since 2.17.0); `providers.json` and `providers/<id>.json`: `counts.*.*`,
 `hosts.*.*`, `counts_all.*`, `groups[].counts.*.*`,
 `groups[].counts_all.*`; `infrastructure.json`: `hosts`, `host_roles.*`, `checks.*.*`,
 `rests_on.*[].hosts`, `users.*`, `alternatives[].users.*`, in `usage`
@@ -1499,7 +1648,7 @@ classes below. A date of class C or L shall not be read as an instant.
 
 | Class | Meaning | Fields |
 | --- | --- | --- |
-| I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
+| I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
 | U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0) |
 | L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
@@ -1747,7 +1896,8 @@ number), sedex domain names and message types, I14Y publisher identifiers in
 
 **ID-20 (producer run and commit).** Fields: `producer.run_id`,
 `producer.run_attempt` and `producer.source_commit` of `meta.json` (since
-2.8.0). `run_id` and `run_attempt`: 1 to 20 decimal digits, pattern
+2.8.0); `run_id` and `source_commit` of `manifest.json` (since 2.17.0;
+copies of the former, MF-1). `run_id` and `run_attempt`: 1 to 20 decimal digits, pattern
 `^[0-9]{1,20}$`; issued by GitHub Actions (source in entry `meta.json`); a
 run identifier is unique within the repository and unchanged on a re-run;
 it is a string under ID-1, not a number. `source_commit`: 40 lowercase
@@ -1767,7 +1917,16 @@ the file (`tools/check_repo.py`, `check_practice`); published as received.
 Stability: unchanged as long as the entry exists; the same id is also
 `plan.items[].practice` of `entities/*.json`.
 
-Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13, ID-20 and ID-21 wherever the
+**ID-22 (content digests and manifest paths).** Fields: `manifest.sha256`
+of `meta.json` and `files[].sha256` of `manifest.json` (since 2.17.0): 64
+lowercase hexadecimal digits, pattern `^[0-9a-f]{64}$`, the SHA-256 of the
+octets of a file (MF-2, MF-4); computed by the producer, not received.
+`files[].path` of `manifest.json`: the path syntax of MF-2;
+`manifest.path` of `meta.json`: the constant `manifest.json`. Stability: a
+digest identifies content, not a file; it changes with every change of the
+file's octets, and files of equal content have equal digests.
+
+Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13 and ID-20 to ID-22 wherever the
 field occurs; `tools/check_repo.py` (`check_schemas`) validates the output;
 `tests/test_identifiers.py` checks ID-2 normalisation and marking, ID-10 and
 ID-11 on the output and `file_stem`.
@@ -1816,3 +1975,5 @@ ID-11 on the output and `file_stem`.
 | 2026-12-14 | «Measures per building block»; «Closed enumerations» (`m` in `entities/*.json` `layers`) | For `checks`, `n` is the number of assessed check results (pairs of rated host and listed check with status `pass`, `partial` or `fail`), not the number of hosts, and `v` = 100 × (pass + ½ × partial) / `n`, as `tlsmap public` (`public.block_value`, `public._share`) computes it; the text described a share of hosts (decision of Daniel Saeuberli, 14.12.2026: «fix inconsistencies») | clarification | 2.15.0 |
 | 2026-12-14 | «Missing and unknown values» MV-5 (new); «Closed enumerations» (`no_data`) | A failed lookup or request is published as check status `n/a` with the reason in evidence `chk[4]` or mail `value`, prefix `not assessed: `; `fail`, `none` and `MTA-STS absent` state observations only (rating rules 0.3.0, decision of Daniel Saeuberli, 14.12.2026, pipeline docs/adr/ADR-041.md; issue #163, EXTERNAL_SERVICES DF-06, DF-07, DF-09, DF-11). `no_data` value `dns_error`; `not_resolving` restricted to names whose absence is established | normative (addition to a closed enumeration; semantics of `fail`) | 2.16.0 |
 | 2026-12-14 | «Origin of country values» OC-1, OC-2 | Provider countries substantiated through the control chain (`substantiated_by = "group_sources"` in `config/stack.toml`; decision of Daniel Saeuberli, 14.12.2026, pipeline issue #381 criterion 3, variant C, pipeline docs/adr/ADR-041.md): `country_origin` `curated`, `country_sources` extended by the chain links, `country_checked` the latest retrieval date; dependency countries of listed providers are the curated country at publication | normative (semantics of `curated`; no schema change) | 2.16.0 |
+| 2026-12-14 | «Files» (`manifest.json` new; `meta.json` `manifest`); «Provenance manifest» (new, MF-1 to MF-7); SER-1; «Numbers» NUM-3; DT-2; «Identifiers» ID-20, ID-22 (new); «Closed enumerations» | Provenance manifest (decision of Daniel Saeuberli, 14.12.2026, option A; BL-045, issue #165; pipeline docs/adr/ADR-042.md): `manifest.json` lists path, SHA-256 and size of every published file except itself and `meta.json`, with run identifier, source commit, versions and build time; `meta.json` member `manifest` `{"path", "sha256"}`; closed value `algorithm` `sha-256`; verification procedure of a consumer (MF-7). Informative: member order of `counts_all` and group `counts` in `providers.json` and `providers/<id>.json` fixed to the order of the levels (MF-6). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.17.0 |
+| 2026-12-15 | «Closed enumerations» (`no_data`) | New value `no_served_host` for an entity whose hosts are in use and rated but of which none served a certificate to the live probe (`posture.resources` `0`, `posture.not_counted` greater than `0`; rating rules 0.2.0, pipeline docs/adr/ADR-040.md). Such entities carried `not_assessed` from 2.14.0 to 2.17.0, which states that no check could be made; DNS, registry and network checks were made (decision of Daniel Saeuberli, 15.12.2026; pipeline docs/research/RES-NO-SERVED-HOST.md). `not_assessed` keeps its meaning for the remaining cases. A consumer that accepts only the values up to 2.17.0 sees a value outside the enumeration (contract violation, section «Closed enumerations»); the frontend of the public repository is updated together with this version | normative (addition to a closed enumeration) | 2.18.0 |

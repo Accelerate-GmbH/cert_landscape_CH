@@ -810,6 +810,7 @@
         "no_certs",
         "not_resolving",
         "dns_error",
+        "no_served_host",
         "not_assessed",
         null
       ]
@@ -1741,6 +1742,7 @@
               "no_certs",
               "not_resolving",
               "dns_error",
+              "no_served_host",
               "not_assessed"
             ]
           }

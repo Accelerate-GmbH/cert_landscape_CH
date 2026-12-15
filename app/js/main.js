@@ -13,7 +13,7 @@ import * as report from "./views/report.js";
 import * as plan from "./views/plan.js";
 import * as lens from "./views/lens.js";
 import * as feedback from "./feedback.js";
-import { esc, store } from "./ui.js";
+import { esc, store, remember, reveal } from "./ui.js";
 import { LEVEL_ONE, LANG, LANGS, setLang, t } from "./text.js";
 
 const view = document.getElementById("view");
@@ -54,8 +54,21 @@ function parse() {
   return { name: "start", params };
 }
 
-async function route() {
+// scroll position per history entry (ui.js remember): the browser does not restore it, the router does
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+let saveTimer = 0;
+window.addEventListener("scroll", () => { clearTimeout(saveTimer); saveTimer = setTimeout(remember, 200); }, { passive: true });
+// the position at the moment a link of the site is followed
+document.addEventListener("click", (ev) => {
+  if (ev.target.closest && ev.target.closest('a[href^="#/"]')) { clearTimeout(saveTimer); remember(); }
+}, true);
+
+// nav: the address changed (link, back, forward), not the language or the role
+async function route(nav) {
+  clearTimeout(saveTimer);
   const r = parse();
+  // an entry visited before (back, forward, reload) returns to its scroll position
+  const st = history.state, backTo = st && Number.isFinite(st.y) ? st.y : null;
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === r.name));
   view.innerHTML = `<p class="muted">${esc(t("loading"))}</p>`;
   // no data view for data of a version this page cannot display (ADR-024, item 8)
@@ -64,26 +77,35 @@ async function route() {
     view.innerHTML = `<p class="notice" role="alert" id="version-notice">${esc(t("version_unsupported", { v: c.found || t("version_unknown") }))}</p>`;
     return;
   }
+  // a view returns the element of the item its address names (drill-down target), if any
+  let target = null;
   try {
-    if (r.sub === "report") await report.render(view, r.params, roleSel.value);
-    else if (r.sub === "plan") await plan.render(view, r.params);
-    else if (r.name === "org") await org.render(view, r.params, roleSel.value);
-    else if (r.sub === "lens") await lens.render(view, r.params);
-    else if (r.name === "basics") await basics.render(view, r.params);
-    else if (r.name === "gov") await gov.render(view, r.params);
-    else if (r.sub === "infra") await infra.render(view, r.params, roleSel.value);
-    else if (r.sub === "uid") await uidpage.render(view, r.params);
-    else if (r.sub === "dienst" || r.sub === "anbieter") await service.render(view, r.params, r.sub);
-    else if (r.name === "deps") await deps.renderList(view, r.params);
-    else if (r.name === "compare") await compare.render(view, r.params, roleSel.value);
-    else await start.render(view, r.params, roleSel.value);
+    if (r.sub === "report") target = await report.render(view, r.params, roleSel.value);
+    else if (r.sub === "plan") target = await plan.render(view, r.params);
+    else if (r.name === "org") target = await org.render(view, r.params, roleSel.value);
+    else if (r.sub === "lens") target = await lens.render(view, r.params);
+    else if (r.name === "basics") target = await basics.render(view, r.params);
+    else if (r.name === "gov") target = await gov.render(view, r.params);
+    else if (r.sub === "infra") target = await infra.render(view, r.params, roleSel.value);
+    else if (r.sub === "uid") target = await uidpage.render(view, r.params);
+    else if (r.sub === "dienst" || r.sub === "anbieter") target = await service.render(view, r.params, r.sub);
+    else if (r.name === "deps") target = await deps.renderList(view, r.params);
+    else if (r.name === "compare") target = await compare.render(view, r.params, roleSel.value);
+    else target = await start.render(view, r.params, roleSel.value);
   } catch (e) {
     view.innerHTML = `<p>${esc(t("load_error", { e: e.message }))}</p>`;
   }
   feedback.render(() => asof);
-  if (!(r.name === "gov" && r.params.law) && r.params.to !== "rank") window.scrollTo(0, 0);
+  if (backTo !== null) window.scrollTo(0, backTo);
+  else if (target && target.nodeType === 1 && view.contains(target)) reveal(target);
+  else {
+    window.scrollTo(0, 0);
+    // a new page: the keyboard focus moves to its heading
+    const h1 = nav === true && view.querySelector("h1");
+    if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
+  }
 }
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => route(true));
 
 // search with suggestions over all entities
 const q = document.getElementById("q"), sugg = document.getElementById("sugg");

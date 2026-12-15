@@ -94,7 +94,7 @@ export async function render(el, params) {
   const mine = d ? rows.findIndex((r) => r[0] === d.key) : -1;
   const sel = (name, opts, cur, all) => `<select data-f="${name}"><option value="">${esc(all)}</option>${opts.map((o) => `<option${o === cur ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
   const ranking = `<section id="rank"><h2>${esc(t("ranking"))}</h2>
-    <div class="tabs">${LEVELS.map(([k, nm]) => `<a class="tab${k === level ? " on" : ""}" href="${hash(key, { level: k })}">${esc(nm)}</a>`).join("")}</div>
+    <div class="tabs">${LEVELS.map(([k, nm]) => `<a class="tab${k === level ? " on" : ""}" href="${hash(key, { level: k, to: "rank" })}">${esc(nm)}</a>`).join("")}</div>
     <div class="filters">
       <label>${esc(t("sort_by"))} <select data-f="sort">${[...new Set(S.map(group))].map((g) => `<optgroup label="${esc(groupName(g))}">${S.filter((s) => group(s) === g)
         .map((s) => `<option value="${s}"${S[si] === s ? " selected" : ""}>${esc(seriesName(s))}</option>`).join("")}</optgroup>`).join("")}</select></label>
@@ -104,15 +104,15 @@ export async function render(el, params) {
     </div>
     <table class="rank"><thead><tr><th>${esc(t("rank"))}</th><th>${esc(LEVEL_ONE[level])}</th><th>${esc(seriesName(S[si]))}</th><th></th></tr></thead>
       <tbody>${rows.slice(0, n).map(line).join("")}${mine >= n ? `<tr class="gapline"><td colspan="4">…</td></tr>${line(rows[mine], mine)}` : ""}</tbody></table>
-    ${rows.length > n ? `<p><a href="${hash(key, { ...keep, level, n: "all", mit: params.mit })}">${esc(t("show_all", { n: rows.length }))}</a></p>` : ""}
+    ${rows.length > n ? `<p><a href="${hash(key, { ...keep, level, n: "all", mit: params.mit, to: "rank" })}">${esc(t("show_all", { n: rows.length }))}</a></p>` : ""}
   </section>`;
 
   el.innerHTML = `<section class="lead"><h1>${esc(t("compare_title"))}</h1></section>` + table + diff + ranking;
   el.querySelectorAll("[data-f]").forEach((s) => s.addEventListener("change", () => {
-    const p = { level, kt: params.kt, sek: params.sek, sort: params.sort, mit: params.mit, [s.dataset.f]: s.value };
+    const p = { level, kt: params.kt, sek: params.sek, sort: params.sort, mit: params.mit, [s.dataset.f]: s.value, to: "rank" };
     if (s.dataset.f !== "sort") p.n = undefined;
     location.hash = hash(key, p);
   }));
-  // from a building block on the start page: straight to the ranking
-  if (params.to === "rank") el.querySelector("#rank")?.scrollIntoView();
+  // from a building block on the start page, or a filter of the ranking: the ranking is the target (main.js)
+  return params.to === "rank" ? el.querySelector("#rank") : null;
 }

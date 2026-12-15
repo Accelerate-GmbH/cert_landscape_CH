@@ -13,6 +13,8 @@
 // fetch(), import(), Worker, src/href assignments): the site loads nothing from third
 // parties when a page is opened (project rule; BL-015). Links (<a href>) are not requests.
 // The data-contract version check of app/js/data.js refuses unsupported versions (ADR-024).
+// The data folder verifies against its provenance manifest v2/manifest.json (data contract 2.17.0,
+// MF-7): every listed file with its size and SHA-256, no unlisted file, digest in meta.json.
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
@@ -295,6 +297,70 @@ for (const dir of ["app/js", "web"]) {
   const preKinds = [...pre.matchAll(/:\s*"([^"]+)"/g)].map((x) => x[1]);
   if (!preKinds.includes("Request for detailed report")) fail("feedback.js: FORM_KIND lacks «Request for detailed report» (#373)");
   for (const k of preKinds) if (!formOpts.includes(k)) fail(`feedback.js: prefilled kind «${k}» is not an option of the issue form`);
+}
+
+// 14. provenance manifest (docs/DATA_CONTRACT.md 2.17.0, MF-7; private repository docs/adr/ADR-042.md):
+//     the data folder verifies against v2/manifest.json; required from contract 2.17.0, skipped for older data
+{
+  const { createHash } = await import("node:crypto");
+  const V2 = path.join(PUB, "v2");
+  const sha = (buf) => createHash("sha256").update(buf).digest("hex");
+  const HEX = /^[0-9a-f]{64}$/;
+  const EXCL = new Set(["manifest.json", "meta.json"]);
+  // order of MF-2: Unicode code points (JavaScript «<» compares UTF-16 code units, which differs above U+FFFF)
+  const byCodePoint = (x, y) => {
+    const a = [...x].map((c) => c.codePointAt(0)), b = [...y].map((c) => c.codePointAt(0));
+    for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i];
+    return a.length - b.length;
+  };
+  const admitted = (p) => typeof p === "string" && p !== "" && !/[\\\x00-\x1f\x7f]/.test(p)
+    && !p.split("/").some((s) => s === "" || s === "." || s === "..") && !EXCL.has(p);
+  let meta = null;
+  try { meta = JSON.parse(fs.readFileSync(path.join(V2, "meta.json"), "utf8")); } catch { /* reported by rule 2 */ }
+  const ver = ((meta && meta.versions && meta.versions.contract) || "0.0.0").split(".").map(Number);
+  const required = ver[0] > 2 || (ver[0] === 2 && ver[1] >= 17);
+  const ref = meta && meta.manifest;
+  if (!ref) {
+    if (meta && required) fail(`manifest: meta.json of contract ${meta.versions.contract} has no member manifest (MF-4)`);
+  } else if (ref.path !== "manifest.json" || !HEX.test(ref.sha256 || "")) {
+    fail("manifest: meta.json manifest is not {path: \"manifest.json\", sha256} (MF-4)");
+  } else if (!fs.existsSync(path.join(V2, "manifest.json"))) {
+    fail("manifest: v2/manifest.json missing (MF-1)");
+  } else {
+    const raw = fs.readFileSync(path.join(V2, "manifest.json"));
+    const bad = [];
+    if (sha(raw) !== ref.sha256) bad.push(`SHA-256 of manifest.json differs from meta.json manifest.sha256`);
+    let man = null;
+    try { man = JSON.parse(raw.toString("utf8")); } catch (e) { bad.push(`manifest.json unparsable: ${e.message}`); }
+    if (man && (man.algorithm !== "sha-256" || !Array.isArray(man.files))) { bad.push("manifest.json: algorithm sha-256 and files[] required"); man = null; }
+    if (man) {
+      const prod = meta.producer || {};
+      for (const [k, a, b] of [["versions", JSON.stringify(man.versions), JSON.stringify(meta.versions)], ["built", man.built, meta.built],
+                               ["run_id", man.run_id, prod.run_id], ["source_commit", man.source_commit, prod.source_commit]])
+        if (a !== b) bad.push(`manifest.json ${k} differs from meta.json`);
+      const listed = new Set();
+      let prev = null;
+      for (const e of man.files) {
+        if (!e || !admitted(e.path) || !HEX.test(e.sha256 || "") || !Number.isInteger(e.size) || e.size < 0) { bad.push(`invalid entry ${JSON.stringify(e).slice(0, 120)}`); continue; }
+        if (listed.has(e.path)) { bad.push(`listed twice: ${e.path}`); continue; }
+        if (prev !== null && byCodePoint(prev, e.path) > 0) bad.push(`not in ascending order: ${e.path}`);   // MF-2
+        prev = e.path;
+        listed.add(e.path);
+        const f = path.join(V2, ...e.path.split("/"));
+        const st = fs.lstatSync(f, { throwIfNoEntry: false });
+        if (!st || !st.isFile()) { bad.push(`missing: ${e.path}`); continue; }
+        if (st.size !== e.size) bad.push(`mismatch: ${e.path}: size ${st.size}, listed ${e.size}`);
+        else if (sha(fs.readFileSync(f)) !== e.sha256) bad.push(`mismatch: ${e.path}: SHA-256 differs`);
+      }
+      const walk = (d, rel) => fs.readdirSync(d, { withFileTypes: true }).flatMap((x) => {
+        const r = rel ? `${rel}/${x.name}` : x.name;
+        return x.isDirectory() ? walk(path.join(d, x.name), r) : [[r, x.isFile()]]; });
+      for (const [r, isFile] of walk(V2, ""))
+        if (!EXCL.has(r) && (!isFile || !listed.has(r))) bad.push(`extra: ${r}${isFile ? "" : " (not a regular file)"}`);
+    }
+    for (const m of bad.slice(0, 20)) fail(`manifest: ${m}`);
+    if (bad.length > 20) fail(`manifest: … ${bad.length - 20} more`);
+  }
 }
 
 for (const p of problems) console.log("✗", p);

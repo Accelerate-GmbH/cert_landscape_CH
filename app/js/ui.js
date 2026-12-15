@@ -47,3 +47,34 @@ export const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
+
+// Drill-down context (requirement of 14.12.2026: a drill-down stays in the context of the navigation).
+// Every drill-down has an address naming the item it opens; the view that renders an address returns the
+// element of that item, and the router brings it into view below the sticky header, moves the keyboard
+// focus to it and marks it. Each history entry keeps its scroll position (state «y»), so that the browser's
+// back and forward buttons return to the position of the moment the user left it.
+export function remember() {
+  try { history.replaceState({ ...(history.state || {}), y: Math.round(window.scrollY) }, ""); } catch { /* history not writable */ }
+}
+// a drill-down inside a view: a new history entry without rendering the view again (no hashchange event)
+export function pushRoute(hash) {
+  remember();
+  try { history.pushState(null, "", hash); } catch { location.hash = hash; }
+}
+// the address of the current entry changes (e.g. a detail is closed); its scroll position is kept
+export function replaceRoute(hash) {
+  try { history.replaceState(history.state, "", hash); } catch { /* history not writable */ }
+}
+export function reveal(el) {
+  if (!el) return;
+  for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+  const hdr = document.querySelector("header.top");
+  const sticky = hdr && getComputedStyle(hdr).position === "sticky";
+  el.style.scrollMarginTop = `${(sticky ? hdr.getBoundingClientRect().height : 0) + 12}px`;
+  if (!el.matches("a[href], button, input, select, textarea, summary, [tabindex]")) el.setAttribute("tabindex", "-1");
+  el.scrollIntoView({ block: "start" });
+  el.focus({ preventScroll: true });
+  el.classList.remove("drill-hit");
+  void el.offsetWidth;
+  el.classList.add("drill-hit");
+}
