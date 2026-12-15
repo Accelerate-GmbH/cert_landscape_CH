@@ -4,7 +4,7 @@
 |---|---|
 | Title | Editorial rules for the interface texts of /v2 |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 0.4.0 |
+| Version | 0.4.1 |
 | Date | 15.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Section 2 (rules ED-1 to ED-11): approved by Daniel Saeuberli, 14.12.2026 (issue #363 of the non-public repository, acceptance criterion 1); rules ED-12 to ED-17: adopted by decision of Daniel Saeuberli, 15.12.2026. Section 4 (German reference copy): proposed, second pass; a row takes effect only after approval by Daniel Saeuberli (issue #363, acceptance criterion 2), except the rows implemented under the decisions recorded in section 4. |
@@ -92,3 +92,4 @@ Status of every row: proposed, second pass; not approved, not implemented, unles
 | 0.2.0 | 14.12.2026 | Normative: rules ED-1 to ED-11 approved by Daniel Saeuberli (#363). Section 4: category display name «Verbindungsschutz» (#362) and page name «Methode und Quellen» with footer link «Methode (Repository)» (#368) approved and implemented; the other rows stay proposed, second pass. |
 | 0.3.0 | 14.12.2026 | Section 4: block display name `blocks.ext.privacy` «ECH-Konfiguration im DNS» (en «ECH configuration in DNS», fr «Configuration ECH dans le DNS», it «Configurazione ECH nel DNS») approved and implemented (#362; pipeline docs/adr/ADR-041.md); section 5: ED-5 deviation of the block name recorded. Language files also gain `nr_dns_error` (data contract 2.16.0). |
 | 0.4.0 | 15.12.2026 | Normative: rules ED-12 to ED-17 adopted (spelling and language variants, prohibited writing patterns, kinds of statement, limits of evidence, Swiss and European law, GitHub texts); scope of ED-12 to ED-17 extended to all project documents and contributions of both repositories and to generated texts. Decision of Daniel Saeuberli, 15.12.2026. |
+| 0.4.1 | 15.12.2026 | Editorial (no rule changed): the language files gain `nr_no_served_host` and the keys `ns_none`, `ns_ct_only`, `ns_ct_only_1`, `ns_not_probed`, `ns_not_probed_1`, `ns_hosts`, `ns_rule` of the organisation page for entities of which no host served a certificate (data contract 2.18.0; decision of Daniel Saeuberli, 15.12.2026). Checked against ED-1 (what is measured, population «hosts of this organisation», date of the latest probe observation), ED-3 (not assessed, not 0), ED-5 (no abbreviation), ED-6 («host»), ED-9 (link to docs/RATING.md «Hosts that do not answer»), ED-10, ED-11. The English, French and Italian texts are subject to the review of section 3. |

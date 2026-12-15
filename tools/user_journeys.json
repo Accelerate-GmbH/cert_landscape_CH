@@ -2012,6 +2012,53 @@
     }
    ],
    "persona": "gemeinde"
+  },
+  {
+   "id": "NS1",
+   "stories": [],
+   "refs": [
+    "data contract 2.18.0, no_data value no_served_host",
+    "private repository docs/research/RES-NO-SERVED-HOST.md"
+   ],
+   "story": "An organisation of which no host served a certificate to the live measurement: its page says so with the date of the measurement instead of empty values, names the number of hosts known only from Certificate Transparency and leads to the hosts.",
+   "steps": [
+    {
+     "go": "#/org/education%3Abfs-ti-cpcchiasso"
+    },
+    {
+     "expect": "[data-no-served]"
+    },
+    {
+     "outcome": "[data-no-served]",
+     "match": "^Kein Host dieser Organisation hat am 14\\.12\\.2026 bei der Live-Messung auf Port 443 ein Zertifikat ausgeliefert; die Werte sind nicht bewertet\\."
+    },
+    {
+     "outcome": "[data-no-served]",
+     "match": "1 Host ist nur aus Certificate Transparency bekannt"
+    },
+    {
+     "outcome": ".verdict .big",
+     "absent": true
+    },
+    {
+     "outcome": "[data-no-served] a[href$='#hosts-that-do-not-answer']",
+     "match": "^Regel: Nur Hosts mit ausgeliefertem Zertifikat zählen$"
+    },
+    {
+     "click": "[data-ns-hosts]"
+    },
+    {
+     "route": "^#/org/education:bfs-ti-cpcchiasso\\?(.*&)?to=hostsec(&|$)"
+    },
+    {
+     "inview": "#hostsec"
+    },
+    {
+     "outcome": "#hostsec",
+     "match": "cpc-chiasso\\.ch"
+    }
+   ],
+   "persona": "kanton"
   }
  ]
 }

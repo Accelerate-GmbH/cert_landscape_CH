@@ -102,8 +102,24 @@ export async function render(el, params, role) {
   // values carried from the last complete snapshot under the publication override (data contract: carried_from)
   const carried = d.carried_from
     ? `<p class="sub carried">${esc(t("carried_note", { d: d.carried_from.split("-").reverse().map(Number).join(".") }))}</p>` : "";
+  // no host served a certificate (data contract 2.18.0, no_data «no_served_host»; rating rules 0.2.0): the date
+  // of the live measurement (latest observation in the evidence), the hosts known only from Certificate
+  // Transparency or not probed, the way to the hosts and the rule, instead of a value
+  let noServed = "";
+  if ((p.overall === null || p.overall === undefined) && d.no_data === "no_served_host") {
+    let ev = {};
+    try { ev = (await data.evidence(d.key)).hosts || {}; } catch { /* no evidence file */ }
+    const at = Object.values(ev).flatMap((h) => (h.observations || []).map((o) => o.at)).filter(Boolean).sort().pop()
+      || meta.data_generated || "";
+    const day = at ? at.slice(0, 10).split("-").reverse().map(Number).join(".") : "–";
+    const nco = p.not_counted || {}, nCt = nco.ct_only || 0, nNp = nco.not_probed || 0;
+    const rule = src.checks ? src.checks.replace(/#.*$/, "#hosts-that-do-not-answer") : "";
+    noServed = `<section class="verdict none" data-no-served><p>${esc(t("ns_none", { d: day }))}</p>
+      <p class="sub">${nCt ? esc(t(nCt === 1 ? "ns_ct_only_1" : "ns_ct_only", { n: nCt })) : ""}${nNp ? ` ${esc(t(nNp === 1 ? "ns_not_probed_1" : "ns_not_probed", { n: nNp }))}` : ""}</p>
+      <p class="sub small"><a href="#hostsec" data-jump="hostsec" data-ns-hosts>${esc(t("ns_hosts"))}</a>${rule ? ` · <a href="${esc(rule)}" rel="noopener">${esc(t("ns_rule"))}</a>` : ""}</p></section>`;
+  }
   const verdict = carried + (p.overall === null || p.overall === undefined
-    ? `<section class="verdict none"><p>${esc(t("no_rating", { r: d.no_data ? t("nr_" + d.no_data) : t("no_rating_default") }))}</p></section>`
+    ? noServed || `<section class="verdict none"><p>${esc(t("no_rating", { r: d.no_data ? t("nr_" + d.no_data) : t("no_rating_default") }))}</p></section>`
     : `<section class="verdict ${light(p.overall, cfg)}">
       <div class="big">${fmt(p.overall)}<small>/100</small></div>
       <div><div class="vt">${esc(LIGHT_WORD[light(p.overall, cfg)])}</div>
