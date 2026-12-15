@@ -98,25 +98,41 @@ export async function render(el, params, role) {
             ${src[id.startsWith("mail.") ? "mail" : "checks"] ? ` · <a href="${esc(src[id.startsWith("mail.") ? "mail" : "checks"])}" rel="noopener">${esc(t("src_rule"))}</a>` : ""}`;
   const first = weakest[0] ? `<div class="sub nextfirst" data-next-first>${dot(light(weakest[0][1], cfg))} <b>${esc(t("next_first"))}: ${esc(checkName(weakest[0][0]))}</b>
       · ${esc(t("next_first_val", { v: fmt(weakest[0][1]) }))} · ${evLink(weakest[0][0])}</div>` : "";
-  const nc = p.not_counted ? (p.not_counted.ct_only || 0) + (p.not_counted.not_probed || 0) : 0;
+  const nc = p.not_counted ? (p.not_counted.ct_only || 0) + (p.not_counted.unreachable || 0) + (p.not_counted.not_probed || 0) : 0;
   // values carried from the last complete snapshot under the publication override (data contract: carried_from)
   const carried = d.carried_from
     ? `<p class="sub carried">${esc(t("carried_note", { d: d.carried_from.split("-").reverse().map(Number).join(".") }))}</p>` : "";
-  // no host served a certificate (data contract 2.18.0, no_data «no_served_host»; rating rules 0.2.0): the date
+  // no host served a certificate (data contract 2.18.0, no_data «no_served_host»; rating rules 0.2.0) or no
+  // connection to any host (data contract 2.19.0, «probe_unreachable»; pipeline docs/adr/ADR-043.md): the date
   // of the live measurement (latest observation in the evidence), the hosts known only from Certificate
-  // Transparency or not probed, the way to the hosts and the rule, instead of a value
+  // Transparency, without connection or not probed, the way to the hosts and the rule, instead of a value
   let noServed = "";
-  if ((p.overall === null || p.overall === undefined) && d.no_data === "no_served_host") {
+  if ((p.overall === null || p.overall === undefined) && (d.no_data === "no_served_host" || d.no_data === "probe_unreachable")) {
     let ev = {};
     try { ev = (await data.evidence(d.key)).hosts || {}; } catch { /* no evidence file */ }
     const at = Object.values(ev).flatMap((h) => (h.observations || []).map((o) => o.at)).filter(Boolean).sort().pop()
       || meta.data_generated || "";
     const day = at ? at.slice(0, 10).split("-").reverse().map(Number).join(".") : "–";
-    const nco = p.not_counted || {}, nCt = nco.ct_only || 0, nNp = nco.not_probed || 0;
+    const nco = p.not_counted || {}, nCt = nco.ct_only || 0, nUr = nco.unreachable || 0, nNp = nco.not_probed || 0;
     const rule = src.checks ? src.checks.replace(/#.*$/, "#hosts-that-do-not-answer") : "";
-    noServed = `<section class="verdict none" data-no-served><p>${esc(t("ns_none", { d: day }))}</p>
-      <p class="sub">${nCt ? esc(t(nCt === 1 ? "ns_ct_only_1" : "ns_ct_only", { n: nCt })) : ""}${nNp ? ` ${esc(t(nNp === 1 ? "ns_not_probed_1" : "ns_not_probed", { n: nNp }))}` : ""}</p>
+    const unreach = d.no_data === "probe_unreachable";
+    const parts = [nCt ? t(nCt === 1 ? "ns_ct_only_1" : "ns_ct_only", { n: nCt }) : "",
+      nUr ? t(nUr === 1 ? "ns_unreachable_1" : "ns_unreachable", { n: nUr }) : "",
+      nNp ? t(nNp === 1 ? "ns_not_probed_1" : "ns_not_probed", { n: nNp }) : ""].filter(Boolean);
+    noServed = `<section class="verdict none" data-no-served${unreach ? " data-unreachable" : ""}><p>${esc(t(unreach ? "nu_none" : "ns_none", { d: day }))}</p>
+      <p class="sub">${esc(parts.join(" "))}</p>
+      ${unreach ? `<p class="sub small">${esc(t("nu_cause"))}</p>` : ""}
       <p class="sub small"><a href="#hostsec" data-jump="hostsec" data-ns-hosts>${esc(t("ns_hosts"))}</a>${rule ? ` · <a href="${esc(rule)}" rel="noopener">${esc(t("ns_rule"))}</a>` : ""}</p></section>`;
+  }
+  // website under the canton's domain (data contract 2.19.0, «shared_web»; pipeline docs/adr/ADR-043.md, decision 3):
+  // the page, the observation it rests on with its date, instead of a value
+  if ((p.overall === null || p.overall === undefined) && d.no_data === "shared_web" && d.shared_web) {
+    const sw = d.shared_web;
+    const day = sw.checked ? sw.checked.split("-").reverse().map(Number).join(".") : "–";
+    noServed = `<section class="verdict none" data-shared-web><p>${esc(t("sw_none"))}
+      <a href="${esc(sw.url)}" rel="noopener noreferrer">${esc(sw.url.replace(/^https:\/\//, ""))}</a></p>
+      <p class="sub">${esc(t("sw_own"))}</p>
+      <p class="sub small">${esc(t("sw_src", { s: sw.source, d: day }))}</p></section>`;
   }
   const verdict = carried + (p.overall === null || p.overall === undefined
     ? noServed || `<section class="verdict none"><p>${esc(t("no_rating", { r: d.no_data ? t("nr_" + d.no_data) : t("no_rating_default") }))}</p></section>`
