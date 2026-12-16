@@ -69,10 +69,10 @@ function cutLine(host, trunc) {
   return hit.map((x) => `<p class="small">${esc(t("ev_ct_cut", { d: x.domain, n: x.rows ?? "–" }))}</p>`).join("");
 }
 
-// deployment status of the host's certificate (evidence `deployment`, data contract 2.14.0); `counted` false:
-// the entity's values leave the host out (posture.not_counted present, rating rules 0.2.0)
+// deployment status of the host's certificate (evidence `deployment`, data contract 2.14.0; `unreachable` 2.19.0);
+// `counted` false: the entity's values leave the host out (posture.not_counted present, rating rules 0.2.0)
 function depLine(ev, counted) {
-  if (!ev || !["served", "ct_only", "not_probed"].includes(ev.deployment)) return "";
+  if (!ev || !["served", "ct_only", "unreachable", "not_probed"].includes(ev.deployment)) return "";
   const out = ev.deployment !== "served" && counted === false ? " " + t("ev_dep_not_counted") : "";
   return `<p class="small" data-dep="${esc(ev.deployment)}">${esc(t("ev_dep_" + ev.deployment) + out)}</p>`;
 }

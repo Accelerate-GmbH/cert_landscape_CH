@@ -4,8 +4,8 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.4.1 |
-| Date | 14.12.2026 |
+| Version | 1.5.0 |
+| Date | 15.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
 | Decision references | ADR-009 (D-TERM, terms T1 to T8), ADR-023 (D-TERM-2, resolution of the open items of ADR-009); conventions: ADR-022 (D-NORM-2), ADR-017 (D-LANG) |
@@ -215,12 +215,12 @@
 
 | | |
 |---|---|
-| Definition | The state of observation of a host's certificate at the live measurement: **served** (the live probe connected to at least one address of the host on port 443 and that address presented a certificate in the TLS handshake), **ct_only** (the probe connected to at least one address and none presented a certificate; certificate data, if any, come from Certificate Transparency only) or **not_probed** (no address of the host was probed). |
-| Source | Project definition (issue #403; `docs/RATING.md`, «Hosts that do not answer», rating rules 0.2.0; ADR-040). |
+| Definition | The state of observation of a host's certificate at the live measurement: **served** (the live probe connected to at least one address of the host on port 443 and that address presented a certificate in the TLS handshake), **ct_only** (the probe established a TCP connection to at least one address of the host, in any attempt, and no address presented a certificate; certificate data, if any, come from Certificate Transparency only), **unreachable** (addresses of the host were probed and the probe established a TCP connection to none of them after all attempts) or **not_probed** (no address of the host was probed). |
+| Source | Project definition (issue #403; `docs/RATING.md`, «Hosts that do not answer», rating rules 0.2.0; ADR-040; status **unreachable**: ADR-043). |
 | Deprecated synonyms | «deployed certificate» for a certificate known only from Certificate Transparency. |
-| Machine-readable names kept | Evidence `deployment`, entity `hosts[].deployment`, `posture.not_counted` (`docs/DATA_CONTRACT.md` 2.14.0); hostname row and `hostnames.csv` column `deployment`; machine values `served`, `ct_only`, `not_probed`; settings key `require_served`. |
-| Decision | ADR-040 (decision of Daniel Saeuberli, 14.12.2026). |
-| Notes | (a) The validity dates of a certificate in Certificate Transparency do not establish that an endpoint serves it (issue #403). (b) From rating rules 0.2.0 only hosts with status served count towards an organisation's values. (c) «Served» is distinct from «valid»: a served certificate can fail validation (knock-out). |
+| Machine-readable names kept | Evidence `deployment`, entity `hosts[].deployment`, `posture.not_counted` (`docs/DATA_CONTRACT.md` 2.14.0; member `unreachable` 2.19.0); hostname row and `hostnames.csv` column `deployment`; machine values `served`, `ct_only`, `unreachable`, `not_probed`; `no_data` values `no_served_host`, `probe_unreachable`; settings key `require_served`. |
+| Decision | ADR-040 (decision of Daniel Saeuberli, 14.12.2026); ADR-043 (decision of Daniel Saeuberli, 15.12.2026: status unreachable). |
+| Notes | (a) The validity dates of a certificate in Certificate Transparency do not establish that an endpoint serves it (issue #403). (b) From rating rules 0.2.0 only hosts with status served count towards an organisation's values; hosts with status ct_only, unreachable or not_probed are left out. (c) «Served» is distinct from «valid»: a served certificate can fail validation (knock-out). (d) **unreachable** states an observation of the measuring network, not a property of the host: the data do not distinguish blocking of the probe's addresses, rate limiting, filtering and an outage (RES-NO-SERVED-HOST). (e) From 14.12.2026 to 15.12.2026 the implementation set ct_only also where no TCP connection was made (RES-NO-SERVED-HOST F-1); snapshots measured before ADR-043 are classified again from the recorded error texts (ADR-043 R-PR-6). (f) A TCP connection is established when the TCP three-way handshake completes (RFC 9293 section 3.5); a reset received after it counts as connected. |
 
 #### measured value
 
@@ -1068,3 +1068,4 @@ The following deviations of existing artefacts from the decided terms were found
 | 1.3.0 | 14.12.2026 | Term «deployment status» added (section 3.3; issue #403, ADR-040). | normative (addition) |
 | 1.4.0 | 14.12.2026 | Decisions of 14.12.2026 on AQ-156, AQ-157 and AQ-162 (issue #197): terms «identity building block», «identity and access management», «E-ID» (sections 3.5, 3.7), «switch costs» and «legally valid and enforceable» (new section 3.8) added; entries «identity», «authentication» and «swiyu» supplemented (notes, deprecated synonyms; definitions unchanged); sources BGEID, ZertES, OR, RFC 7643, RFC 7644, OASIS SAML 2.0 Core and OpenID Connect Core 1.0 added (sections 1, 2); ZertES expansion corrected; abbreviations fedpol, OIDC, OR, SAML, SCIM added; conflict C-10 resolved, C-19 to C-21 recorded; OT-07 note; outstanding items 6 to 9. | normative (addition) |
 | 1.4.1 | 14.12.2026 | Entry «publication gate»: definition and notes follow the amendment of ADR-020 (section 10, data-only branch `published`, issue #170); the condition itself is unchanged. | clarification |
+| 1.5.0 | 15.12.2026 | Entry «deployment status»: status **unreachable** added and the definition of **ct_only** stated by the TCP connection; machine-readable names and notes (d) to (f) added (ADR-043; data contract 2.19.0). | normative (addition) |

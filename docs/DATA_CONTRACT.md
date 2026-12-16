@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.18.0)
+# Public data for the web app (schema 2, version 2.19.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -646,7 +646,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   holds only the precertificate); `served` `true` where an address of the
   host presented a certificate with the same fingerprint at the live
   measurement (an entry of `observations` with equal `sha256`), `false` where
-  the host was probed (`deployment` `served` or `ct_only`) and no address
+  the host was probed (`deployment` `served`, `ct_only` or, since 2.19.0,
+  `unreachable`) and no address
   presented it, `null` where `sha256` is `null` or the host was not probed;
   `logged` the earliest SCT timestamp (RFC 6962 section 3.2, the time at which
   a log promised to incorporate the entry) among the log entries of the
@@ -671,7 +672,7 @@ results, CSV and Excel exports stay in the pipeline repository.
   section 4.7.8, CTL-8 and CTL-8a; decision of Daniel Saeuberli, 14.12.2026),
   the producer requests the ctlogs.dev certificate record only for
   certificates used by at least one host whose live measurement presented no
-  certificate (`deployment` `ct_only` or `not_probed`, and names that are not
+  certificate (`deployment` `ct_only`, `unreachable` or `not_probed`, and names that are not
   measured live). For a host with `src` `ctlogs` and `deployment` `served`
   whose certificate record was neither carried from the previous snapshot nor
   requested for another host with the same `id`: `sha256` is the SHA-256 of
@@ -687,27 +688,53 @@ results, CSV and Excel exports stay in the pipeline repository.
   `log` are `null` (no certificate record). Where the certificate record is
   available, `sha256` is `final_sha256` of the record or, where that is
   `null` (precertificate only), the SHA-256 of a presented certificate equal by
-  the comparison above. For hosts with `deployment` `ct_only` or `not_probed`
+  the comparison above. For hosts with `deployment` `ct_only`, `unreachable` or `not_probed`
   and for other sources nothing changes. `iss`, `org`, `val` and `key` of a
   served host come from the served certificate as before.
   `deployment` (since 2.14.0, issue #403; closed enumeration): the deployment
   status of the host's certificate. `served`: the live probe connected to at
   least one address of the host and that address presented a certificate in
-  the TLS handshake; `ct_only`: the probe connected to at least one address
-  and none presented a certificate, so certificate data come from Certificate
-  Transparency only (`cert.src` not `""`) or are absent; `not_probed`: no
+  the TLS handshake; `ct_only`: the probe established a TCP connection to at
+  least one address of the host (in any attempt) and no address presented a
+  certificate, so certificate data come from Certificate Transparency only
+  (`cert.src` not `""`) or are absent; `unreachable` (since 2.19.0, pipeline
+  docs/adr/ADR-043.md): addresses of the host were probed and the probe
+  established a TCP connection to none of them after all attempts (every
+  attempt ended in a connect timeout, a refusal or a routing error), so the
+  measurement observed nothing about the host's TLS service; `not_probed`: no
   address of the host was probed (the probe did not run or was refused for
   the batch, or no address was eligible, e.g. IPv6 addresses where the probe
   host has no IPv6). From rating rules 0.2.0 only `served` hosts count
   towards the entity's values (docs/RATING.md, «Hosts that do not answer»).
+  From 2.14.0 to 2.18.0 `ct_only` also covered the case now published as
+  `unreachable`; for snapshots measured before 2.19.0 the producer
+  classifies such hosts again from the recorded error text of each address
+  (pipeline docs/adr/ADR-043.md R-PR-6: `TimeoutError: timed out`
+  from the TCP connect, `ConnectionRefusedError`, and `OSError` errno 101 or
+  113 establish that no TCP connection was made; any other or no error text
+  leaves `ct_only`). From 2.19.0 the live probe repeats an attempt after a
+  connect timeout, a refusal or a reset (pipeline docs/adr/ADR-043.md
+  R-PR-1, `config/settings.toml` `[probe]` `attempts`,
+  `retry_delays_seconds`); before 2.19.0 it made one attempt per address.
   `observations` (since 2.14.0, issue #403): one entry per address the live
-  probe connected to, `[{"ip", "port", "protocol", "at", "presented",
-  "sha256"}]`: the TLS connection to `ip` on `port` 443 with the host name as
-  SNI (`protocol` `tls`, closed enumeration), `at` the time of the
-  connection (UTC instant, `null` where not recorded), `presented` whether a
-  certificate was presented, `sha256` its SHA-256 fingerprint (`null` where
-  none was presented); `[]` where the host was not probed. The endpoint host
-  is the evidence key `host`.
+  probe attempted (2.14.0 to 2.18.0 stated «connected to»; the producer has
+  always listed every attempted address), `[{"ip", "port", "protocol", "at",
+  "presented", "sha256", "connected", "attempts", "error_class"}]`: the TLS
+  connection to `ip` on `port` 443 with the host name as SNI (`protocol`
+  `tls`, closed enumeration), `at` the time of the last attempt (UTC
+  instant, `null` where not recorded), `presented` whether a certificate was
+  presented, `sha256` its SHA-256 fingerprint (`null` where none was
+  presented); since 2.19.0 (pipeline docs/adr/ADR-043.md) `connected`
+  whether a TCP connection to the address was established in an attempt
+  (`true`, `false`; `null` where not determinable: an error text that does
+  not establish it, or none recorded), `attempts` the number of connection
+  attempts made to the address (integer ≥ 1; `null` for snapshots measured
+  before 2.19.0, which made one attempt), `error_class` the class of the
+  error that ended the final attempt (closed enumeration, section «Closed
+  enumerations»; `null` after an attempt in which the address answered,
+  where the certificate presented failed validation (the reason is in
+  `served[].err`), and where not determinable). `[]` where the host was not
+  probed. The endpoint host is the evidence key `host`.
   `cert` is `null` where neither Certificate Transparency nor the live
   measurement gave a certificate. Where an address serves a
   certificate that does not validate, `served` lists it per address:
@@ -832,7 +859,10 @@ results, CSV and Excel exports stay in the pipeline repository.
   pass/partial/fail/assessed, `resources`, `knockouts`, `distribution`,
   `not_counted`);
   `not_counted` (since 2.14.0; rating rules 0.2.0, docs/RATING.md «Hosts that
-  do not answer»): `{"ct_only", "not_probed"}`, the number of rated hosts of
+  do not answer»): `{"ct_only", "unreachable", "not_probed"}` (`unreachable`
+  since 2.19.0; for a snapshot merged before 2.19.0 the producer moves the
+  hosts it classifies `unreachable` from `ct_only`, pipeline
+  docs/adr/ADR-043.md R-PR-6), the number of rated hosts of
   the entity with that deployment status (evidence `deployment`), which do not
   count towards `overall`, `categories`, `lights`, `distribution`,
   `knockouts` and `resources`; their DNS-based checks count in `checks`, so
@@ -873,6 +903,15 @@ results, CSV and Excel exports stay in the pipeline repository.
   least one of its zones is DNSSEC-signed); a country is an ISO code, or
   `""` where unknown; `no_data` (reason when unrated; closed
   enumeration, section «Closed enumerations»);
+  `shared_web` (since 2.19.0; pipeline docs/adr/ADR-043.md, decision 3):
+  `{"url", "source", "checked"}` where the entity publishes its website as a
+  page under the canton's domain while its own domains carry other services
+  (for example mail), `null` otherwise: `url` the page (https), `source` the
+  address at which this is observed or stated, for example the entity's own
+  web address answering with a redirect to `url` (http or https), `checked`
+  the date of that observation (DT-2 class L); from the producer's list
+  `data/overrides.json` (`shared_web`) at publication. The entity's own
+  domains stay measured and its mail stays rated;
   `ct_stale` (true when Certificate Transparency failed for at least one
   domain and its hosts and certificates come from the previous snapshot;
   DNS, network and live checks are current);
@@ -1300,8 +1339,10 @@ values are kept as emitted (they are identifiers, not text).
 | | `no_certs` | no current certificate in Certificate Transparency |
 | | `not_resolving` | certificates exist, but no name resolves in DNS (every name answered NXDOMAIN, or NOERROR without address) |
 | | `dns_error` | (since 2.16.0) certificates exist, no name is in use, and the address query of at least one name had no definitive answer (SERVFAIL, REFUSED, no resolver answered; MV-5) |
-| | `no_served_host` | (since 2.18.0) names in use and rated, but no host in use served a certificate to the live probe: `posture.resources` is `0` and `posture.not_counted.ct_only` + `posture.not_counted.not_probed` is greater than `0`. Under rating rules 0.2.0 (docs/RATING.md, «Hosts that do not answer»; pipeline docs/adr/ADR-040.md) only hosts with evidence `deployment` `served` count, so the entity has no value. A consumer that shows the reason should name the date of the live measurement (latest evidence `observations[].at` of the entity's hosts) and the number of hosts known only from Certificate Transparency (`posture.not_counted.ct_only`) |
-| | `not_assessed` | names in use, but no check could be made (since 2.18.0: and `no_served_host` does not apply) |
+| | `no_served_host` | (since 2.18.0) names in use and rated, but no host in use served a certificate to the live probe: `posture.resources` is `0` and `posture.not_counted.ct_only` + `posture.not_counted.unreachable` + `posture.not_counted.not_probed` is greater than `0`, and `probe_unreachable` does not apply. Under rating rules 0.2.0 (docs/RATING.md, «Hosts that do not answer»; pipeline docs/adr/ADR-040.md) only hosts with evidence `deployment` `served` count, so the entity has no value. A consumer that shows the reason should name the date of the live measurement (latest evidence `observations[].at` of the entity's hosts) and the number of hosts known only from Certificate Transparency (`posture.not_counted.ct_only`) |
+| | `probe_unreachable` | (since 2.19.0; pipeline docs/adr/ADR-043.md) as `no_served_host`, and every rated host has evidence `deployment` `unreachable`: the live probe could establish a TCP connection to none of their addresses after all attempts (`posture.not_counted.unreachable` greater than `0`, `posture.not_counted.ct_only` and `posture.not_counted.not_probed` `0`). The measurement establishes nothing about the hosts' TLS service; the cause (blocking of the measuring network, outage, filtering) is not determined. A consumer that shows the reason should name the date of the live measurement (latest evidence `observations[].at`) and that no connection could be made |
+| | `shared_web` | (since 2.19.0; pipeline docs/adr/ADR-043.md, decision 3) the entity has no value and publishes its website under the canton's domain (`shared_web` not `null`); its own domains carry other services. Takes precedence over every other reason except `no_domain` |
+| | `not_assessed` | names in use, but no check could be made (since 2.18.0: and `no_served_host` does not apply; since 2.19.0: nor `probe_unreachable` or `shared_web`) |
 | | `null` | the entity has a value (`posture.overall` not `null`) |
 | Check status (evidence `chk[1]`, mail detail `status`) | `pass`, `partial`, `fail`, `n/a` | docs/RATING.md |
 | Check status letter (`hosts[].status`, one per check in `meta.json` `check_order`) | `p`, `h`, `f`, `-` | pass, partial, fail, n/a |
@@ -1311,7 +1352,8 @@ values are kept as emitted (they are identifiers, not text).
 | `part` in `dependencies.via` | `mail`, `send`, `saas`, `idp`, `idp_hint` | section «Dependencies» |
 | `kind` of a proof in `dependencies.via[].ev` | `mx`, `spf`, `txt`, `dkim`, `cname`, `redirect`, `path`, `csp` | section «Dependencies» |
 | evidence `cert.src` | `ctlogs` (since 2.13.0), `crtsh`, `certspotter`, `""` | `""`: no certificate of the host in Certificate Transparency |
-| evidence `deployment`; `entities` `hosts[].deployment` (since 2.14.0) | `served`, `ct_only`, `not_probed`; `hosts[].deployment` also `null` | entry `evidence`; `null`: no evidence entry for the host |
+| evidence `deployment`; `entities` `hosts[].deployment` (since 2.14.0) | `served`, `ct_only`, `unreachable` (since 2.19.0), `not_probed`; `hosts[].deployment` also `null` | entry `evidence`; `null`: no evidence entry for the host |
+| evidence `observations[].error_class` (since 2.19.0; pipeline docs/adr/ADR-043.md R-PR-4) | `connect_timeout`, `refused`, `no_route`, `tcp_other`, `reset`, `tls_timeout`, `eof`, `tls_error`, `other`; also `null` | before the TCP connection was established: `connect_timeout` (no answer to the connection request within the timeout), `refused` (the connection request was refused), `no_route` (network or host unreachable, errno 101 or 113), `tcp_other` (any other error of the connection request); after it: `reset` (the connection was reset), `tls_timeout` (no TLS handshake within the timeout), `eof` (the connection was closed during the handshake), `tls_error` (a TLS protocol error); `other`: any other error, point of failure unknown |
 | evidence `observations[].protocol` (since 2.14.0) | `tls` | TLS on port 443 (`src/tlsmap/probe.py`) |
 | `mail.detail[].mx[].protocol` (since 2.14.0) | `smtp-starttls` | SMTP on port 25 with STARTTLS (`src/tlsmap/mail.py`) |
 | `history` `points[].ct_source`, `source_change.from`, `source_change.to` (since 2.14.0) | `ctlogs`, `crtsh`, `certspotter`; `ct_source` also `null` | entry `history/<level>-<id>.json` |
@@ -1614,7 +1656,7 @@ Count fields: `entities`: `posture.checks.*.*`, `posture.resources`,
 `services[].cells.*.count.*`, `uses[].service_hosts`, `uses[].counts.*`,
 `uses[].evidence[].n`, `parts[].hosts`, `parts[].knockouts`,
 `plan.items[].hosts`, `posture.not_counted.*` (since 2.14.0); `evidence`: the `value` of `own.ct` (number of SCTs),
-`ct_truncated[].pages`, `ct_truncated[].rows` (since 2.13.0; `null` where not recorded);
+`ct_truncated[].pages`, `ct_truncated[].rows` (since 2.13.0; `null` where not recorded), `observations[].attempts` (since 2.19.0; ≥ 1, `null` where not recorded);
 `history`: `hosts`, `knockouts`; `overview.json`: `entities`, `rated`,
 `objects`, `lights.*`; `benchmarks.json`: `group`, `n`; `meta.json`:
 `counts.*`; `manifest.json`: `files[].size` (number of octets of the file;
@@ -1651,7 +1693,7 @@ classes below. A date of class C or L shall not be read as an instant.
 | I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
 | U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0) |
-| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
+| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
 
 `uid/<digits>.json` `roles[].services[].since` has the class of the
 register it is taken from (C for `zertes`, L for `delivery`). Where a field
@@ -1977,3 +2019,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-14 | «Origin of country values» OC-1, OC-2 | Provider countries substantiated through the control chain (`substantiated_by = "group_sources"` in `config/stack.toml`; decision of Daniel Saeuberli, 14.12.2026, pipeline issue #381 criterion 3, variant C, pipeline docs/adr/ADR-041.md): `country_origin` `curated`, `country_sources` extended by the chain links, `country_checked` the latest retrieval date; dependency countries of listed providers are the curated country at publication | normative (semantics of `curated`; no schema change) | 2.16.0 |
 | 2026-12-14 | «Files» (`manifest.json` new; `meta.json` `manifest`); «Provenance manifest» (new, MF-1 to MF-7); SER-1; «Numbers» NUM-3; DT-2; «Identifiers» ID-20, ID-22 (new); «Closed enumerations» | Provenance manifest (decision of Daniel Saeuberli, 14.12.2026, option A; BL-045, issue #165; pipeline docs/adr/ADR-042.md): `manifest.json` lists path, SHA-256 and size of every published file except itself and `meta.json`, with run identifier, source commit, versions and build time; `meta.json` member `manifest` `{"path", "sha256"}`; closed value `algorithm` `sha-256`; verification procedure of a consumer (MF-7). Informative: member order of `counts_all` and group `counts` in `providers.json` and `providers/<id>.json` fixed to the order of the levels (MF-6). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.17.0 |
 | 2026-12-15 | «Closed enumerations» (`no_data`) | New value `no_served_host` for an entity whose hosts are in use and rated but of which none served a certificate to the live probe (`posture.resources` `0`, `posture.not_counted` greater than `0`; rating rules 0.2.0, pipeline docs/adr/ADR-040.md). Such entities carried `not_assessed` from 2.14.0 to 2.17.0, which states that no check could be made; DNS, registry and network checks were made (decision of Daniel Saeuberli, 15.12.2026; pipeline docs/research/RES-NO-SERVED-HOST.md). `not_assessed` keeps its meaning for the remaining cases. A consumer that accepts only the values up to 2.17.0 sees a value outside the enumeration (contract violation, section «Closed enumerations»); the frontend of the public repository is updated together with this version | normative (addition to a closed enumeration) | 2.18.0 |
+| 2026-12-15 | `evidence` (`deployment`, `observations`, `cert.served`); `entities` (`posture.not_counted`, `hosts[].deployment`, `shared_web`); «Closed enumerations» (`no_data`, `deployment`, `observations[].error_class`); «Numbers»; «Dates and times» | Decisions of Daniel Saeuberli, 15.12.2026 (pipeline docs/adr/ADR-043.md; docs/research/RES-NO-SERVED-HOST.md O-3, O-5, O-6): deployment status `unreachable` (no TCP connection to any address after all attempts) split from `ct_only`, whose definition («connected») the producer did not implement (it set `ct_only` after every failed attempt); `posture.not_counted.unreachable`; `no_data` values `probe_unreachable` (every rated host `unreachable`) and `shared_web` (website under the canton's domain); entity member `shared_web` with source and check date; observation members `connected`, `attempts`, `error_class`; `observations` described as one entry per attempted address, as produced since 2.14.0. Rating values are unchanged: `unreachable` hosts are left out like `ct_only` hosts (rating rules 0.3.0 unchanged). A consumer that accepts only the values up to 2.18.0 sees values outside the enumerations (contract violation); the frontend of the public repository is updated together with this version | normative (addition to closed enumerations; new members; clarification of `observations`) | 2.19.0 |

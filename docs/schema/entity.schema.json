@@ -197,6 +197,10 @@
                   "type": "integer",
                   "minimum": 0
                 },
+                "unreachable": {
+                  "type": "integer",
+                  "minimum": 0
+                },
                 "not_probed": {
                   "type": "integer",
                   "minimum": 0
@@ -204,6 +208,7 @@
               },
               "required": [
                 "ct_only",
+                "unreachable",
                 "not_probed"
               ],
               "additionalProperties": false
@@ -212,7 +217,7 @@
               "type": "null"
             }
           ],
-          "description": "Since 2.14.0 (rating rules 0.2.0): rated hosts not counted towards the entity's values, per deployment status; null for snapshots rated before 0.2.0. R1."
+          "description": "Since 2.14.0 (rating rules 0.2.0): rated hosts not counted towards the entity's values, per deployment status (`unreachable` since 2.19.0, docs/adr/ADR-043.md); null for snapshots rated before 0.2.0. R1."
         }
       },
       "required": [
@@ -811,9 +816,41 @@
         "not_resolving",
         "dns_error",
         "no_served_host",
+        "probe_unreachable",
+        "shared_web",
         "not_assessed",
         null
       ]
+    },
+    "shared_web": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "source": {
+              "type": "string",
+              "pattern": "^https?://[^\\s]+$"
+            },
+            "checked": {
+              "$ref": "common.schema.json#/$defs/date"
+            }
+          },
+          "required": [
+            "url",
+            "source",
+            "checked"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Since 2.19.0 (docs/adr/ADR-043.md, decision 3): the page under the canton's domain that is the entity's website (`url`), the address where that is observed or stated, e.g. the entity's own web address that redirects to `url` (`source`), and the check date (`checked`); null where the entity has no shared web domain. R1."
     },
     "ct_stale": {
       "type": "boolean"
@@ -887,6 +924,7 @@
                 "enum": [
                   "served",
                   "ct_only",
+                  "unreachable",
                   "not_probed"
                 ]
               },
@@ -1635,6 +1673,7 @@
     "dependencies",
     "stack",
     "no_data",
+    "shared_web",
     "ct_stale",
     "ct_history",
     "carried_from",
@@ -1743,6 +1782,8 @@
               "not_resolving",
               "dns_error",
               "no_served_host",
+              "probe_unreachable",
+              "shared_web",
               "not_assessed"
             ]
           }

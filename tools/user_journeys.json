@@ -2018,12 +2018,13 @@
    "stories": [],
    "refs": [
     "data contract 2.18.0, no_data value no_served_host",
+    "data contract 2.19.0, posture.not_counted.unreachable",
     "private repository docs/research/RES-NO-SERVED-HOST.md"
    ],
-   "story": "An organisation of which no host served a certificate to the live measurement: its page says so with the date of the measurement instead of empty values, names the number of hosts known only from Certificate Transparency and leads to the hosts.",
+   "story": "An organisation of which no host served a certificate to the live measurement: its page says so with the date of the measurement instead of empty values, names the number of hosts known only from Certificate Transparency and of hosts without connection, and leads to the hosts.",
    "steps": [
     {
-     "go": "#/org/education%3Abfs-ti-cpcchiasso"
+     "go": "#/org/municipality%3A6172"
     },
     {
      "expect": "[data-no-served]"
@@ -2034,7 +2035,15 @@
     },
     {
      "outcome": "[data-no-served]",
-     "match": "1 Host ist nur aus Certificate Transparency bekannt"
+     "match": "6 Hosts sind nur aus Certificate Transparency bekannt"
+    },
+    {
+     "outcome": "[data-no-served]",
+     "match": "1 Host: Zu keiner seiner Adressen kam eine Verbindung zustande\\."
+    },
+    {
+     "outcome": "[data-no-served][data-unreachable]",
+     "absent": true
     },
     {
      "outcome": ".verdict .big",
@@ -2048,17 +2057,106 @@
      "click": "[data-ns-hosts]"
     },
     {
-     "route": "^#/org/education:bfs-ti-cpcchiasso\\?(.*&)?to=hostsec(&|$)"
+     "route": "^#/org/municipality:6172\\?(.*&)?to=hostsec(&|$)"
     },
     {
      "inview": "#hostsec"
     },
     {
      "outcome": "#hostsec",
-     "match": "cpc-chiasso\\.ch"
+     "match": "gemeinde-bister\\.ch"
     }
    ],
    "persona": "kanton"
+  },
+  {
+   "id": "NU1",
+   "stories": [],
+   "refs": [
+    "data contract 2.19.0, no_data value probe_unreachable, evidence deployment unreachable",
+    "private repository docs/adr/ADR-043.md (decision 1)"
+   ],
+   "story": "An organisation to whose hosts the live measurement could not connect: its page says so with the date of the measurement instead of empty values, states that the cause is not determined, names the number of hosts without connection and leads to the hosts.",
+   "steps": [
+    {
+     "go": "#/org/organisation%3Ache-114-809-379"
+    },
+    {
+     "expect": "[data-no-served][data-unreachable]"
+    },
+    {
+     "outcome": "[data-unreachable]",
+     "match": "^Die Messung konnte am 14\\.12\\.2026 keine Verbindung zu den Hosts dieser Organisation herstellen \\(Port 443\\); die Werte sind nicht bewertet\\."
+    },
+    {
+     "outcome": "[data-unreachable]",
+     "match": "2 Hosts: Zu keiner ihrer Adressen kam eine Verbindung zustande\\."
+    },
+    {
+     "outcome": "[data-unreachable]",
+     "match": "ob das Messnetz gesperrt, der Verkehr gefiltert oder die Hosts ausgefallen waren, ist nicht bestimmt"
+    },
+    {
+     "outcome": ".verdict .big",
+     "absent": true
+    },
+    {
+     "outcome": "[data-unreachable] a[href$='#hosts-that-do-not-answer']",
+     "match": "^Regel: Nur Hosts mit ausgeliefertem Zertifikat zählen$"
+    },
+    {
+     "click": "[data-ns-hosts]"
+    },
+    {
+     "route": "^#/org/organisation:che-114-809-379\\?(.*&)?to=hostsec(&|$)"
+    },
+    {
+     "inview": "#hostsec"
+    },
+    {
+     "outcome": "#hostsec",
+     "match": "www\\.be\\.ch"
+    }
+   ],
+   "persona": "kanton"
+  },
+  {
+   "id": "SW1",
+   "stories": [],
+   "refs": [
+    "data contract 2.19.0, entity member shared_web, no_data value shared_web",
+    "private repository docs/adr/ADR-043.md (decision 3)"
+   ],
+   "story": "A municipality whose website is a page under the canton's domain: its page names that page with the evidence and its check date instead of empty values.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A2702"
+    },
+    {
+     "expect": "[data-shared-web]"
+    },
+    {
+     "outcome": "[data-shared-web]",
+     "match": "^Die Website dieser Organisation ist eine Seite unter der Domain des Kantons: www\\.bs\\.ch/bettingen"
+    },
+    {
+     "outcome": "[data-shared-web] a[href='https://www.bs.ch/bettingen']",
+     "match": "^www\\.bs\\.ch/bettingen$"
+    },
+    {
+     "outcome": "[data-shared-web]",
+     "match": "Nachweis: http://www\\.bettingen\\.ch/ \\(geprüft am 15\\.12\\.2026\\)\\."
+    },
+    {
+     "outcome": "[data-no-served]",
+     "absent": true
+    },
+    {
+     "outcome": ".verdict .big",
+     "absent": true
+    }
+   ],
+   "persona": "gemeinde"
   }
  ]
 }

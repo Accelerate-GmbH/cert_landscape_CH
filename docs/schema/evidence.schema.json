@@ -515,9 +515,10 @@
             "enum": [
               "served",
               "ct_only",
+              "unreachable",
               "not_probed"
             ],
-            "description": "Since 2.14.0 (issue #403): deployment status of the host's certificate: served (a probed address presented a certificate), ct_only (probed, none presented one), not_probed. R1."
+            "description": "Since 2.14.0 (issue #403): deployment status of the host's certificate: served (a probed address presented a certificate), ct_only (a TCP connection was established to a probed address, none presented a certificate), unreachable (since 2.19.0, docs/adr/ADR-043.md: addresses were probed and no TCP connection was established to any of them after all attempts), not_probed. R1."
           },
           "observations": {
             "type": "array",
@@ -557,6 +558,50 @@
                       "type": "null"
                     }
                   ]
+                },
+                "connected": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Since 2.19.0 (docs/adr/ADR-043.md): a TCP connection to the address was established in an attempt; null where not determinable. R1."
+                },
+                "attempts": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Since 2.19.0: number of connection attempts to the address; null where not recorded (measured before 2.19.0). R1."
+                },
+                "error_class": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "connect_timeout",
+                        "refused",
+                        "no_route",
+                        "tcp_other",
+                        "reset",
+                        "tls_timeout",
+                        "eof",
+                        "tls_error",
+                        "other"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Since 2.19.0: class of the error of the final attempt (docs/DATA_CONTRACT.md «Closed enumerations»); null after an answer, for a certificate that failed validation, or where not determinable. R1."
                 }
               },
               "required": [
@@ -565,7 +610,10 @@
                 "protocol",
                 "at",
                 "presented",
-                "sha256"
+                "sha256",
+                "connected",
+                "attempts",
+                "error_class"
               ],
               "additionalProperties": false,
               "allOf": [
