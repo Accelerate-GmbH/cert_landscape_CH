@@ -754,7 +754,7 @@
    "story": "I open the former map and see the cantons, without the page loading anything from third parties.",
    "steps": [
     {
-     "go": "../"
+     "go": "../map/"
     },
     {
      "expect": "#map .leaflet-interactive"

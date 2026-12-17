@@ -699,7 +699,7 @@ export default {
   "role": "Rolle",
   "role_lay": "Entscheid und Öffentlichkeit",
   "role_tech": "Informatik und Fachleute",
-  "draft": "Entwurf v2",
+  "draft": "Beta",
   "footer_data": "Daten",
   "footer_old": "bisherige Karte",
   "footer_terms": "Nutzung: CC BY 4.0",
