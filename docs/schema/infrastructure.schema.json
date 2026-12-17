@@ -1021,6 +1021,85 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "history": {
+                      "description": "Since 2.20.0, register kind swiyu only: count history of the swiyu Trust Registry, one point per date on which the counts changed, oldest first; counts only, no names (docs/DATA_CONTRACT.md, entry infrastructure.json). R1.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "$ref": "common.schema.json#/$defs/date"
+                          },
+                          "envs": {
+                            "type": "object",
+                            "propertyNames": {
+                              "enum": [
+                                "production",
+                                "sandbox"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "object",
+                              "properties": {
+                                "identity": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "verification": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "issuance_auth": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "verification_auth": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "non_compliance": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "protected_issuance": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "participants": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "verifiers": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "issuers": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "identity",
+                                "verification",
+                                "issuance_auth",
+                                "verification_auth",
+                                "non_compliance",
+                                "protected_issuance",
+                                "participants",
+                                "verifiers",
+                                "issuers"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "envs"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -1085,7 +1164,8 @@
                       },
                       "then": {
                         "required": [
-                          "envs"
+                          "envs",
+                          "history"
                         ],
                         "properties": {
                           "providers": {
@@ -1484,6 +1564,85 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "history": {
+                "description": "Since 2.20.0, register kind swiyu only: count history of the swiyu Trust Registry, one point per date on which the counts changed, oldest first; counts only, no names (docs/DATA_CONTRACT.md, entry infrastructure.json). R1.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "$ref": "common.schema.json#/$defs/date"
+                    },
+                    "envs": {
+                      "type": "object",
+                      "propertyNames": {
+                        "enum": [
+                          "production",
+                          "sandbox"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "identity": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "verification": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "issuance_auth": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "verification_auth": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "non_compliance": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "protected_issuance": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "participants": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "verifiers": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "issuers": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "identity",
+                          "verification",
+                          "issuance_auth",
+                          "verification_auth",
+                          "non_compliance",
+                          "protected_issuance",
+                          "participants",
+                          "verifiers",
+                          "issuers"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "envs"
+                  ],
+                  "additionalProperties": false
+                }
               }
             },
             "required": [
@@ -1548,7 +1707,8 @@
                 },
                 "then": {
                   "required": [
-                    "envs"
+                    "envs",
+                    "history"
                   ],
                   "properties": {
                     "providers": {
