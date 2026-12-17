@@ -1,0 +1,554 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "swiyu_did.schema.json",
+  "title": "swiyu/<id>.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `swiyu/<id>.json` (since 2.21.0).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "did": {
+      "$ref": "common.schema.json#/$defs/did"
+    },
+    "checked": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "fetched_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "envs": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "production",
+          "sandbox"
+        ]
+      },
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "api": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state_actor": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "src": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "identity",
+                "verification",
+                "issuance_auth",
+                "verification_auth"
+              ]
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^https://"
+            }
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "identity",
+                    "verification",
+                    "issuance_auth",
+                    "verification_auth"
+                  ]
+                },
+                "jti": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "issued_at": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/dateTime"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "valid_from": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/dateTime"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expires_at": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/dateTime"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "validity": {
+                  "enum": [
+                    "valid",
+                    "not_yet_valid",
+                    "expired",
+                    "malformed",
+                    "revoked",
+                    "suspended",
+                    "status_unknown"
+                  ],
+                  "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state_actor": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scope": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "vct": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "vct_name": {
+                  "$ref": "common.schema.json#/$defs/langText"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "jti",
+                "issued_at",
+                "valid_from",
+                "expires_at",
+                "validity",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "valid": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "not_yet_valid": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expired": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "malformed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "revoked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "suspended": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status_unknown": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "valid",
+              "not_yet_valid",
+              "expired",
+              "malformed",
+              "revoked",
+              "suspended",
+              "status_unknown"
+            ],
+            "additionalProperties": false
+          },
+          "purposes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "$ref": "common.schema.json#/$defs/langText"
+                },
+                "description": {
+                  "$ref": "common.schema.json#/$defs/langText"
+                }
+              },
+              "required": [
+                "name",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "flagged_at": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/dateTime"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "$ref": "common.schema.json#/$defs/langText"
+                },
+                "list_validity": {
+                  "enum": [
+                    "valid",
+                    "not_yet_valid",
+                    "expired",
+                    "malformed",
+                    "revoked",
+                    "suspended",
+                    "status_unknown"
+                  ],
+                  "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+                },
+                "src": {
+                  "type": "string",
+                  "pattern": "^https://"
+                }
+              },
+              "required": [
+                "flagged_at",
+                "reason",
+                "list_validity",
+                "src"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "protected_issuance": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "vct": {
+                  "type": "string"
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/langText"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "list_validity": {
+                  "enum": [
+                    "valid",
+                    "not_yet_valid",
+                    "expired",
+                    "malformed",
+                    "revoked",
+                    "suspended",
+                    "status_unknown"
+                  ],
+                  "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+                },
+                "src": {
+                  "type": "string",
+                  "pattern": "^https://"
+                }
+              },
+              "required": [
+                "vct",
+                "name",
+                "list_validity",
+                "src"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "log": {
+            "anyOf": [
+              {
+                "type": "object",
+                "description": "DID log summary from the swiyu Base Registry (SV-6).",
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "read",
+                      "unknown",
+                      "not_read"
+                    ]
+                  },
+                  "http": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "url": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^https://"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "versions": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "method": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "structure": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "spec",
+                          "unverified"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "spec": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^https://"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "deactivated": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "created": {
+                    "anyOf": [
+                      {
+                        "$ref": "common.schema.json#/$defs/dateTime"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "updated": {
+                    "anyOf": [
+                      {
+                        "$ref": "common.schema.json#/$defs/dateTime"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "scid_match": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "http",
+                  "url",
+                  "versions",
+                  "method",
+                  "structure",
+                  "spec",
+                  "deactivated",
+                  "created",
+                  "updated",
+                  "scid_match",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "api",
+          "name",
+          "uid",
+          "state_actor",
+          "src",
+          "statements",
+          "counts",
+          "purposes",
+          "flags",
+          "protected_issuance",
+          "log"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "did",
+    "checked",
+    "fetched_at",
+    "envs"
+  ],
+  "additionalProperties": false
+}

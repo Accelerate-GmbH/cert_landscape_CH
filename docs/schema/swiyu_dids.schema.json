@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "swiyu_dids.schema.json",
+  "title": "swiyu_dids.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `swiyu_dids.json` (since 2.21.0).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "checked": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fetched_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dids": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/did"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^swiyu/[0-9a-f]{32}\\.json$"
+          },
+          "envs": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "production",
+                "sandbox"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "path",
+          "envs"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "checked",
+    "fetched_at",
+    "dids"
+  ],
+  "additionalProperties": false
+}
