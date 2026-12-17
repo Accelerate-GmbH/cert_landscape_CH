@@ -4,8 +4,8 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.5.0 |
-| Date | 15.12.2026 |
+| Version | 1.6.0 |
+| Date | 17.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
 | Decision references | ADR-009 (D-TERM, terms T1 to T8), ADR-023 (D-TERM-2, resolution of the open items of ADR-009); conventions: ADR-022 (D-NORM-2), ADR-017 (D-LANG) |
@@ -56,6 +56,12 @@
 | BGEID | Bundesgesetz über den elektronischen Identitätsnachweis und andere elektronische Nachweise (E-ID-Gesetz, BGEID) vom 20. Dezember 2024, BBl 2025 20, https://www.fedlex.admin.ch/eli/fga/2025/20/de | Federal act adopted 20.12.2024, accepted in the popular vote of 28.09.2025; not yet in force, date of entry into force set by the Federal Council (Art. 36 Abs. 2; `config/governance.toml`, law `bgeid`); text read 14.12.2026 | Art. 1 Abs. 1, Art. 13, Art. 18 Abs. 1 |
 | ZertES | Bundesgesetz vom 18. März 2016 über Zertifizierungsdienste im Bereich der elektronischen Signatur und anderer Anwendungen digitaler Zertifikate (Bundesgesetz über die elektronische Signatur, ZertES), SR 943.03, https://www.fedlex.admin.ch/eli/cc/2016/752/de | In force since 01.01.2017; consolidated version of 01.01.2020 read 14.12.2026 | Art. 2 Bst. e |
 | OR | Bundesgesetz betreffend die Ergänzung des Schweizerischen Zivilgesetzbuches (Fünfter Teil: Obligationenrecht), SR 220, https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de | In force; consolidated version of 01.10.2026 read 14.12.2026 | Art. 14 Abs. 2bis |
+| RFC 7519 | JSON Web Token (JWT) | Proposed Standard; updated by RFC 7797, RFC 8725 (RFC Editor, 17.12.2026) | 4.1.4, 4.1.5 |
+| Trust Protocol 2.0 | swiyu «Trust Protocol» version 2.0, https://swiyu-admin-ch.github.io/specifications/trust-protocol-v2-0/ | Draft («content is under review and may still change»), last edited 2026-12-15, retrieved 17.12.2026 | «Introduction», «Trust Registry», «JWT Format», «Statement types» |
+| Swiss Profile VC 1.0 | swiyu «Swiss Profile VC» version 1.0, https://swiyu-admin-ch.github.io/specifications/swiss-profile-vc/ | Draft, last edited 2026-12-08, retrieved 17.12.2026 | «Token Status List (TSL) Draft 20» |
+| draft-ietf-oauth-status-list-20 | Token Status List (TSL), https://www.ietf.org/archive/id/draft-ietf-oauth-status-list-20.html | Internet-Draft of 20 April 2026 (work in progress) | 4.1, 7.1, 8.3 |
+| did:webvh 1.0 | The did:webvh DID Method v1.0, https://identity.foundation/didwebvh/v1.0/ | Specification version v1.0 (DIF), retrieved 17.12.2026 | «The DID to HTTPS Transformation», «The DID Log File», «Deactivate (Revoke)», «did:webvh DID Method Parameters» |
+| did:tdw 0.3 | Trust DID Web - did:tdw - v0.3, https://identity.foundation/didwebvh/v0.3/ | «HISTORICAL – THIS IS NOT THE CURRENT VERSION OF THE SPECIFICATION», retrieved 17.12.2026 | «The DID to HTTPS Transformation», «The DID Log File», «Deactivate (Revoke)» |
 | Team Cymru IP-to-ASN mapping | https://www.team-cymru.com/ip-asn-mapping | Proprietary service documentation (secondary to the RIR records); retrieved 07.12.2026 per RES-DOM section 1 | – |
 | GLEIF vLEI Ecosystem Governance Framework (overview page) | https://www.gleif.org/en/organizational-identity/introducing-the-verifiable-lei-vlei/introducing-the-vlei-ecosystem-governance-framework | Official documentation of GLEIF; page retrieved 08.12.2026; it names EGF version 4.0 and primary document version 1.2 of 25.03.2026. Clauses of the framework documents not verified. | – |
 | ISO/IEC 24760-1, ISO/IEC 27000, ISO/IEC 17000, ISO 9000, ISO 17442 | candidate sources (ADR-023 section 4) | Not verified (HTTP 403, section 1 item 5) | – |
@@ -782,6 +788,64 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Decision | `docs/PRODUCT.md` decisions 22.11.2026, 23.11.2026, 24.11.2026; ADR-006 (names in the Trust Registry are published). |
 | Notes | (a) Environments: production `swiyu.admin.ch`, sandbox `swiyu-int.admin.ch`. Roles in the Trust Registry: issuer, verifier, or «issuer or verifier» where no role-specific statement substantiates the role (Trust Protocol 2.0). (b) swiyu is the infrastructure, not the identity (decision 14.12.2026, AQ-156): the identity of a person is the E-ID issued by means of it (entry «E-ID»). (c) The BGEID defines the trust infrastructure as the infrastructure provided by the Confederation for issuing, revoking, checking, storing and presenting electronic credentials ([BGEID Art. 1 Abs. 1 Bst. a](https://www.fedlex.admin.ch/eli/fga/2025/20/de#art_1), read 14.12.2026); the Act does not contain the name «swiyu». |
 
+#### trust statement (swiyu)
+
+| | |
+|---|---|
+| Definition | A statement of the swiyu Trust Registry: a JSON Web Token in JWS Compact Serialization, of a type identified by its `typ` and `profile_version`, about an actor identified by a DID (identity, verification query, protected issuance or protected verification authorisation) or about several actors (trust list statement). |
+| Source | Trust Protocol 2.0, «Introduction» (trust statement, trust list statement, public statement), «JWT Format», «Statement types». |
+| Deprecated synonyms | «certificate» or «credential» for a trust statement. |
+| Machine-readable names kept | Statement kinds `identity`, `verification`, `issuance_auth`, `verification_auth`; fields `jti`, `issued_at`, `valid_from`, `expires_at`. |
+| Decision | Decision of Daniel Saeuberli, 17.12.2026 («implement all five»); data contract 2.21.0. |
+| Notes | (a) Trust Protocol 2.0 distinguishes trust statements (issued to one actor after a manual verification), trust list statements (applying to several subjects) and public statements (verification query public statements, issued without manual verification in most cases). The radar uses «statement» for all three. (b) The radar decodes statements without verifying their signatures (BL-056). |
+
+#### statement validity
+
+| | |
+|---|---|
+| Definition | The class of a swiyu statement at the time of fetching: valid, not yet valid, expired, malformed, revoked, suspended or status unknown, determined from its `nbf` and `exp` claims and, for statement types with a `status` claim, from the referenced status list. |
+| Source | Data contract 2.21.0, «swiyu statement validity» SV-3; RFC 7519 sections 4.1.4, 4.1.5; draft-ietf-oauth-status-list-20 sections 7.1, 8.3. |
+| Deprecated synonyms | «active» for valid (the registry's selection `filterActive` follows an undocumented criterion, SV-4); «verified» for valid (signatures are not verified). |
+| Machine-readable names kept | Field `validity`, `list_validity`; values `valid`, `not_yet_valid`, `expired`, `malformed`, `revoked`, `suspended`, `status_unknown`. |
+| Decision | Decision of Daniel Saeuberli, 17.12.2026. |
+| Notes | Validity is a property at one instant (`fetched_at`); it is distinct from the status of a credential and from trust in the issuer of the statement (section 3.5). |
+
+#### status list
+
+| | |
+|---|---|
+| Definition | A token published by the status registry of the swiyu Base Registry that holds, per index, the status of each statement (or credential) referring to it: valid, invalid (revoked) or suspended. |
+| Source | draft-ietf-oauth-status-list-20 sections 4, 5.1, 7.1, as profiled by Swiss Profile VC 1.0 «Token Status List (TSL) Draft 20». |
+| Machine-readable names kept | Fields `status_lists`, `reason` values of SV-3. |
+| Notes | The radar reads only status lists of the status registry of the environment and does not verify their signatures. |
+
+#### non-compliance trust list
+
+| | |
+|---|---|
+| Definition | The trust list statement of the swiyu Trust Registry that names actors the governing body flags as non-compliant, each with the time of flagging and a reason. |
+| Source | Trust Protocol 2.0, «Non-Compliance Trust List Statement (ncTLS)»; «Compliant Actor Trust Marker (caTM)». |
+| Machine-readable names kept | Register member `non_compliance`; provider member `flags`; fields `flagged_at`, `reason`. |
+| Notes | The radar shows an entry as the registry publishes it; it does not establish the facts stated in the reason. |
+
+#### protected issuance trust list
+
+| | |
+|---|---|
+| Definition | The trust list statement of the swiyu Trust Registry that lists the credential types (`vct` values) which only issuers holding a protected issuance authorisation trust statement may issue. |
+| Source | Trust Protocol 2.0, «Protected issuance», «Protected Issuance Trust List Statement (piTLS)». |
+| Machine-readable names kept | Register member `protected_issuance`; fields `types`, `vct`, `issuers`. |
+| Notes | The issuers shown are the subjects of valid authorisation statements for the type; the list itself names no issuer. |
+
+#### DID log
+
+| | |
+|---|---|
+| Definition | The JSON Lines file of a did:webvh or did:tdw DID that records each version of the DID with its time, parameters (among them `deactivated`) and DID document, published in the swiyu Base Registry. |
+| Source | did:webvh 1.0, «The DID Log File»; did:tdw 0.3, «The DID Log File». |
+| Machine-readable names kept | Member `log` of `swiyu/<id>.json`; fields `versions`, `deactivated`, `created`, `updated`, `structure`. |
+| Notes | (a) The radar reads the log only for DIDs named in the Trust Registry, does not verify entry hashes or proofs, and records a failed request as «unknown», never as deactivated (data contract SV-6). (b) Base Registry: the registry of the FOITT that holds DIDs with their DID documents and the status lists; it holds no names or roles (pipeline docs/research/RES-SWIYU-SOURCES.md section 2.2). |
+
 #### E-ID
 
 | | |
@@ -1069,3 +1133,4 @@ The following deviations of existing artefacts from the decided terms were found
 | 1.4.0 | 14.12.2026 | Decisions of 14.12.2026 on AQ-156, AQ-157 and AQ-162 (issue #197): terms «identity building block», «identity and access management», «E-ID» (sections 3.5, 3.7), «switch costs» and «legally valid and enforceable» (new section 3.8) added; entries «identity», «authentication» and «swiyu» supplemented (notes, deprecated synonyms; definitions unchanged); sources BGEID, ZertES, OR, RFC 7643, RFC 7644, OASIS SAML 2.0 Core and OpenID Connect Core 1.0 added (sections 1, 2); ZertES expansion corrected; abbreviations fedpol, OIDC, OR, SAML, SCIM added; conflict C-10 resolved, C-19 to C-21 recorded; OT-07 note; outstanding items 6 to 9. | normative (addition) |
 | 1.4.1 | 14.12.2026 | Entry «publication gate»: definition and notes follow the amendment of ADR-020 (section 10, data-only branch `published`, issue #170); the condition itself is unchanged. | clarification |
 | 1.5.0 | 15.12.2026 | Entry «deployment status»: status **unreachable** added and the definition of **ct_only** stated by the TCP connection; machine-readable names and notes (d) to (f) added (ADR-043; data contract 2.19.0). | normative (addition) |
+| 1.6.0 | 17.12.2026 | Terms «trust statement (swiyu)», «statement validity», «status list», «non-compliance trust list», «protected issuance trust list» and «DID log» added (section 3.7); sources RFC 7519, Trust Protocol 2.0, Swiss Profile VC 1.0, draft-ietf-oauth-status-list-20, did:webvh 1.0 and did:tdw 0.3 added (section 2); data contract 2.21.0, decision of Daniel Saeuberli, 17.12.2026. | normative (addition) |

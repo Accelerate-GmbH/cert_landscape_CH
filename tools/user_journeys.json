@@ -2157,6 +2157,89 @@
     }
    ],
    "persona": "gemeinde"
+  },
+  {
+   "id": "SY1",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "private REQ-F-078",
+    "private #408"
+   ],
+   "story": "On the swiyu service page I want to see which participants the Trust Registry flags as non-compliant, which statements are valid, and which credential types are protected, with the note that signatures are not verified.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu?env=production"
+    },
+    {
+     "expect": "[data-swiyu-flagged]"
+    },
+    {
+     "outcome": "[data-swiyu-flagged] [data-swiyu-flag]",
+     "match": "als nicht konform gemeldet"
+    },
+    {
+     "outcome": "[data-swiyu-unverified]",
+     "match": "ungeprüft"
+    },
+    {
+     "outcome": "[data-regenv='production'] [data-swiyu-counts]",
+     "match": "Identity Trust Statements: \\d+ gültig von \\d+"
+    },
+    {
+     "outcome": "[data-regenv='production'] [data-swiyu-nc-actor]"
+    },
+    {
+     "outcome": "[data-regenv='production'] [data-swiyu-pi-type]",
+     "match": "urn:vct:"
+    }
+   ],
+   "persona": "privat"
+  },
+  {
+   "id": "SY2",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "private REQ-F-080",
+    "private REQ-F-079",
+    "private #408"
+   ],
+   "story": "From the swiyu register I want to open the page of a DID and see all its statements with their validity and the state of its DID log in the Base Registry.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu?env=production"
+    },
+    {
+     "click": "[data-swiyu-flagged] a[data-swiyu-did]"
+    },
+    {
+     "expect": "[data-swiyu-did-view]"
+    },
+    {
+     "outcome": "[data-swiyu-did-value]",
+     "match": "^did:webvh:"
+    },
+    {
+     "outcome": "[data-swiyu-flags]",
+     "match": "als nicht konform gemeldet"
+    },
+    {
+     "outcome": "[data-swiyu-valid]",
+     "match": "Identity Trust Statements"
+    },
+    {
+     "outcome": "[data-swiyu-log-status='read']",
+     "match": "Versionen"
+    },
+    {
+     "outcome": "[data-swiyu-did-view] [data-swiyu-unverified]",
+     "match": "ungeprüft"
+    }
+   ],
+   "persona": "privat"
   }
  ]
 }

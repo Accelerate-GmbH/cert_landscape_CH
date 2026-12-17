@@ -10,6 +10,7 @@ import { esc, fmt, light, dot, cc, uidName, uidRef } from "../ui.js";
 let UIDS = new Set();
 import { provisionRows, statusWord, lawText } from "./gov.js";
 import { usersMap, swiyuExtra } from "./usermap.js";
+import { didHref, flagBadge, countsLine, otherList, trustLists, fetchedNote } from "./swiyu.js";
 
 const REST = ["sov.ca", "sov.dns", "sov.hosting", "sov.registrar"];
 const date = (d) => (d || "").split("-").reverse().map(Number).join(".");
@@ -128,12 +129,13 @@ export function swiyuRegister(r, only, opts = {}) {
       const roles = p ? (p.roles || []).map((x) => t("role_" + x)).join(", ") : t("role_verifier");
       // several scopes can carry the same purpose name: each name once
       const purposes = v ? [...new Set(v.purposes.map(pname))].join(", ") : "";
-      return `<tr>${cell(name.toLowerCase(), p ? uidName(p.uid, p.name, UIDS) : `<span class="muted">${esc(name)}</span>`)}
+      // a participant flagged in the valid non-compliance trust list carries the flag next to its name (SV-5)
+      return `<tr${p && (p.flags || []).length ? " data-swiyu-flagged" : ""}>${cell(name.toLowerCase(), `${p ? uidName(p.uid, p.name, UIDS) : `<span class="muted">${esc(name)}</span>`}${p ? flagBadge(p.flags) : ""}`)}
         ${cell(roles, `${esc(roles)}${p && (p.issues || []).length ? `<div class="muted small">${esc(p.issues.join(", "))}</div>` : ""}`)}
         ${cell(p && p.uid, p && p.uid ? uidRef(p.uid, UIDS) : "–")}
         ${cell(p && p.state_actor ? 1 : 0, p && p.state_actor ? esc(t("yes")) : "")}
         ${cell(p ? p.services[0].since : "", p ? esc(date(p.services[0].since)) : "–")}
-        ${cell(p ? p.did : v.did, `<span title="${esc(p ? p.did : v.did)}">…${esc(didEnd(p ? p.did : v.did))}</span>`, "mono small")}
+        ${cell(p ? p.did : v.did, `<a href="${esc(didHref(p ? p.did : v.did, env))}" title="${esc(p ? p.did : v.did)}" data-swiyu-did>…${esc(didEnd(p ? p.did : v.did))}</a>`, "mono small")}
         ${cell(p ? 1 : 0, p ? `<a href="${esc(p.src)}" rel="noopener">${esc(t("reg_swiyu_statement"))}</a>` : "–")}
         ${cell(purposes.toLowerCase(), esc(purposes))}
         ${cell(v ? v.statements : 0, v ? `<a href="${esc(v.src)}" rel="noopener" title="${esc(t("reg_swiyu_n", { n: v.statements }))}">${v.statements}</a>` : "")}</tr>`;
@@ -143,10 +145,11 @@ export function swiyuRegister(r, only, opts = {}) {
     return `<div data-regenv="${esc(env)}"${opts.tabs && env !== opts.tabs ? " hidden" : ""}>${opts.tabs ? "" : `<h3>${esc(t("env_" + env))}</h3>`}
       <p>${esc(t("reg_swiyu_counts", { n: e.participants, u: e.unnamed }))} · ${esc(t("reg_swiyu_vcount", { n: (e.verifiers || []).length }))} · <a href="${esc(e.api)}" rel="noopener">API</a></p>
       <p><input type="search" class="regq" data-regq placeholder="${esc(t("reg_search"))}" aria-label="${esc(t("reg_search"))}"> <span class="muted small" data-regn>${rows.length}</span></p>
-      <div class="tblwrap"><table class="cnt reg" data-regtable>${head}<tbody>${body}</tbody></table></div></div>`;
+      <div class="tblwrap"><table class="cnt reg" data-regtable>${head}<tbody>${body}</tbody></table></div>
+      ${e.statements ? `<p class="small">${esc(t("swy_counts_h"))}</p>${countsLine(e.statements)}${otherList(e, env)}${trustLists(e, env)}` : ""}</div>`;
   }).join("");
   const tabs = opts.tabs && !opts.noTabs ? `<div class="tabs">${Object.keys(r.envs || {}).map((env) => `<a class="tab${env === opts.tabs ? " on" : ""}" href="#" data-regtab="${esc(env)}">${esc(t("env_" + env))}</a>`).join("")}</div>` : "";
-  return `<section><h2>${esc(t("reg_title_swiyu"))}</h2><p>${esc(t("reg_intro_swiyu"))}</p>${tabs}${envs}
+  return `<section><h2>${esc(t("reg_title_swiyu"))}</h2><p>${esc(t("reg_intro_swiyu"))}</p>${r.fetched_at ? `<p class="small">${esc(t("swy_valid_note"))}</p>${fetchedNote(r.fetched_at, r.checked)}` : ""}${tabs}${envs}
     <p class="muted small">${esc(t("reg_fetched", { c: date(r.checked) }))} · ${esc(t("sources"))}: <a href="${esc(r.source.url)}" rel="noopener">${esc(r.source.title)}</a></p></section>`;
 }
 

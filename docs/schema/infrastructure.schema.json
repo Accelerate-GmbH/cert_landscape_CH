@@ -909,6 +909,44 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "flags": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "flagged_at": {
+                                  "anyOf": [
+                                    {
+                                      "$ref": "common.schema.json#/$defs/dateTime"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "reason": {
+                                  "$ref": "common.schema.json#/$defs/langText"
+                                }
+                              },
+                              "required": [
+                                "flagged_at",
+                                "reason"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "swiyu (since 2.21.0): entries of the valid non-compliance trust list naming the DID (SV-5)."
+                          },
+                          "expires": {
+                            "anyOf": [
+                              {
+                                "$ref": "common.schema.json#/$defs/date"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "swiyu (since 2.21.0): `exp` of the identity trust statement as a UTC date."
                           }
                         },
                         "required": [
@@ -1011,6 +1049,551 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "statements": {
+                            "type": "object",
+                            "properties": {
+                              "identity": {
+                                "type": "object",
+                                "properties": {
+                                  "total": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "valid": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "not_yet_valid": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "expired": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "malformed": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "revoked": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "suspended": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "status_unknown": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "total",
+                                  "valid",
+                                  "not_yet_valid",
+                                  "expired",
+                                  "malformed",
+                                  "revoked",
+                                  "suspended",
+                                  "status_unknown"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "verification": {
+                                "type": "object",
+                                "properties": {
+                                  "total": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "valid": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "not_yet_valid": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "expired": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "malformed": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "revoked": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "suspended": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "status_unknown": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "total",
+                                  "valid",
+                                  "not_yet_valid",
+                                  "expired",
+                                  "malformed",
+                                  "revoked",
+                                  "suspended",
+                                  "status_unknown"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "issuance_auth": {
+                                "type": "object",
+                                "properties": {
+                                  "total": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "valid": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "not_yet_valid": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "expired": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "malformed": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "revoked": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "suspended": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "status_unknown": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "total",
+                                  "valid",
+                                  "not_yet_valid",
+                                  "expired",
+                                  "malformed",
+                                  "revoked",
+                                  "suspended",
+                                  "status_unknown"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "verification_auth": {
+                                "type": "object",
+                                "properties": {
+                                  "total": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "valid": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "not_yet_valid": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "expired": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "malformed": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "revoked": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "suspended": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "status_unknown": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": [
+                                  "total",
+                                  "valid",
+                                  "not_yet_valid",
+                                  "expired",
+                                  "malformed",
+                                  "revoked",
+                                  "suspended",
+                                  "status_unknown"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "identity",
+                              "verification",
+                              "issuance_auth",
+                              "verification_auth"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "other": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "did": {
+                                  "$ref": "common.schema.json#/$defs/did"
+                                },
+                                "validity": {
+                                  "enum": [
+                                    "valid",
+                                    "not_yet_valid",
+                                    "expired",
+                                    "malformed",
+                                    "revoked",
+                                    "suspended",
+                                    "status_unknown"
+                                  ],
+                                  "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+                                },
+                                "issued": {
+                                  "anyOf": [
+                                    {
+                                      "$ref": "common.schema.json#/$defs/date"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "expires": {
+                                  "anyOf": [
+                                    {
+                                      "$ref": "common.schema.json#/$defs/date"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "statements": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "src": {
+                                  "type": "string",
+                                  "pattern": "^https://"
+                                }
+                              },
+                              "required": [
+                                "did",
+                                "validity",
+                                "issued",
+                                "expires",
+                                "statements",
+                                "src"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "non_compliance": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "description": "Non-compliance trust list statement (SV-5).",
+                                "properties": {
+                                  "jti": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "issued_at": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "common.schema.json#/$defs/dateTime"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "valid_from": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "common.schema.json#/$defs/dateTime"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "expires_at": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "common.schema.json#/$defs/dateTime"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "validity": {
+                                    "enum": [
+                                      "valid",
+                                      "not_yet_valid",
+                                      "expired",
+                                      "malformed",
+                                      "revoked",
+                                      "suspended",
+                                      "status_unknown"
+                                    ],
+                                    "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+                                  },
+                                  "reason": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "src": {
+                                    "type": "string",
+                                    "pattern": "^https://"
+                                  },
+                                  "actors": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "did": {
+                                          "$ref": "common.schema.json#/$defs/did"
+                                        },
+                                        "name": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "flagged_at": {
+                                          "anyOf": [
+                                            {
+                                              "$ref": "common.schema.json#/$defs/dateTime"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "reason": {
+                                          "$ref": "common.schema.json#/$defs/langText"
+                                        }
+                                      },
+                                      "required": [
+                                        "did",
+                                        "name",
+                                        "flagged_at",
+                                        "reason"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "jti",
+                                  "issued_at",
+                                  "valid_from",
+                                  "expires_at",
+                                  "validity",
+                                  "reason",
+                                  "src",
+                                  "actors"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "protected_issuance": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "description": "Protected issuance trust list statement (SV-5).",
+                                "properties": {
+                                  "jti": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "issued_at": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "common.schema.json#/$defs/dateTime"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "valid_from": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "common.schema.json#/$defs/dateTime"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "expires_at": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "common.schema.json#/$defs/dateTime"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "validity": {
+                                    "enum": [
+                                      "valid",
+                                      "not_yet_valid",
+                                      "expired",
+                                      "malformed",
+                                      "revoked",
+                                      "suspended",
+                                      "status_unknown"
+                                    ],
+                                    "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+                                  },
+                                  "reason": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "src": {
+                                    "type": "string",
+                                    "pattern": "^https://"
+                                  },
+                                  "types": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "vct": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        },
+                                        "name": {
+                                          "anyOf": [
+                                            {
+                                              "$ref": "common.schema.json#/$defs/langText"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "issuers": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "did": {
+                                                "$ref": "common.schema.json#/$defs/did"
+                                              },
+                                              "name": {
+                                                "anyOf": [
+                                                  {
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "did",
+                                              "name"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "vct",
+                                        "name",
+                                        "issuers"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "jti",
+                                  "issued_at",
+                                  "valid_from",
+                                  "expires_at",
+                                  "validity",
+                                  "reason",
+                                  "src",
+                                  "types"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "dids": {
+                            "type": "integer",
+                            "minimum": 0
                           }
                         },
                         "required": [
@@ -1100,6 +1683,10 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "fetched_at": {
+                      "$ref": "common.schema.json#/$defs/dateTime",
+                      "description": "swiyu (since 2.21.0): time of fetching, the time at which validity was evaluated (SV-2)."
                     }
                   },
                   "required": [
@@ -1452,6 +2039,44 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "flags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "flagged_at": {
+                            "anyOf": [
+                              {
+                                "$ref": "common.schema.json#/$defs/dateTime"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reason": {
+                            "$ref": "common.schema.json#/$defs/langText"
+                          }
+                        },
+                        "required": [
+                          "flagged_at",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "swiyu (since 2.21.0): entries of the valid non-compliance trust list naming the DID (SV-5)."
+                    },
+                    "expires": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "swiyu (since 2.21.0): `exp` of the identity trust statement as a UTC date."
                     }
                   },
                   "required": [
@@ -1554,6 +2179,551 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "statements": {
+                      "type": "object",
+                      "properties": {
+                        "identity": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "valid": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "not_yet_valid": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "expired": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "malformed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "revoked": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "suspended": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "status_unknown": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "valid",
+                            "not_yet_valid",
+                            "expired",
+                            "malformed",
+                            "revoked",
+                            "suspended",
+                            "status_unknown"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "verification": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "valid": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "not_yet_valid": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "expired": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "malformed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "revoked": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "suspended": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "status_unknown": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "valid",
+                            "not_yet_valid",
+                            "expired",
+                            "malformed",
+                            "revoked",
+                            "suspended",
+                            "status_unknown"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "issuance_auth": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "valid": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "not_yet_valid": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "expired": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "malformed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "revoked": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "suspended": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "status_unknown": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "valid",
+                            "not_yet_valid",
+                            "expired",
+                            "malformed",
+                            "revoked",
+                            "suspended",
+                            "status_unknown"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "verification_auth": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "valid": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "not_yet_valid": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "expired": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "malformed": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "revoked": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "suspended": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "status_unknown": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "valid",
+                            "not_yet_valid",
+                            "expired",
+                            "malformed",
+                            "revoked",
+                            "suspended",
+                            "status_unknown"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "identity",
+                        "verification",
+                        "issuance_auth",
+                        "verification_auth"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "other": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "did": {
+                            "$ref": "common.schema.json#/$defs/did"
+                          },
+                          "validity": {
+                            "enum": [
+                              "valid",
+                              "not_yet_valid",
+                              "expired",
+                              "malformed",
+                              "revoked",
+                              "suspended",
+                              "status_unknown"
+                            ],
+                            "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+                          },
+                          "issued": {
+                            "anyOf": [
+                              {
+                                "$ref": "common.schema.json#/$defs/date"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "expires": {
+                            "anyOf": [
+                              {
+                                "$ref": "common.schema.json#/$defs/date"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "statements": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "src": {
+                            "type": "string",
+                            "pattern": "^https://"
+                          }
+                        },
+                        "required": [
+                          "did",
+                          "validity",
+                          "issued",
+                          "expires",
+                          "statements",
+                          "src"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "non_compliance": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "description": "Non-compliance trust list statement (SV-5).",
+                          "properties": {
+                            "jti": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "issued_at": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/dateTime"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "valid_from": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/dateTime"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "expires_at": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/dateTime"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "validity": {
+                              "enum": [
+                                "valid",
+                                "not_yet_valid",
+                                "expired",
+                                "malformed",
+                                "revoked",
+                                "suspended",
+                                "status_unknown"
+                              ],
+                              "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+                            },
+                            "reason": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "src": {
+                              "type": "string",
+                              "pattern": "^https://"
+                            },
+                            "actors": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "did": {
+                                    "$ref": "common.schema.json#/$defs/did"
+                                  },
+                                  "name": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "flagged_at": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "common.schema.json#/$defs/dateTime"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "reason": {
+                                    "$ref": "common.schema.json#/$defs/langText"
+                                  }
+                                },
+                                "required": [
+                                  "did",
+                                  "name",
+                                  "flagged_at",
+                                  "reason"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "jti",
+                            "issued_at",
+                            "valid_from",
+                            "expires_at",
+                            "validity",
+                            "reason",
+                            "src",
+                            "actors"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "protected_issuance": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "description": "Protected issuance trust list statement (SV-5).",
+                          "properties": {
+                            "jti": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "issued_at": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/dateTime"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "valid_from": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/dateTime"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "expires_at": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/dateTime"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "validity": {
+                              "enum": [
+                                "valid",
+                                "not_yet_valid",
+                                "expired",
+                                "malformed",
+                                "revoked",
+                                "suspended",
+                                "status_unknown"
+                              ],
+                              "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+                            },
+                            "reason": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "src": {
+                              "type": "string",
+                              "pattern": "^https://"
+                            },
+                            "types": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "vct": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "name": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "common.schema.json#/$defs/langText"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "issuers": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "did": {
+                                          "$ref": "common.schema.json#/$defs/did"
+                                        },
+                                        "name": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "did",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "vct",
+                                  "name",
+                                  "issuers"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "jti",
+                            "issued_at",
+                            "valid_from",
+                            "expires_at",
+                            "validity",
+                            "reason",
+                            "src",
+                            "types"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "dids": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -1643,6 +2813,10 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "fetched_at": {
+                "$ref": "common.schema.json#/$defs/dateTime",
+                "description": "swiyu (since 2.21.0): time of fetching, the time at which validity was evaluated (SV-2)."
               }
             },
             "required": [

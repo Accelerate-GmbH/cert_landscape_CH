@@ -50,6 +50,9 @@ export const provider = (id) => get(`providers/${encodeURIComponent(id)}.json`);
 export const entity = (key) => get(`entities/${key.replace(":", "-")}.json`);
 export const history = (key) => get(`history/${key.replace(":", "-")}.json`);
 export const evidence = (key) => get(`evidence/${key.replace(":", "-")}.json`);
+// swiyu: index of the detail files of the DIDs and one detail file (docs/DATA_CONTRACT.md 2.21.0, ID-23)
+export const swiyuDids = () => get("swiyu_dids.json");
+export const swiyuDid = (path) => (/^swiyu\/[0-9a-f]{32}\.json$/.test(path || "") ? get(path) : Promise.reject(new Error("no detail file")));
 // hostname history of an entity (docs/DATA_CONTRACT.md 2.13.0, entry cthistory/<level>-<id>.json): the path
 // named by the entity's member ct_history, loaded only when the history is opened
 export const cthistory = (path) => (/^cthistory\/[^/]+\.json$/.test(path || "") ? get(path) : Promise.reject(new Error("no history")));

@@ -6,6 +6,7 @@ import * as compare from "./views/compare.js";
 import * as deps from "./views/deps.js";
 import * as infra from "./views/infra.js";
 import * as service from "./views/service.js";
+import * as swiyudid from "./views/swiyudid.js";
 import * as uidpage from "./views/uid.js";
 import * as basics from "./views/basics.js";
 import * as gov from "./views/gov.js";
@@ -45,6 +46,8 @@ function parse() {
   if (parts[0] === "abhaengigkeiten") return { name: "deps", params };
   if (parts[0] === "anbieter" && parts[1]) return { name: "deps", sub: "anbieter", params: { ...params, id: decodeURIComponent(parts[1]) } };
   if (parts[0] === "uid" && parts[1]) return { name: "start", sub: "uid", params: { ...params, uid: decodeURIComponent(parts[1]) } };
+  // a DID of the swiyu Trust Registry under the swiyu service page (docs/DATA_CONTRACT.md 2.21.0)
+  if (parts[0] === "dienst" && parts[1] === "swiyu" && parts[2] === "did" && parts[3]) return { name: "start", sub: "swiyudid", params: { ...params, did: decodeURIComponent(parts[3]) } };
   if (parts[0] === "dienst" && parts[1]) return { name: "start", sub: "dienst", params: { ...params, id: decodeURIComponent(parts[1]) } };
   if (parts[0] === "anbieter") return { name: "deps", params };
   if (parts[0] === "vergleich") return { name: "compare", params: { ...params, key: parts[1] ? decodeURIComponent(parts[1]) : undefined } };
@@ -88,6 +91,7 @@ async function route(nav) {
     else if (r.name === "gov") target = await gov.render(view, r.params);
     else if (r.sub === "infra") target = await infra.render(view, r.params, roleSel.value);
     else if (r.sub === "uid") target = await uidpage.render(view, r.params);
+    else if (r.sub === "swiyudid") target = await swiyudid.render(view, r.params);
     else if (r.sub === "dienst" || r.sub === "anbieter") target = await service.render(view, r.params, r.sub);
     else if (r.name === "deps") target = await deps.renderList(view, r.params);
     else if (r.name === "compare") target = await compare.render(view, r.params, roleSel.value);

@@ -93,6 +93,9 @@ a.block:hover, a.block:focus { border-color: var(--accent); }
 .badge { font-size: 11px; padding: 1px 6px; border-radius: 9px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; font-weight: 400; }
 .badge.ok { border-color: var(--text-2); color: var(--text-2); }
 .badge.wait { border-style: dashed; }
+.badge.warn { border-color: var(--bad); color: var(--text); }
+.swy-list { margin: 14px 0; }
+.swy-list h3, .swy-did h3 { margin: 10px 0 4px; }
 .model.gov-on .block { opacity: .35; transition: opacity .15s; }
 .model.gov-on .block.hit { opacity: 1; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .chips { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
