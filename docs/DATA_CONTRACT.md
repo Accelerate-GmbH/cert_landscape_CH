@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.19.0)
+# Public data for the web app (schema 2, version 2.20.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -501,7 +501,45 @@ results, CSV and Excel exports stay in the pipeline repository.
   `envs` gives per environment `api`, `participants` (all), `unnamed`
   (entries without a name) and `verifiers` `[{"did", "name" (null when not
   published), "statements", "purposes": [{"scope", "name", "description"}],
-  "src"}]` with names and descriptions per language `de`, `fr`, `rm`, `en`),
+  "src"}]` with names and descriptions per language `de`, `fr`, `rm`, `en`;
+  since 2.20.0 the register also carries `history`, the count history of the
+  registry: `[{"date", "envs": {env: {"identity", "verification",
+  "issuance_auth", "verification_auth", "non_compliance",
+  "protected_issuance", "participants", "verifiers", "issuers"}}}]`, oldest
+  first, one point per `date`, both environments in every point, every member
+  an integer ≥ 0. `identity`, `verification`, `issuance_auth` and
+  `verification_auth` are the numbers of identity trust statements,
+  verification query public statements, protected issuance authorisation
+  trust statements and protected verification authorisation trust statements
+  returned by the list endpoints `/api/v2/<kind>/` of the environment with
+  their default `filterActive=true`, i.e. the statements the registry deems
+  active (Trust Protocol 2.0, draft, last edited 2026-12-15, section «Trust
+  Registry»,
+  https://swiyu-admin-ch.github.io/specifications/trust-protocol-v2-0/#retrieving-identity-trust-statements
+  and the three following subsections; the producer does not verify whether
+  a statement is active); `non_compliance` is the number of entries of
+  `non_compliant_actors` of the Non-Compliance Trust List Statement read from
+  `/api/v2/non-compliance-trust-list`, and `protected_issuance` the number of
+  entries of `vct_values` of the Protected Issuance Trust List Statement read
+  from `/api/v2/protected-issuance-trust-list` (same specification, sections
+  «Non-Compliance Trust List Statement (ncTLS)» and «Protected Issuance Trust
+  List Statement (piTLS)»; the entries themselves are not published);
+  `participants`, `verifiers` and `issuers` are, for the same read,
+  `envs.*.participants`, the number of members of `envs.*.verifiers` and the
+  number of participants with at least one credential type in `issues`. A
+  point states the counts first read on `date`; every later successful read
+  up to the read that produced the next point gave the same counts. A point
+  is recorded only when the counts differ from those of the previous point;
+  of two reads on one date the later one is kept. Days without a successful
+  read (failed read, no run) are not marked. The history holds counts only:
+  no name, DID or other value of an entry (pipeline docs/adr/ADR-006.md
+  R-OOR-4). It is `[]` until the first read after 17.12.2026. The pipeline
+  reads the registry daily (workflow «swiyu Trust Registry daily») and with
+  every snapshot; register `checked` is the date of the read whose data are
+  published, which is the later of the last read that changed the registry
+  data (any member other than the date of the read) and the last snapshot; a
+  daily read that finds only the date changed is not published (decision of
+  Daniel Saeuberli, 17.12.2026)),
   `{"kind", "source", "rules",
   "issued", "sequence", "next_update", "providers": [{"name", "uid",
   "trade_names", "services": [{"name", "kind", "for", "since"}], "withdrawn"}]}`;
@@ -1667,7 +1705,7 @@ since 2.17.0); `providers.json` and `providers/<id>.json`: `counts.*.*`,
 `summary.*`, `tiles[].n` and the numbers of `tiles[].detail` (`cantons.*`,
 `message_types`, `counts.*`, `publishers[].n`, `domains[][1]`, `oor`),
 `envs.*.participants`, `envs.*.unnamed`, `verifiers[].statements`, register
-`providers[].withdrawn`.
+`providers[].withdrawn`, register `history[].envs.*.*` (since 2.20.0).
 
 A number field not listed in this section is a contract violation; a new
 number field shall be added here with its class.
@@ -1691,7 +1729,7 @@ classes below. A date of class C or L shall not be read as an instant.
 | Class | Meaning | Fields |
 | --- | --- | --- |
 | I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0) |
-| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0) |
+| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0) |
 | L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
 
@@ -2020,3 +2058,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-14 | «Files» (`manifest.json` new; `meta.json` `manifest`); «Provenance manifest» (new, MF-1 to MF-7); SER-1; «Numbers» NUM-3; DT-2; «Identifiers» ID-20, ID-22 (new); «Closed enumerations» | Provenance manifest (decision of Daniel Saeuberli, 14.12.2026, option A; BL-045, issue #165; pipeline docs/adr/ADR-042.md): `manifest.json` lists path, SHA-256 and size of every published file except itself and `meta.json`, with run identifier, source commit, versions and build time; `meta.json` member `manifest` `{"path", "sha256"}`; closed value `algorithm` `sha-256`; verification procedure of a consumer (MF-7). Informative: member order of `counts_all` and group `counts` in `providers.json` and `providers/<id>.json` fixed to the order of the levels (MF-6). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.17.0 |
 | 2026-12-15 | «Closed enumerations» (`no_data`) | New value `no_served_host` for an entity whose hosts are in use and rated but of which none served a certificate to the live probe (`posture.resources` `0`, `posture.not_counted` greater than `0`; rating rules 0.2.0, pipeline docs/adr/ADR-040.md). Such entities carried `not_assessed` from 2.14.0 to 2.17.0, which states that no check could be made; DNS, registry and network checks were made (decision of Daniel Saeuberli, 15.12.2026; pipeline docs/research/RES-NO-SERVED-HOST.md). `not_assessed` keeps its meaning for the remaining cases. A consumer that accepts only the values up to 2.17.0 sees a value outside the enumeration (contract violation, section «Closed enumerations»); the frontend of the public repository is updated together with this version | normative (addition to a closed enumeration) | 2.18.0 |
 | 2026-12-15 | `evidence` (`deployment`, `observations`, `cert.served`); `entities` (`posture.not_counted`, `hosts[].deployment`, `shared_web`); «Closed enumerations» (`no_data`, `deployment`, `observations[].error_class`); «Numbers»; «Dates and times» | Decisions of Daniel Saeuberli, 15.12.2026 (pipeline docs/adr/ADR-043.md; docs/research/RES-NO-SERVED-HOST.md O-3, O-5, O-6): deployment status `unreachable` (no TCP connection to any address after all attempts) split from `ct_only`, whose definition («connected») the producer did not implement (it set `ct_only` after every failed attempt); `posture.not_counted.unreachable`; `no_data` values `probe_unreachable` (every rated host `unreachable`) and `shared_web` (website under the canton's domain); entity member `shared_web` with source and check date; observation members `connected`, `attempts`, `error_class`; `observations` described as one entry per attempted address, as produced since 2.14.0. Rating values are unchanged: `unreachable` hosts are left out like `ct_only` hosts (rating rules 0.3.0 unchanged). A consumer that accepts only the values up to 2.18.0 sees values outside the enumerations (contract violation); the frontend of the public repository is updated together with this version | normative (addition to closed enumerations; new members; clarification of `observations`) | 2.19.0 |
+| 2026-12-17 | `infrastructure.json`, register `swiyu`; «Numbers» NUM-3; «Dates and times» DT-2 | Register member `history`: count history of the swiyu Trust Registry per environment (statements per kind that the registry returns as active, entries of the Non-Compliance and Protected Issuance Trust Lists, participants, verifiers, issuers), one point per date on which the counts changed, counts only (decision of Daniel Saeuberli, 17.12.2026). Register `checked` of kind `swiyu` stated as the date of the read whose data are published, since a daily read publishes only a changed content (pipeline workflow «swiyu Trust Registry daily»). A consumer that accepts only the members up to 2.19.0 ignores `history` (unknown members are ignored, pipeline docs/adr/ADR-024.md) | normative (addition); clarification of `checked` | 2.20.0 |
