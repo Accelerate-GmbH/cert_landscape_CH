@@ -699,7 +699,7 @@ export default {
   role: "Rôle",
   role_lay: "Décision et public",
   role_tech: "Informatique et spécialistes",
-  draft: "Projet v2",
+  draft: "Bêta",
   footer_data: "Données",
   footer_old: "carte actuelle",
   footer_terms: "Utilisation : CC BY 4.0",
