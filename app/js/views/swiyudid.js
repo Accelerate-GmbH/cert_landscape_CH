@@ -7,6 +7,7 @@ import * as data from "../data.js";
 import { t } from "../text.js";
 import { esc, uidRef } from "../ui.js";
 import { KINDS, CLASSES, stamp, pick, vBadge, fetchedNote } from "./swiyu.js";
+import { xHref } from "./swiyuexp.js";
 
 // content of a statement by kind
 function content(r, purposes) {
@@ -25,13 +26,14 @@ function content(r, purposes) {
 
 const head = () => `<thead><tr>${["swy_col_kind", "swy_col_content", "swy_col_issued", "swy_col_from", "swy_col_until", "swy_col_validity"]
   .map((k) => `<th>${esc(t(k))}</th>`).join("")}</tr></thead>`;
-const row = (r, purposes) => `<tr data-validity-row="${esc(r.validity)}"><td>${esc(t("swy_kind_" + r.kind))}</td><td>${content(r, purposes)}</td>
+// each statement links to its row in the list of its kind (docs/DATA_CONTRACT.md 2.22.0, ID-24: addressed by jti)
+const row = (r, purposes, env) => `<tr data-validity-row="${esc(r.validity)}"><td>${esc(t("swy_kind_" + r.kind))}${r.jti ? `<div class="small"><a href="${esc(xHref("register", { env, list: r.kind, row: r.jti }))}" data-sx-stmt-link>${esc(t("sx_stmt_open"))} ›</a></div>` : ""}</td><td>${content(r, purposes)}</td>
   <td>${esc(stamp(r.issued_at))}</td><td>${esc(stamp(r.valid_from))}</td><td>${esc(stamp(r.expires_at))}</td>
   <td>${vBadge(r.validity)}${r.reason ? `<div class="muted small mono">${esc(r.reason)}</div>` : ""}</td></tr>`;
 
 // statements of one class group: identity and authorisations row by row; verification query
 // statements grouped by scope (one verifier can hold more than a thousand), each group unfolding to its rows
-function table(rows, purposes, attr) {
+function table(rows, purposes, attr, env) {
   if (!rows.length) return "";
   const single = rows.filter((r) => r.kind !== "verification");
   const byScope = new Map();
@@ -44,7 +46,7 @@ function table(rows, purposes, attr) {
       · ${esc(t("swy_scope_n", { n: rs.length, a: stamp(first), b: stamp(last) }))}</summary>${p && pick(p.description) ? `<p class="small">${esc(pick(p.description))}</p>` : ""}
       <div class="tblwrap" data-rows></div></details>`;
   }).join("");
-  return `<div ${attr}>${single.length ? `<div class="tblwrap"><table class="cnt">${head()}<tbody>${single.map((r) => row(r, purposes)).join("")}</tbody></table></div>` : ""}${groups}</div>`;
+  return `<div ${attr}>${single.length ? `<div class="tblwrap"><table class="cnt">${head()}<tbody>${single.map((r) => row(r, purposes, env)).join("")}</tbody></table></div>` : ""}${groups}</div>`;
 }
 
 // the DID log of the Base Registry (SV-6): read, unknown (never a deactivation), not read
@@ -79,9 +81,9 @@ function envView(e, env) {
     ${flags ? `<h3>${esc(t("swy_flags_h"))}</h3><ul data-swiyu-flags>${flags}</ul>` : ""}
     ${pis ? `<h3>${esc(t("swy_pi_h"))}</h3><ul data-swiyu-did-pi>${pis}</ul>` : ""}
     <h3>${esc(t("swy_did_statements"))}</h3><p class="small">${esc(t("swy_did_counts", { n: rows.length }))}${counts ? ": " + counts : ""}</p>
-    ${valid.length ? `<h3>${esc(t("swy_did_valid_h", { n: valid.length }))}</h3>${table(valid, e.purposes, "data-swiyu-valid")}` : `<p class="muted">${esc(t("swy_did_no_valid"))}</p>`}
+    ${valid.length ? `<h3>${esc(t("swy_did_valid_h", { n: valid.length }))}</h3>${table(valid, e.purposes, "data-swiyu-valid", env)}` : `<p class="muted">${esc(t("swy_did_no_valid"))}</p>`}
     ${other.length ? `<details data-swiyu-invalid${valid.length ? "" : " open"}><summary>${esc(t("swy_did_other_h", { n: other.length }))}</summary>
-      <p class="muted small">${esc(t("swy_did_other_d"))}</p>${table(other, e.purposes, "")}</details>` : ""}
+      <p class="muted small">${esc(t("swy_did_other_d"))}</p>${table(other, e.purposes, "", env)}</details>` : ""}
     <p class="small">${esc(t("swy_did_src"))}: ${KINDS.filter((k) => (e.src || {})[k]).map((k) => `<a href="${esc(e.src[k])}" rel="noopener">${esc(t("swy_kind_" + k))}</a>`).join(" · ")}</p>
     <h3>${esc(t("swy_log_title"))}</h3><p class="small">${esc(t("swy_log_intro"))}</p><div data-swiyu-log>${logView(e.log)}</div></div>`;
 }
@@ -103,7 +105,7 @@ export async function render(el, params) {
   el.innerHTML = `<section class="lead org" data-swiyu-did-view><nav class="crumbs" aria-label="${esc(t("crumbs_label"))}">${back} › <span aria-current="page">DID</span></nav>
       <div class="kind">${esc(t("swy_did_kind"))}</div><h1>${esc(named || t("swy_did_title_none"))}</h1>
       <p class="mono small" data-swiyu-did-value>${esc(doc.did)}</p>${envs.length === 1 ? `<p><span class="badge${first === "production" ? " ok" : " wait"}">${esc(t("env_" + first))}</span></p>` : ""}
-      ${fetchedNote(doc.fetched_at, doc.checked)}${tabs}</section>
+      ${fetchedNote(doc.fetched_at, doc.checked)}<p class="small"><a href="${esc(xHref("inspect", { did: doc.did }))}" data-sx-inspect-link>${esc(t("sx_inspect_this"))} ›</a></p>${tabs}</section>
     <section>${envs.map((x) => envView(doc.envs[x], x).replace('class="swy-did"', `class="swy-did"${x === first ? "" : " hidden"}`)).join("")}</section>`;
   // the tabs switch the environment
   el.querySelectorAll("[data-regtab]").forEach((a) => a.addEventListener("click", (ev) => {
@@ -122,7 +124,7 @@ export async function render(el, params) {
       const scopes = [...new Set((e.statements || []).filter((r) => r.kind === "verification" && (r.validity === "valid") === inValid).map((r) => r.scope || ""))];
       const scope = scopes[+d.dataset.swiyuScope];
       const rs = (e.statements || []).filter((r) => r.kind === "verification" && (r.scope || "") === scope && (r.validity === "valid") === inValid);
-      holder.innerHTML = `<table class="cnt">${head()}<tbody>${rs.map((r) => row(r, e.purposes)).join("")}</tbody></table>`;
+      holder.innerHTML = `<table class="cnt">${head()}<tbody>${rs.map((r) => row(r, e.purposes, x)).join("")}</tbody></table>`;
     }));
   });
   return null;

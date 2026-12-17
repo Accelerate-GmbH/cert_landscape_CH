@@ -52,6 +52,9 @@ export const history = (key) => get(`history/${key.replace(":", "-")}.json`);
 export const evidence = (key) => get(`evidence/${key.replace(":", "-")}.json`);
 // swiyu: index of the detail files of the DIDs and one detail file (docs/DATA_CONTRACT.md 2.21.0, ID-23)
 export const swiyuDids = () => get("swiyu_dids.json");
+// swiyu: one list of one environment (docs/DATA_CONTRACT.md 2.22.0, SX-1, ID-24)
+export const swiyuList = (env, list) => (/^(production|sandbox)$/.test(env || "") && /^(identity|verification|issuance_auth|verification_auth|non_compliance|protected_issuance)$/.test(list || "")
+  ? get(`swiyu_list/${env}-${list}.json`) : Promise.reject(new Error("no list file")));
 export const swiyuDid = (path) => (/^swiyu\/[0-9a-f]{32}\.json$/.test(path || "") ? get(path) : Promise.reject(new Error("no detail file")));
 // hostname history of an entity (docs/DATA_CONTRACT.md 2.13.0, entry cthistory/<level>-<id>.json): the path
 // named by the entity's member ct_history, loaded only when the history is opened

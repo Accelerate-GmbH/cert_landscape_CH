@@ -10,9 +10,10 @@ import * as data from "../data.js";
 import { LEVELS, LEVEL_MANY, BLOCKS, LAYERS, t, tx } from "../text.js";
 import { esc, fmt, light, dot, cc } from "../ui.js";
 import { FUNCS, fnInfo, fnDetail, hash, levelOf, pctText, fname } from "./deps.js";
-import { envBadge, posture, use, sourceLine, linkSwiyu, swiyuRegister, useUids, bindRegTabs, bindRegTables, blockService, legal, register, useSrc, postureSrc } from "./infra.js";
+import { envBadge, posture, use, sourceLine, linkSwiyu, useUids, bindRegTabs, blockService, legal, register, useSrc, postureSrc } from "./infra.js";
 import { usersMap, swiyuExtra } from "./usermap.js";
 import { usageView } from "./usage.js";
+import { summary as swiyuSummary } from "./swiyuexp.js";
 import * as evid from "./evidence.js";
 
 // the implementations of a service across blocks: id equal, or recognised through the provider key
@@ -131,7 +132,9 @@ export async function render(el, params, kind) {
   const provMap = p && !svcs.length ? await usersMap(params.fn && (p.entities || {})[params.fn] ? p.entities[params.fn] : Object.values(p.entities || {}).flat(), ix) : null;
   // swiyu: the participants of the Trust Registry in the environment of this service
   const swy = svcs.flatMap((s) => s.blocks.map((b) => [s, (inf.blocks[b] || {}).register])).find(([, r]) => r && r.kind === "swiyu");
-  const reg = swy && swy[0].environment ? swiyuRegister(swy[1], null, { tabs: envFirst || swy[0].environment, full: true, noTabs: true }) : "";
+  // the Trust Registry in short, per environment behind the same selector; its lists, the check of a DID, the history
+  // and the map are views of their own (#/dienst/swiyu/register …, swiyuexp.js)
+  const reg = swy && swy[0].environment ? swiyuSummary(swy[1]).replace(/data-regenv="(\w+)"( hidden)?/g, (_, e) => `data-regenv="${e}"${e === (envFirst || swy[0].environment) ? "" : " hidden"}`) : "";
   const cust = p ? customers(p, params, dir, meta, names, cfg, route, provMap) : null;
   // the country of a provider with its origin and sources (docs/DATA_CONTRACT.md, «Origin of country values», OC-1)
   const country = p && p.country ? `<p class="sub" data-prov-country>${esc(t("prov_country"))}: ${cc(p.country)}
@@ -157,7 +160,6 @@ export async function render(el, params, kind) {
     ${svcs.map((s) => register(s.register)).join("")}${svcs.length && cust ? cust.html : ""}${swyReg ? "" : reg}${[...new Set(svcs.flatMap((x) => x.blocks))].filter(own).map((b) => legal(gov, b)).join("")}`;
   [usage || svcMap, provMap].forEach((m) => m && m.bind(el));
   bindRegTabs(el);
-  bindRegTables(el);
   evid.wire(el, null);
   const sel = el.querySelector("[data-f=kt]");
   if (sel) sel.addEventListener("change", () => { location.hash = hash(route, { level: cust.level, kt: sel.value, fn: params.fn, org: params.org, to: "cust" }); });

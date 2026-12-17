@@ -67,14 +67,29 @@
   }
  },
  "ignore": {
-  "about": "Tokens that look like text keys but are data or technical terms shown on purpose: purpose scopes of the swiyu Trust Registry, the CT fallback marker and rating parameters on the methods page.",
+  "about": "Tokens that look like text keys but are data or technical terms shown on purpose: purpose scopes of the swiyu Trust Registry, the CT fallback marker and rating parameters on the methods page; JOSE header parameters and JWT claim names of swiyu statements shown in the parsed view of a statement (Trust Protocol 2.0 and the DCQL request of a verification query public statement, as observed on 17.12.2026).",
   "tokens": [
    "betaid_",
    "ct_stale",
    "min_scts",
    "min_orgs_per_sector",
    "critical_resource_weight",
-   "category_weights"
+   "category_weights",
+   "profile_version",
+   "entity_name",
+   "is_state_actor",
+   "registry_ids",
+   "status_list",
+   "can_issue",
+   "vct_name",
+   "vct_values",
+   "authorized_fields",
+   "non_compliant_actors",
+   "flagged_at",
+   "purpose_name",
+   "purpose_description",
+   "require_cryptographic_holder_binding",
+   "trusted_authorities"
   ]
  },
  "journeys": [
@@ -2165,34 +2180,46 @@
    ],
    "refs": [
     "private REQ-F-078",
-    "private #408"
+    "private #408",
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5"
    ],
-   "story": "On the swiyu service page I want to see which participants the Trust Registry flags as non-compliant, which statements are valid, and which credential types are protected, with the note that signatures are not verified.",
+   "story": "On the swiyu service page I want to see per environment how many statements of each list of the Trust Registry are valid, with the note that signatures are not verified, and open the list of participants flagged as non-compliant.",
    "steps": [
     {
      "go": "#/dienst/swiyu?env=production"
     },
     {
-     "expect": "[data-swiyu-flagged]"
+     "expect": "[data-sx-summary]"
     },
     {
-     "outcome": "[data-swiyu-flagged] [data-swiyu-flag]",
-     "match": "als nicht konform gemeldet"
+     "outcome": "[data-regenv='production'] [data-sx-sum='identity']",
+     "match": "Identität\\s+\\d+ gültig von \\d+"
     },
     {
-     "outcome": "[data-swiyu-unverified]",
+     "outcome": "[data-sx-summary] [data-swiyu-unverified]",
      "match": "ungeprüft"
     },
     {
-     "outcome": "[data-regenv='production'] [data-swiyu-counts]",
-     "match": "Identity Trust Statements: \\d+ gültig von \\d+"
+     "scroll": "[data-regenv='production'] [data-sx-sum='non_compliance'] a"
     },
     {
-     "outcome": "[data-regenv='production'] [data-swiyu-nc-actor]"
+     "click": "[data-regenv='production'] [data-sx-sum='non_compliance'] a"
     },
     {
-     "outcome": "[data-regenv='production'] [data-swiyu-pi-type]",
-     "match": "urn:vct:"
+     "route": "^#/dienst/swiyu/register\\?env=production&list=non_compliance$"
+    },
+    {
+     "inview": "[data-sx-register]"
+    },
+    {
+     "outcome": "[data-sx-nc-actor]",
+     "match": "DE"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
     }
    ],
    "persona": "privat"
@@ -2207,13 +2234,13 @@
     "private REQ-F-079",
     "private #408"
    ],
-   "story": "From the swiyu register I want to open the page of a DID and see all its statements with their validity and the state of its DID log in the Base Registry.",
+   "story": "From the Non-Compliance Trust List I want to open the page of a flagged DID and see all its statements with their validity and the state of its DID log in the Base Registry.",
    "steps": [
     {
-     "go": "#/dienst/swiyu?env=production"
+     "go": "#/dienst/swiyu/register?env=production&list=non_compliance"
     },
     {
-     "click": "[data-swiyu-flagged] a[data-swiyu-did]"
+     "click": "[data-sx-nc-actor] a[data-sx-did]"
     },
     {
      "expect": "[data-swiyu-did-view]"
@@ -2240,6 +2267,374 @@
     }
    ],
    "persona": "privat"
+  },
+  {
+   "id": "SX1",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5",
+    "decision of Daniel Saeuberli, 17.12.2026 (Swiyu Trust Registry Explorer as a model)",
+    "private REQ-F-078"
+   ],
+   "story": "In the lists of the swiyu Trust Registry I want to see participants flagged as non-compliant marked in the identity trust statements, and switch to the verification query public statements and to the sandbox; the address names the list and back returns to the previous list.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu/register?env=production&list=identity"
+    },
+    {
+     "expect": "[data-sx-table]"
+    },
+    {
+     "outcome": "[data-sx-table] [data-swiyu-flagged] [data-swiyu-flag]",
+     "match": "als nicht konform gemeldet"
+    },
+    {
+     "outcome": "[data-sx-list-tab='identity'][aria-current]",
+     "match": "idTS"
+    },
+    {
+     "click": "[data-sx-list-tab='verification']"
+    },
+    {
+     "route": "^#/dienst/swiyu/register\\?env=production&list=verification$"
+    },
+    {
+     "inview": "[data-sx-register]"
+    },
+    {
+     "outcome": "h2[data-sx-list='verification']",
+     "match": "Verification Query Public Statements \\(vqPS\\)"
+    },
+    {
+     "outcome": "[data-sx-api] a",
+     "match": "verification-query-public-statement/\\?filterActive=false"
+    },
+    {
+     "click": "[data-sx-env='sandbox']"
+    },
+    {
+     "route": "^#/dienst/swiyu/register\\?env=sandbox&list=verification$"
+    },
+    {
+     "outcome": "[data-sx-table] tbody tr[data-sx-row]"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "kritisch"
+  },
+  {
+   "id": "SX2",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5",
+    "decision of Daniel Saeuberli, 17.12.2026 (Swiyu Trust Registry Explorer as a model)"
+   ],
+   "story": "I want to open an identity trust statement and see its header and payload with the dates in UTC and in seconds and the status list reference; back closes it at the same position.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu/register?env=production&list=identity&only=valid"
+    },
+    {
+     "scroll": "[data-sx-table] [data-sx-exp]"
+    },
+    {
+     "click": "[data-sx-table] [data-sx-exp]"
+    },
+    {
+     "route": "^#/dienst/swiyu/register\\?env=production&list=identity&only=valid&row=[0-9a-f-]+$"
+    },
+    {
+     "outcome": "[data-sx-exp][aria-expanded='true']"
+    },
+    {
+     "outcome": "[data-sx-header]",
+     "match": "typ\\s+swiyu-identity-trust-statement\\+jwt"
+    },
+    {
+     "outcome": "[data-sx-header]",
+     "match": "alg\\s+ES256"
+    },
+    {
+     "outcome": "[data-sx-payload]",
+     "match": "exp\\s+\\d{1,2}\\.\\d{1,2}\\.\\d{4} \\d{2}:\\d{2} UTC \\(\\d{10}\\)"
+    },
+    {
+     "outcome": "[data-sx-payload]",
+     "match": "Index in der Statusliste \\(idx\\): \\d+"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "kritisch"
+  },
+  {
+   "id": "SX3",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5",
+    "decision of Daniel Saeuberli, 17.12.2026 (Swiyu Trust Registry Explorer as a model)"
+   ],
+   "story": "I want to check an organisation's DID: the check names in how many of the six lists of each environment it occurs and the state of its DID log.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu/inspect"
+    },
+    {
+     "fill": [
+      "#sx-did",
+      "Smoke Test"
+     ]
+    },
+    {
+     "click": "[data-sx-inspect-form] button"
+    },
+    {
+     "route": "^#/dienst/swiyu/inspect\\?did=Smoke\\+Test$"
+    },
+    {
+     "outcome": "[data-sx-candidates] a"
+    },
+    {
+     "click": "[data-sx-candidates] a"
+    },
+    {
+     "route": "^#/dienst/swiyu/inspect\\?did=did:"
+    },
+    {
+     "inview": "[data-sx-result]"
+    },
+    {
+     "outcome": "[data-sx-found-env] [data-sx-found-n]",
+     "match": "^In [1-6] von 6 Listen gefunden$"
+    },
+    {
+     "outcome": "[data-sx-found-env] [data-sx-hit]",
+     "match": "idTS"
+    },
+    {
+     "outcome": "[data-sx-found-log]",
+     "match": "Versionen: \\d+|externe DID|Status unbekannt"
+    }
+   ],
+   "persona": "kritisch"
+  },
+  {
+   "id": "SX4",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5",
+    "decision of Daniel Saeuberli, 17.12.2026 (Swiyu Trust Registry Explorer as a model)",
+    "data contract 2.20.0, register member history"
+   ],
+   "story": "I want to see the history of the counts of the Trust Registry for a time range and on a logarithmic scale; the chart is drawn from the published counts without a request to another origin.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu/history"
+    },
+    {
+     "expect": "[data-sx-chart]"
+    },
+    {
+     "outcome": "[data-sx-since]",
+     "match": "^Verlauf seit 17\\. Dez\\. 2026"
+    },
+    {
+     "click": "[data-sx-range-tab='30']"
+    },
+    {
+     "route": "^#/dienst/swiyu/history\\?range=30&scale=lin&sel="
+    },
+    {
+     "inview": "[data-sx-chartbox]"
+    },
+    {
+     "outcome": "[data-sx-chart][data-sx-range='30'] [data-sx-series]",
+     "count": 6
+    },
+    {
+     "click": "[data-sx-scale-tab='log']"
+    },
+    {
+     "outcome": "[data-sx-chart][data-sx-scale='log']"
+    },
+    {
+     "outcome": "[data-sx-legend]",
+     "match": "Produktion · idTS"
+    }
+   ],
+   "persona": "kritisch"
+  },
+  {
+   "id": "SX5",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5",
+    "decision of Daniel Saeuberli, 17.12.2026 (Swiyu Trust Registry Explorer as a model)",
+    "private REQ-F-078"
+   ],
+   "story": "In the Non-Compliance Trust List I want to see the validity of the list itself, the flagged actor with the date and the reason in every language published, and the list statement parsed and as received.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu/register?env=production&list=non_compliance"
+    },
+    {
+     "expect": "[data-sx-listhead]"
+    },
+    {
+     "outcome": "[data-sx-listhead]",
+     "match": "Gültigkeit bei der Abfrage\\s+gültig"
+    },
+    {
+     "outcome": "[data-sx-nc-actor]",
+     "match": "\\d{1,2}\\.\\d{1,2}\\.\\d{4} \\d{2}:\\d{2} UTC"
+    },
+    {
+     "outcome": "[data-sx-nc-actor] [lang='fr']",
+     "match": "^FR "
+    },
+    {
+     "click": "[data-sx-table] [data-sx-exp]"
+    },
+    {
+     "outcome": "[data-sx-payload]",
+     "match": "non_compliant_actors"
+    },
+    {
+     "click": "[data-sx-raw]"
+    },
+    {
+     "outcome": "[data-sx-jwt]",
+     "match": "^eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+    }
+   ],
+   "persona": "kritisch"
+  },
+  {
+   "id": "SX6",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5",
+    "decision of Daniel Saeuberli, 17.12.2026 (Swiyu Trust Registry Explorer as a model)",
+    "data contract 2.21.0, SV-5"
+   ],
+   "story": "In the Protected Issuance Trust List of the sandbox I want to see each protected credential type and unfold the issuers authorised for it.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu/register?env=sandbox&list=protected_issuance"
+    },
+    {
+     "expect": "[data-sx-pi-type]"
+    },
+    {
+     "outcome": "[data-sx-pi-type]:has([data-sx-pi-issuers])",
+     "match": "urn:vct:"
+    },
+    {
+     "click": "[data-sx-pi-issuers] summary"
+    },
+    {
+     "outcome": "[data-sx-pi-issuers][open] li a[href^='#/dienst/swiyu/did/']"
+    }
+   ],
+   "persona": "kritisch"
+  },
+  {
+   "id": "SX7",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5",
+    "decision of Daniel Saeuberli, 17.12.2026 (Swiyu Trust Registry Explorer as a model)"
+   ],
+   "story": "From the page of a DID I want to open one of its statements in its list; back returns to the page of the DID.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu/register?env=production&list=non_compliance"
+    },
+    {
+     "click": "[data-sx-nc-actor] a[data-sx-did]"
+    },
+    {
+     "expect": "[data-swiyu-did-view]"
+    },
+    {
+     "scroll": "[data-swiyu-valid] [data-sx-stmt-link]"
+    },
+    {
+     "click": "[data-swiyu-valid] [data-sx-stmt-link]"
+    },
+    {
+     "route": "^#/dienst/swiyu/register\\?env=production&list=identity&row=[0-9a-f-]+$"
+    },
+    {
+     "inview": "[data-sx-exp][aria-expanded='true']"
+    },
+    {
+     "focus": "[data-sx-row]"
+    },
+    {
+     "outcome": "[data-sx-header]",
+     "match": "kid"
+    },
+    {
+     "back": true
+    },
+    {
+     "restored": true
+    }
+   ],
+   "persona": "kritisch"
+  },
+  {
+   "id": "SX8",
+   "stories": [
+    "US-039"
+   ],
+   "refs": [
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5",
+    "decision of Daniel Saeuberli, 17.12.2026 (Swiyu Trust Registry Explorer as a model)",
+    "private REQ-F-078"
+   ],
+   "story": "I want to see the participants of the sandbox Trust Registry on the map at the seat of their organisation in the UID register.",
+   "steps": [
+    {
+     "go": "#/dienst/swiyu/map?env=sandbox"
+    },
+    {
+     "expect": "[data-sx-map] svg.umap"
+    },
+    {
+     "outcome": "[data-sx-env='sandbox'][aria-current]",
+     "match": "Sandbox"
+    },
+    {
+     "outcome": "[data-sx-map]",
+     "match": "Teilnehmende der Registry \\d+"
+    }
+   ],
+   "persona": "kritisch"
   }
  ]
 }

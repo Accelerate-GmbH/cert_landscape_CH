@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "swiyu_dids.schema.json",
   "title": "swiyu_dids.json",
-  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `swiyu_dids.json` (since 2.21.0).",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `swiyu_dids.json` (since 2.21.0; members `name`, `lists`, `log` since 2.22.0).",
   "type": "object",
   "properties": {
     "schema": {
@@ -50,11 +50,114 @@
             },
             "minItems": 1,
             "uniqueItems": true
+          },
+          "name": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "production",
+                "sandbox"
+              ]
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Since 2.22.0: per environment the name from the valid identity trust statement, else null (SX-5)."
+          },
+          "lists": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "production",
+                "sandbox"
+              ]
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "identity",
+                  "verification",
+                  "issuance_auth",
+                  "verification_auth",
+                  "non_compliance",
+                  "protected_issuance"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "description": "Since 2.22.0: per environment the lists that name the DID (SX-5)."
+          },
+          "log": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "production",
+                "sandbox"
+              ]
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "read",
+                        "unknown",
+                        "not_read"
+                      ]
+                    },
+                    "versions": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "deactivated": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "versions",
+                    "deactivated"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Since 2.22.0: per environment `status`, `versions` and `deactivated` of the DID log summary (SV-6), null where no DID log was requested (SX-5)."
           }
         },
         "required": [
           "path",
-          "envs"
+          "envs",
+          "name",
+          "lists",
+          "log"
         ],
         "additionalProperties": false
       }
