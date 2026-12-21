@@ -50,6 +50,10 @@ export async function render(el, params, role) {
   const parentName = d.parent ? ((idx && idx.rows.find((r) => r[0] === d.parent)) || [])[1] || d.parent.split(":")[1] : "";
   const ofLine = d.parent ? ` · ${esc(t("office_of"))} <a href="#/org/${encodeURIComponent(d.parent)}">${esc(parentName)}</a>`
     + (d.office ? ` · <a href="${esc(d.office.src)}" rel="noopener" title="${esc(t("office_src"))}">${esc(tx(d.office, "abbr"))}</a>` : "") : "";
+  // website domain of an office supplied by the Staatskalender (data contract 2.23.0, office.via.source): attribution and date
+  const skVia = (o) => (o && o.via && o.via.source === "staatskalender"
+    ? `<div class="muted small">${esc(t("office_sk"))} <a href="${esc(o.via.url)}" rel="noopener">${esc(t("office_sk_name"))}</a>, ${esc(t(o.via.stale ? "office_sk_stale" : "office_sk_date", { d: o.via.checked.split("-").reverse().map(Number).join(".") }))}</div>`
+    : "");
   const kos = Object.fromEntries((d.hosts || []).filter((h) => h.knockout).map((h) => [h.host, h.knockout]));
   // rating rules 0.2.0 (data contract 2.14.0): hosts without a served certificate do not count when not_counted is present
   const counted = (d.posture || {}).not_counted ? false : undefined;
@@ -74,7 +78,7 @@ export async function render(el, params, role) {
   const head = `<section class="lead org">
     <div class="kind">${esc(LEVEL_ONE[d.kind] || d.kind)}${ofLine}${d.canton ? " · " + esc(d.canton) : ""}${d.sector ? " · " + esc(d.kind === "education" ? [t("edu_" + d.sector), d.subsector ? t("edu_" + d.subsector) : ""].filter(Boolean).join(", ") : d.sector) : ""}</div>
     <h1>${esc(d.office ? tx(d.office, "name") : d.name)}</h1>
-    <p class="sub">${d.uid ? uidRef(d.uid, uidSet) + (d.uid_name ? " · " + esc(d.uid_name) : "") + " · " : ""}${esc((d.domains || []).slice(0, 4).join(", "))}</p>
+    <p class="sub">${d.uid ? uidRef(d.uid, uidSet) + (d.uid_name ? " · " + esc(d.uid_name) : "") + " · " : ""}${esc((d.domains || []).slice(0, 4).join(", "))}</p>${skVia(d.office)}
     ${d.identity ? `<p class="sub">${esc(t("lei"))} <a href="${esc(d.identity.src)}" rel="noopener">${esc(d.identity.lei)}</a>
       · ${esc(d.identity.registration_status === "ISSUED" ? t("lei_valid", { d: (d.identity.next_renewal || "").split("-").reverse().map(Number).join(".") }) : t("lei_lapsed"))}
       · ${d.identity.vlei ? `<a href="${esc(d.identity.vlei.src)}" rel="noopener">${esc(t("lei_vlei", { d: d.identity.vlei.issued.split("-").reverse().map(Number).join(".") }))}</a>` : esc(t("lei_no_vlei"))} (<a href="#/dienst/vlei">vLEI</a>)</p>` : ""}
@@ -250,7 +254,7 @@ export async function render(el, params, role) {
   // a department by the domains of its offices (entity "parts", federal level)
   const partsTbl = (d.parts || []).length ? `<section><h2>${esc(t("parts_title"))}</h2><p class="sub">${esc(t("parts_sub"))} ${esc(t("parts_names"))}</p>
     <div class="scroll"><table class="hosts"><thead><tr><th>${esc(t("parts_domain"))}</th><th>${esc(t("parts_hosts"))}</th><th>${esc(t("parts_mean"))}</th><th>${esc(t("parts_ko"))}</th></tr></thead>
-    <tbody>${d.parts.map((x) => `<tr><td>${x.office ? `${x.key ? `<a href="#/org/${encodeURIComponent(x.key)}">${esc(tx(x.office, "name"))}</a>` : esc(tx(x.office, "name"))} <a class="muted small" href="${esc(x.office.src)}" rel="noopener">${esc(tx(x.office, "abbr"))}</a><div class="muted small">${esc(x.domain)}</div>` : esc(x.domain)}</td><td class="num">${x.hosts}</td>
+    <tbody>${d.parts.map((x) => `<tr><td>${x.office ? `${x.key ? `<a href="#/org/${encodeURIComponent(x.key)}">${esc(tx(x.office, "name"))}</a>` : esc(tx(x.office, "name"))} <a class="muted small" href="${esc(x.office.src)}" rel="noopener">${esc(tx(x.office, "abbr"))}</a><div class="muted small">${esc(x.domain)}</div>${skVia(x.office)}` : esc(x.domain)}</td><td class="num">${x.hosts}</td>
       <td>${x.overall === null ? '<span class="muted">–</span>' : `${dot(light(x.overall, cfg))} ${fmt(x.overall)}`}</td><td class="num">${x.knockouts || ""}</td></tr>`).join("")}</tbody></table></div></section>` : "";
 
   // hosts: the ten weakest, or those matching the search; each opens its evidence

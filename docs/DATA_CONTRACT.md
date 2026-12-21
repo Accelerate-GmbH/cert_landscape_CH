@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.23.0)
+# Public data for the web app (schema 2, version 2.24.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -1124,7 +1124,20 @@ results, CSV and Excel exports stay in the pipeline repository.
   "src", "version"}`; where the first label is no abbreviation, the unit
   named in the title of the domain's start page or by the first label of its
   redirect target (`data/federal/by_title.json`), then with `via`
-  `{"title", "url", "checked"}`; else `null`; a host counts for the longest matching domain;
+  `{"title", "url", "checked"}`; where neither names it (since 2.23.0), the
+  unit of Annex 1 RVOV whose website domain the domain is in the
+  Staatskalender der Schweizerischen Eidgenossenschaft
+  (https://www.staatskalender.admin.ch/; pipeline
+  `data/federal/staatskalender.json`, issue #314), then with `via`
+  `{"source": "staatskalender", "url", "checked", "stale"}`: `url` the
+  unit's page in the Staatskalender, `checked` the date of retrieval,
+  `stale` (present only as `true`) when the last refresh failed and the
+  stored retrieval, at most 35 days old, was used; the frontend shows the
+  attribution «Staatskalender der Schweizerischen Eidgenossenschaft» with
+  `url` and `checked` wherever it shows such an office; else `null`. A
+  department's domains can include website domains of its offices that
+  only the Staatskalender supplies (measured from the run after their
+  retrieval); a host counts for the longest matching domain;
   `overall` is the mean of its rated hosts, `null` without one; `key` the
   key of the office entity (`office:<department>-<abbr>`) where there is one.
   Office entities (level `office`) carry `parent` (key of the department)
@@ -1708,6 +1721,7 @@ emitted (they are identifiers, not text).
 | `m` in `overview.json` cells | `share`, `count`, `none` | `share`: object-weighted share 0–100; `count`: number of objects, `v` `null`; `none`: not measured, `v` `null` |
 | `m` in `entities/*.json` `layers` | `checks`, `mail`, `ch_share`, `count`, `none` | `checks`: share of the assessed check results (host × check) of the block's checks that are met, pass 1, partial ½ (section «Measures per building block»); `mail`: mail value of the entity; `ch_share`: share of Swiss providers among the dependencies found; `count`: number of applications, `v` `null`; `none`: not measured, `v` `null`, `n` `0` |
 | `part` in `dependencies.via` | `mail`, `send`, `saas`, `idp`, `idp_hint` | section «Dependencies» |
+| `office.via.source`, `parts[].office.via.source` (since 2.23.0) | `staatskalender`; absent for a unit named by the page title | entry `entities` (`parts`) |
 | `kind` of a proof in `dependencies.via[].ev` | `mx`, `spf`, `txt`, `dkim`, `cname`, `redirect`, `path`, `csp` | section «Dependencies» |
 | evidence `cert.src` | `ctlogs` (since 2.13.0), `crtsh`, `certspotter`, `""` | `""`: no certificate of the host in Certificate Transparency |
 | evidence `deployment`; `entities` `hosts[].deployment` (since 2.14.0) | `served`, `ct_only`, `unreachable` (since 2.19.0), `not_probed`; `hosts[].deployment` also `null` | entry `evidence`; `null`: no evidence entry for the host |
@@ -2510,3 +2524,4 @@ designates the schemas of one version only. Conformity: `tools/check_repo.py`
 | 2026-12-17 | «Files» (`infrastructure.json` register `swiyu`; `swiyu_dids.json` and `swiyu/<id>.json` new); «swiyu statement validity» (new, SV-1 to SV-6); «Closed enumerations»; «Dates and times» DT-2; «Identifiers» ID-13, ID-23 (new) | swiyu Trust Registry extended (decision of Daniel Saeuberli, 17.12.2026, «implement all five»; pipeline issue #408): statements read with `filterActive=false`; validity per statement at the time of fetching from `nbf`, `exp` and the status list (Token Status List draft-20 as profiled by Swiss Profile VC 1.0); register `participants`, `unnamed`, `providers` and `verifiers` count only valid statements (before: every statement the registry returned by default; on 17.12.2026 production 16 participants instead of 8 in the data of 14.12.2026, because the registry content changed); new register members `fetched_at`, `envs.*.statements`, `other`, `non_compliance`, `protected_issuance`, `dids`, provider `flags` and `expires`; localised texts also in `it`; non-compliance and protected issuance trust lists; DID logs of the swiyu Base Registry for known DIDs (status `unknown` on any failure, never a deactivation); one detail file per DID with every statement and the DID log summary, and their index. Count history (2.20.0): the four statement counts are the valid statements (before: those returned with `filterActive=true`), and a daily reissue of a trust list with unchanged content is no change of the registry data. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition; semantics of `participants`, `unnamed`, `providers`, `verifiers` and of the statement counts of `history` of register `swiyu`) | 2.21.0 |
 | 2026-12-17 | «Files» (`swiyu_dids.json`; `swiyu_list/<env>-<list>.json` new); «swiyu list files» (new, SX-1 to SX-5); «Classification of published fields»; «Closed enumerations»; «Numbers»; «Dates and times» DT-2; «Identifiers» ID-24 (new) | swiyu views after the presentation of the open-source «Swiyu Trust Registry Explorer» (decision of Daniel Saeuberli, 17.12.2026): one file per environment and list (four statement kinds, two trust lists) with every statement as received (JWS Compact Serialization), the time window class and the status class apart (status evaluated also outside the time window), and the combined class of SV-3; JWS and name claims of identity trust statements that are not valid withheld (R-OOR-3); index `swiyu_dids.json` with name, lists and DID log summary per environment. The producer's stored registry data (`data/swiyu/trust_registry.json`) keep every statement as received; the daily reissue of a trust list (new JWS) is no change of the registry data. Register `swiyu` of `infrastructure.json` unchanged. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.22.0 |
 | 2026-12-21 | «Versioning and consumers» (new, CV-1 to CV-5); «Files» (`schema/<version>/<name>.schema.json` new); `meta.json`; «Classification of published fields»; MV-2; «Closed enumerations» | Versioning and forward compatibility for every consumer and every file type (decision of Daniel Saeuberli, 21.12.2026, option A; issue #345, RES-INTEROP gap G-05): intended consumers (`app/` primarily, third parties with this document as reference, bulk exports on request); consumers read `meta.json` first and verify further files against `manifest.json`, no version member is added to the other files; the schemas are closed for the conformity of the producer, consumers ignore unknown members and do not reject a later MINOR or PATCH for them; adding a value to a closed enumeration is MINOR and a consumer treats an unknown value as unknown (before: «a contract violation», consumer behaviour not stated); the JSON Schemas are published under `/v2/data/schema/<version>/` with absolute `$id` (before: relative `$id`, not served) | normative (addition) | 2.23.0 |
+| 2026-12-21 | `entities` (`parts[].office.via`, `office.via` of level `office`); «Closed enumerations» | Office named by its website domain in the Staatskalender der Schweizerischen Eidgenossenschaft (decision of Daniel Saeuberli, 14.12.2026, pipeline issue #314): new form of `via` `{"source": "staatskalender", "url", "checked", "stale"}` with attribution; department domains can include office website domains supplied only by the Staatskalender. Annex 1 RVOV stays the source of the office names. Concurrent contract changes on other branches may take the same number; renumber at merge | normative (addition) | 2.24.0 |
