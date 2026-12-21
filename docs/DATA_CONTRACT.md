@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.22.0)
+# Public data for the web app (schema 2, version 2.23.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -150,7 +150,10 @@ results, CSV and Excel exports stay in the pipeline repository.
   shall not render data of a contract MAJOR it does not support, shall take the
   MAJOR from `schema` where `versions.contract` is absent or malformed, and
   shall render an unknown MINOR or PATCH of a supported MAJOR and ignore
-  members it does not know.
+  members it does not know. The rules for every consumer and every file
+  type (read `meta.json` first, verification against `manifest.json`,
+  unknown members and enumeration values, published schemas): section
+  «Versioning and consumers».
   `cfg` shall carry exactly the members of `[trust_posture]` in
   `config/settings.toml` that the rating uses: `category_weights`
   (`{category: weight}` for `ownership`, `sovereignty`, `security`,
@@ -185,6 +188,12 @@ results, CSV and Excel exports stay in the pipeline repository.
   commit, versions and build time of the build that wrote them. Members,
   order, serialisation and the verification procedure of a consumer:
   section «Provenance manifest» (MF-1 to MF-7).
+
+`schema/<version>/<name>.schema.json`
+: (since 2.23.0; issue #345) the JSON Schema of each file type of
+  `docs/schema/` for the contract version `<version>` of the build, with the
+  absolute `$id` of its URL; only the version of the build is published.
+  Section «Versioning and consumers», CV-5.
 
 `uids.json`
 : `{"schema": 2, "uids": ["105956490", …]}`: the UIDs (nine digits, ID-3) that
@@ -1360,7 +1369,7 @@ Basis: `docs/adr/ADR-005.md` (R1 to R3) and `docs/adr/ADR-026.md`, section 4.
 * **R1** (data from public sources and observations every conforming client receives in a standard connection to a service the organisation offers to the public, ADR-026 section 3 item 1) is published. Since 2.7.0 this includes product identification observed in such a connection (vendor, product or version named in HTTP response header fields or a protocol greeting), published with its source (host, check, time) under section «Product identification» (docs/adr/ADR-036.md D1, which supersedes ADR-026 section 3 item 3).
 * **R2** (results beyond public-source data: probes of administration or remote-access protocols such as SSH on port 22 or IKE on UDP 500 or 4500, ADR-026 section 3 item 2, ADR-036 D3) shall not be published, apart from the critical actions of ADR-026 section 3 item 4. Before 2.7.0, R2 also covered every recorded observation naming the vendor, product or version of software or of an appliance (ADR-026 section 3 item 3, superseded in part by ADR-036 D1).
 
-The classification of each member is recorded in the JSON Schema of its file type (`docs/schema/`): a property whose schema carries `"x-origin": "R2"` is R2; every other property is R1. Every object schema is closed (`additionalProperties`, `patternProperties` or `unevaluatedProperties`), so a member without a classification fails validation. Since 2.22.0 the members of `header` and `payload` of `swiyu_list/<env>-<list>.json` (SX-2) are not enumerated: they are values as received from the swiyu Trust Registry, classified R1 as a whole by the schema of their object (`additionalProperties` with that classification). On 08.12.2026 no property is R2: every field published on 07.12.2026 is R1 (ADR-026 section 3 items 1 and 7). The measurements of BL-101 (SSH) and BL-102 (IKEv2) shall be classified R2 when they are added.
+The classification of each member is recorded in the JSON Schema of its file type (`docs/schema/`): a property whose schema carries `"x-origin": "R2"` is R2; every other property is R1. Every object schema is closed (`additionalProperties`, `patternProperties` or `unevaluatedProperties`), so a member without a classification fails validation. The closure states the conformity of the producer's output; a consumer applies CV-3 of section «Versioning and consumers» (unknown members). Since 2.22.0 the members of `header` and `payload` of `swiyu_list/<env>-<list>.json` (SX-2) are not enumerated: they are values as received from the swiyu Trust Registry, classified R1 as a whole by the schema of their object (`additionalProperties` with that classification). On 08.12.2026 no property is R2: every field published on 07.12.2026 is R1 (ADR-026 section 3 items 1 and 7). The measurements of BL-101 (SSH) and BL-102 (IKEv2) shall be classified R2 when they are added.
 
 `tlsmap public` removes every R2 member from the files of `output/public/v2/` after writing them (`src/tlsmap/disclosure.py`); `tests/test_disclosure.py` fails if an R2 member appears in `output/public/v2/` or if an object schema is open. The members of section «Product identification» are R1 and carry no `x-origin` (`tests/test_product.py`). The error texts of the STARTTLS probe, which can contain reply text of the mail server, are not published: `mail.starttls` carries only the TLS versions (verified 08.12.2026, BL-014); the first line of the greeting is published only as `mail.detail[].mx[].greeting` under PI-2 and PI-3.
 
@@ -1639,7 +1648,7 @@ not represent a missing value. The check status `n/a` combines not
 applicable, not measured, unknown and error; the reason is stated in the
 check's `value` or `detail` where known. Separating these four in the status
 enumeration is an open proposal (BL-031 evidence, issue #151) and would be a
-change of the enumeration under docs/adr/ADR-008.md.
+change of the enumeration under docs/adr/ADR-008.md and CV-4.
 
 **MV-3 (lists of operators and networks).** A check value that lists
 networks or operators uses entries `name (CC)` separated by `, `, with `CC`
@@ -1674,9 +1683,11 @@ without a host in use.
 
 ## Closed enumerations
 
-Each enumeration is closed: `tlsmap public` shall emit no other value, and a
-value outside it in a consumer's input is a contract violation. Machine
-values are kept as emitted (they are identifiers, not text).
+Each enumeration is closed: `tlsmap public` shall emit no other value than
+those of the contract version it states in `meta.json`. Adding a value is a
+MINOR change; a consumer shall treat a value it does not know as unknown
+(section «Versioning and consumers», CV-4). Machine values are kept as
+emitted (they are identifiers, not text).
 
 | Field | Values | Meaning |
 | --- | --- | --- |
@@ -1735,7 +1746,8 @@ against MV-3 and this table. The JSON Schemas in `docs/schema/` (one per file
 type, draft 2020-12, identical in both repositories) are the machine-readable
 form of this document; `tools/check_repo.py` (`check_schemas`) validates every
 published file against them (BL-032). Where this document and a schema differ,
-this document prevails and the schema is corrected.
+this document prevails and the schema is corrected. Since 2.23.0 the schemas
+are published with the data (CV-5).
 
 ## Encoding, syntax and media types
 
@@ -2364,6 +2376,89 @@ field occurs; `tools/check_repo.py` (`check_schemas`) validates the output;
 `tests/test_identifiers.py` checks ID-2 normalisation and marking, ID-10 and
 ID-11 on the output and `file_stem`.
 
+## Versioning and consumers
+
+This section is normative (issue #345; pipeline
+`docs/research/RES-INTEROP.md`, gap G-05; decision of Daniel Saeuberli,
+21.12.2026, option A; pipeline docs/adr/ADR-024.md, amendment 1). It applies
+to every file type of section «Files», JSON and RSS. «Shall» states a
+requirement on a consumer unless the producer (`tlsmap public`) is named.
+*Consumer*: a program that reads files of the folder served under
+`/v2/data/` (SER-7) or of a copy of it.
+
+**CV-1 (intended consumers).** The interface is intended primarily for the
+frontend of the radar (`app/`, served under `/v2`). Third parties may read
+the published files with this document as reference. This document makes no
+commitment on availability or on advance notice of changes; the transport
+properties are those of SER-7. Bulk exports (host lists, raw results, CSV
+and Excel files) are not published; they are provided on request (pipeline
+docs/adr/ADR-032.md, ADR-032.7).
+
+**CV-2 (version and build).** The contract version and the build are stated
+in `meta.json` (`schema`, `versions`, `built`, `producer`) and repeated in
+`manifest.json` (MF-1). The other files carry no version or build member,
+and none is added; the integer `schema` of the files that carry it is
+unchanged. A consumer shall read `meta.json` first and apply the rules of
+its entry (supported MAJOR; unknown MINOR or PATCH). A consumer that reads
+further files shall verify them against `manifest.json` (MF-7, steps 1 to 5,
+for the files it uses). A file whose size or SHA-256 differs from its entry
+belongs to another build or is corrupted (MF-7) and shall not be presented
+together with the files of the build that `meta.json` describes. This
+applies to the RSS feeds, which the manifest lists like every other file.
+Informative: the site serves the files with `cache-control: max-age=600`
+(SER-7); during a deployment a consumer can receive files of two builds and
+can retry after that period. A consumer that does not verify cannot detect
+files of different builds.
+
+**CV-3 (unknown members).** The JSON Schemas are closed (section
+«Classification of published fields»): they state the conformity of the
+producer's output for the version that publishes them, and adding a member
+is a MINOR change (pipeline docs/adr/ADR-024.md, item 1). A consumer shall
+ignore members it does not know and shall not reject a file of a later MINOR
+or PATCH of a supported MAJOR because of a member that the schemas of its own
+version do not declare. A consumer that validates a file against the schemas
+of an earlier version shall not treat an error caused only by an undeclared
+member (`additionalProperties`, `unevaluatedProperties`) as a reason to
+reject the file; it can validate against the schemas of the version that
+`meta.json` states (CV-5). For the RSS feeds the rule of SER-6 applies
+(elements and attributes not known are ignored).
+
+**CV-4 (unknown values of closed enumerations).** Adding a value to a closed
+enumeration (section «Closed enumerations») is a MINOR change; removing or
+redefining a value is a MAJOR change (pipeline docs/adr/ADR-024.md, item 1:
+an artefact that conformed before no longer conforms). A consumer that
+receives, in a file of a supported MAJOR, a value of a closed enumeration
+that it does not know shall treat the value as unknown: it shall not stop or
+reject the file, shall not map the value to a known value (for example a
+status to `fail` or a reason to `null`), and shall show «unknown» where it
+shows the value (`app/`: the text for «unknown» of the active language).
+
+**CV-5 (published schemas).** The producer shall copy every schema of
+`docs/schema/` to `schema/<version>/<name>.schema.json` of the folder, with
+`<version>` the value of `versions.contract` of the build. The copy differs
+from its source only in `$id`, which is the absolute URL of the copy:
+`[public] site` of `config/settings.toml` followed by `/v2/data/` and the
+path, e.g.
+`https://accelerate-gmbh.github.io/cert_landscape_CH/v2/data/schema/2.23.0/meta.schema.json`.
+The relative `$ref` values (`common.schema.json#/$defs/…`) resolve against
+this `$id` to `common.schema.json` of the same version (RFC 3986 section 5;
+JSON Schema 2020-12, Core, section 8.2.1). The copies are files of the
+folder: they are listed in `manifest.json` (MF-2), served with the media
+type of SER-3 and contain no measured data (outside section «Classification
+of published fields»). Only the schemas of the version of the build are
+published: the site serves the files of one build, and every build writes
+the folder anew (MF-6). The URL of an earlier version is not resolvable
+once a later build is deployed; the schemas of an earlier version are those
+of `docs/schema/` in a commit of the public repository whose
+`docs/DATA_CONTRACT.md` states that version on its first line. The producer
+shall not change a schema without a row in the change record and a new
+version (PATCH where a schema is corrected to this document), so that a URL
+designates the schemas of one version only. Conformity: `tools/check_repo.py`
+(`check_published_schemas`: one folder, named by `versions.contract` of
+`meta.json`, holding exactly the copies of `docs/schema/`);
+`tests/test_schemas.py` (`$id`, resolution of `$ref` against the published
+`$id`).
+
 ## Change record
 
 | Date | Section | Change | Kind | Version |
@@ -2414,3 +2509,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-17 | `infrastructure.json`, register `swiyu`; «Numbers» NUM-3; «Dates and times» DT-2 | Register member `history`: count history of the swiyu Trust Registry per environment (statements per kind that the registry returns as active, entries of the Non-Compliance and Protected Issuance Trust Lists, participants, verifiers, issuers), one point per date on which the counts changed, counts only (decision of Daniel Saeuberli, 17.12.2026). Register `checked` of kind `swiyu` stated as the date of the read whose data are published, since a daily read publishes only a changed content (pipeline workflow «swiyu Trust Registry daily»). A consumer that accepts only the members up to 2.19.0 ignores `history` (unknown members are ignored, pipeline docs/adr/ADR-024.md) | normative (addition); clarification of `checked` | 2.20.0 |
 | 2026-12-17 | «Files» (`infrastructure.json` register `swiyu`; `swiyu_dids.json` and `swiyu/<id>.json` new); «swiyu statement validity» (new, SV-1 to SV-6); «Closed enumerations»; «Dates and times» DT-2; «Identifiers» ID-13, ID-23 (new) | swiyu Trust Registry extended (decision of Daniel Saeuberli, 17.12.2026, «implement all five»; pipeline issue #408): statements read with `filterActive=false`; validity per statement at the time of fetching from `nbf`, `exp` and the status list (Token Status List draft-20 as profiled by Swiss Profile VC 1.0); register `participants`, `unnamed`, `providers` and `verifiers` count only valid statements (before: every statement the registry returned by default; on 17.12.2026 production 16 participants instead of 8 in the data of 14.12.2026, because the registry content changed); new register members `fetched_at`, `envs.*.statements`, `other`, `non_compliance`, `protected_issuance`, `dids`, provider `flags` and `expires`; localised texts also in `it`; non-compliance and protected issuance trust lists; DID logs of the swiyu Base Registry for known DIDs (status `unknown` on any failure, never a deactivation); one detail file per DID with every statement and the DID log summary, and their index. Count history (2.20.0): the four statement counts are the valid statements (before: those returned with `filterActive=true`), and a daily reissue of a trust list with unchanged content is no change of the registry data. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition; semantics of `participants`, `unnamed`, `providers`, `verifiers` and of the statement counts of `history` of register `swiyu`) | 2.21.0 |
 | 2026-12-17 | «Files» (`swiyu_dids.json`; `swiyu_list/<env>-<list>.json` new); «swiyu list files» (new, SX-1 to SX-5); «Classification of published fields»; «Closed enumerations»; «Numbers»; «Dates and times» DT-2; «Identifiers» ID-24 (new) | swiyu views after the presentation of the open-source «Swiyu Trust Registry Explorer» (decision of Daniel Saeuberli, 17.12.2026): one file per environment and list (four statement kinds, two trust lists) with every statement as received (JWS Compact Serialization), the time window class and the status class apart (status evaluated also outside the time window), and the combined class of SV-3; JWS and name claims of identity trust statements that are not valid withheld (R-OOR-3); index `swiyu_dids.json` with name, lists and DID log summary per environment. The producer's stored registry data (`data/swiyu/trust_registry.json`) keep every statement as received; the daily reissue of a trust list (new JWS) is no change of the registry data. Register `swiyu` of `infrastructure.json` unchanged. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.22.0 |
+| 2026-12-21 | «Versioning and consumers» (new, CV-1 to CV-5); «Files» (`schema/<version>/<name>.schema.json` new); `meta.json`; «Classification of published fields»; MV-2; «Closed enumerations» | Versioning and forward compatibility for every consumer and every file type (decision of Daniel Saeuberli, 21.12.2026, option A; issue #345, RES-INTEROP gap G-05): intended consumers (`app/` primarily, third parties with this document as reference, bulk exports on request); consumers read `meta.json` first and verify further files against `manifest.json`, no version member is added to the other files; the schemas are closed for the conformity of the producer, consumers ignore unknown members and do not reject a later MINOR or PATCH for them; adding a value to a closed enumeration is MINOR and a consumer treats an unknown value as unknown (before: «a contract violation», consumer behaviour not stated); the JSON Schemas are published under `/v2/data/schema/<version>/` with absolute `$id` (before: relative `$id`, not served) | normative (addition) | 2.23.0 |
