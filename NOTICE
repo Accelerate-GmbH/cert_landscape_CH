@@ -64,6 +64,11 @@ Data sources used at run time
   Certificate Transparency fallback via crt.sh (Sectigo) and Cert Spotter (SSLMate).
   DNS via Google Public DNS and Cloudflare DNS-over-HTTPS.
   IP-to-ASN mapping via Team Cymru.
+  Website domains of federal offices: Staatskalender der Schweizerischen
+  Eidgenossenschaft (Federal Chancellery), https://www.staatskalender.admin.ch/;
+  only the designation of a unit and its website domain are used, shown with
+  this attribution and a link to the unit's page. Reproduction is subject to
+  https://www.admin.ch/gov/de/start/rechtliches.html (consent request pending).
 
 Libraries
   cryptography (Apache-2.0 or BSD-3-Clause), openpyxl (MIT).
