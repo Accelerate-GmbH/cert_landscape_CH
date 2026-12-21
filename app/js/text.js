@@ -59,6 +59,13 @@ export function t(key, vars = {}) {
   const s = cur().ui[key] ?? de.ui[key] ?? key;
   return s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
 }
+export const hasText = (key) => key in cur().ui || key in de.ui;
+// «unknown» in the active language (the text of a status-list status, «unbekannt», «inconnu» …)
+export const UNKNOWN_KEY = "sx_status_status_unknown";
+// a value of a closed enumeration of the data as text: the text of prefix + value, or «unknown» for a
+// value this page has no text for, e.g. one added in a later MINOR of the contract
+// (docs/DATA_CONTRACT.md 2.23.0, CV-4: shown as unknown, not as its key, no error)
+export const tEnum = (prefix, v, vars = {}) => (typeof v === "string" && hasText(prefix + v) ? t(prefix + v, vars) : t(UNKNOWN_KEY));
 
 const G = () => (window.GUIDE && (window.GUIDE[LANG] || window.GUIDE.de)) || {};
 export const checkName = (id) => (G().s || {})[id] || (G().ui || {})[id] || id;

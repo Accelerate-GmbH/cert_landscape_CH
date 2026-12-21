@@ -5,7 +5,7 @@
 // Statements that are not valid are shown apart and marked; names only from valid statements.
 // Data only (decision of Daniel Saeuberli, 17.12.2026): headings, labels, values, legends and the method note.
 import * as data from "../data.js";
-import { t } from "../text.js";
+import { t, tEnum } from "../text.js";
 import { esc, uidRef } from "../ui.js";
 import { KINDS, CLASSES, stamp, pick, vBadge, fetchedNote, bindHelp } from "./swiyu.js";
 import { xHref } from "./swiyuexp.js";
@@ -71,11 +71,11 @@ function logView(l) {
 function envView(e, env) {
   const rows = e.statements || [];
   const valid = rows.filter((r) => r.validity === "valid"), other = rows.filter((r) => r.validity !== "valid");
-  const counts = CLASSES.filter((c) => e.counts && e.counts[c]).map((c) => `${e.counts[c]} ${esc(t("swy_v_" + c))}`).join(", ");
+  const counts = CLASSES.filter((c) => e.counts && e.counts[c]).map((c) => `${e.counts[c]} ${esc(tEnum("swy_v_", c))}`).join(", ");
   const flags = (e.flags || []).map((f) => `<li data-swiyu-flag><span class="badge warn">${esc(t("swy_flag"))}</span> ${esc(t("swy_flag_d", { d: stamp(f.flagged_at), r: pick(f.reason) || "–" }))}
-    ${f.list_validity !== "valid" ? `<span class="muted small">(${esc(t("swy_list_was", { v: t("swy_v_" + f.list_validity) }))})</span>` : ""} · <a href="${esc(f.src)}" rel="noopener">${esc(t("swy_list_src"))}</a></li>`).join("");
+    ${f.list_validity !== "valid" ? `<span class="muted small">(${esc(t("swy_list_was", { v: tEnum("swy_v_", f.list_validity) }))})</span>` : ""} · <a href="${esc(f.src)}" rel="noopener">${esc(t("swy_list_src"))}</a></li>`).join("");
   const pis = (e.protected_issuance || []).map((x) => `<li>${esc(pick(x.name) || "")} <span class="mono small">${esc(x.vct)}</span>
-    ${x.list_validity !== "valid" ? `<span class="muted small">(${esc(t("swy_list_was", { v: t("swy_v_" + x.list_validity) }))})</span>` : ""} · <a href="${esc(x.src)}" rel="noopener">${esc(t("swy_list_src"))}</a></li>`).join("");
+    ${x.list_validity !== "valid" ? `<span class="muted small">(${esc(t("swy_list_was", { v: tEnum("swy_v_", x.list_validity) }))})</span>` : ""} · <a href="${esc(x.src)}" rel="noopener">${esc(t("swy_list_src"))}</a></li>`).join("");
   return `<div class="swy-did" data-regenv="${esc(env)}">
     <p>${e.name ? `<b>${esc(e.name)}</b>` : `<span class="muted">${esc(t("swy_no_valid_name"))}</span>`}${e.uid ? ` · ${esc(t("reg_uid"))} ${uidRef(e.uid, null)}` : ""}${e.state_actor ? ` · ${esc(t("reg_swiyu_state"))}` : ""}</p>
     ${flags ? `<h3>${esc(t("swy_flags_h"))}</h3><ul data-swiyu-flags>${flags}</ul>` : ""}
@@ -101,10 +101,10 @@ export async function render(el, params) {
   const envs = Object.keys(doc.envs || {});
   const first = envs.includes(params.env) ? params.env : envs[0];
   const named = envs.map((x) => doc.envs[x].name).find(Boolean);
-  const tabs = envs.length > 1 ? `<div class="tabs">${envs.map((x) => `<a class="tab${x === first ? " on" : ""}" href="#" data-regtab="${esc(x)}">${esc(t("env_" + x))}</a>`).join("")}</div>` : "";
+  const tabs = envs.length > 1 ? `<div class="tabs">${envs.map((x) => `<a class="tab${x === first ? " on" : ""}" href="#" data-regtab="${esc(x)}">${esc(tEnum("env_", x))}</a>`).join("")}</div>` : "";
   el.innerHTML = `<section class="lead org" data-swiyu-did-view><nav class="crumbs" aria-label="${esc(t("crumbs_label"))}">${back} › <span aria-current="page">DID</span></nav>
       <div class="kind">${esc(t("swy_did_kind"))}</div><h1>${esc(named || t("swy_did_title_none"))}</h1>
-      <p class="mono small" data-swiyu-did-value>${esc(doc.did)}</p>${envs.length === 1 ? `<p><span class="badge${first === "production" ? " ok" : " wait"}">${esc(t("env_" + first))}</span></p>` : ""}
+      <p class="mono small" data-swiyu-did-value>${esc(doc.did)}</p>${envs.length === 1 ? `<p><span class="badge${first === "production" ? " ok" : " wait"}">${esc(tEnum("env_", first))}</span></p>` : ""}
       ${fetchedNote(doc.fetched_at, doc.checked)}<p class="small"><a href="${esc(xHref("inspect", { did: doc.did }))}" data-sx-inspect-link>${esc(t("sx_inspect_this"))} ›</a></p>${tabs}</section>
     <section>${envs.map((x) => envView(doc.envs[x], x).replace('class="swy-did"', `class="swy-did"${x === first ? "" : " hidden"}`)).join("")}</section>`;
   bindHelp(el);

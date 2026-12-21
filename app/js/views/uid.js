@@ -5,7 +5,7 @@
 // it says «not measured». Seat, LEI and commercial register number come from
 // the UID register; sole proprietorships have no page.
 import * as data from "../data.js";
-import { t, BLOCKS, LEVEL_ONE } from "../text.js";
+import { t, BLOCKS, LEVEL_ONE, tEnum } from "../text.js";
 import { esc, fmt, light, dot, uidLink } from "../ui.js";
 
 const date = (d) => (d || "").split("-").reverse().map(Number).join(".");
@@ -26,7 +26,7 @@ export async function render(el, params) {
       <a href="#/org/${encodeURIComponent(r.key)}">${esc(r.name)}</a> <span class="muted small">${esc(LEVEL_ONE[r.level] || r.level)}</span></td></tr>`;
     if (r.kind === "provider") return `<tr><th>${esc(t("uid_role_provider"))}</th><td><a href="#/anbieter/${encodeURIComponent(r.id)}">${esc(r.name)}</a>
       <span class="muted small">${esc(t("kind_" + r.provider_kind) || r.provider_kind || "")} · ${esc(t("uid_by_lei"))}</span></td></tr>`;
-    if (r.kind === "swiyu") return `<tr><th>${esc(t("uid_role_swiyu"))}</th><td><span class="badge ${r.env === "production" ? "ok" : "wait"}">${esc(t("env_" + r.env))}</span>
+    if (r.kind === "swiyu") return `<tr><th>${esc(t("uid_role_swiyu"))}</th><td><span class="badge ${r.env === "production" ? "ok" : "wait"}">${esc(tEnum("env_", r.env))}</span>
       ${esc(r.name)} · ${blk(r.block)} · <a href="${esc(r.src)}" rel="noopener">${esc(t("reg_swiyu_statement"))}</a></td></tr>`;
     return `<tr><th>${esc(t("uid_role_" + r.kind))}</th><td>${blk(r.block)}<ul class="bd-ev">${(r.services || []).map((s) =>
       `<li>${esc(s.name)} <span class="muted small">${esc(t("kind_" + s.kind) || s.kind)}${s.since ? " · " + esc(t("reg_since", { d: date(s.since) })) : ""}</span></li>`).join("")}</ul></td></tr>`;

@@ -214,6 +214,49 @@ for (const f of files) {
   }
 }
 
+// 9b. values of closed enumerations that this page does not know (a value added in a later MINOR,
+//     docs/DATA_CONTRACT.md 2.23.0 CV-4) render as «unknown», never as their text key, blank or an error:
+//     no_data reasons, deployment, environment, swiyu validity, time window and status, check status, lights
+{
+  const txt = await import(path.join(ROOT, "app/js/text.js"));
+  const ui = await import(path.join(ROOT, "app/js/ui.js"));
+  for (const l of LANGS) {
+    const k = (await import(path.join(ROOT, `app/js/lang/${l}.js`))).default.ui || {};
+    if (!k[txt.UNKNOWN_KEY]) fail(`app/js/lang/${l}.js: text «unknown» (${txt.UNKNOWN_KEY}) missing`);
+  }
+  const unknown = txt.t(txt.UNKNOWN_KEY);
+  for (const [prefix, known] of [["nr_", "no_domain"], ["ev_dep_", "served"], ["env_", "production"], ["swy_v_", "expired"],
+                                 ["sx_time_", "valid"], ["sx_status_", "revoked"]]) {
+    if (txt.tEnum(prefix, known) !== txt.t(prefix + known) || txt.tEnum(prefix, known) === unknown) fail(`unknown values: ${prefix}${known} not shown with its text`);
+    for (const v of ["value_of_a_later_minor", null, undefined, 3])
+      if (txt.tEnum(prefix, v) !== unknown) fail(`unknown values: ${prefix} ${String(v)} not shown as «unknown»`);
+  }
+  if (!ui.statusDot("pass").includes('class="dot green"') || !ui.statusDot("n/a").includes("–") || !ui.statusDot(null).includes("–")) fail("unknown values: known check status not rendered as before");
+  if (!ui.statusDot("skipped").includes(unknown) || !ui.statusDot("toString").includes(unknown)) fail("unknown values: unknown check status not shown as «unknown»");
+  if (!ui.dot("red").includes('class="dot red"')) fail("unknown values: known light not rendered as before");
+  const d = ui.dot("purple");
+  if (!d.includes('class="dot none"') || !d.includes(`aria-label="${unknown}"`) || ui.dot(undefined).includes("undefined")) fail("unknown values: unknown light not shown as «unknown»");
+}
+
+// 9c. the JSON Schemas are published with the data (docs/DATA_CONTRACT.md 2.23.0, CV-5): v2/schema/ holds
+//     one folder, named by versions.contract of meta.json; each file in it is a schema whose `$id` is the
+//     absolute URL of the file under /v2/data/schema/<version>/. Equality with docs/schema/ is checked by
+//     tools/check_repo.py of the private repository, so that a deployment does not depend on this checkout.
+{
+  const v = ((JSON.parse(fs.readFileSync(path.join(PUB, "v2", "meta.json"), "utf8")).versions) || {}).contract;
+  const base = path.join(PUB, "v2", "schema");
+  const dirs = fs.existsSync(base) ? fs.readdirSync(base).sort() : [];
+  if (dirs.length !== 1 || dirs[0] !== v) fail(`v2/schema: holds [${dirs.join(", ")}], expected only the contract version ${v}`);
+  const have = fs.existsSync(path.join(base, String(v))) ? fs.readdirSync(path.join(base, String(v))).sort() : [];
+  for (const f of ["meta.schema.json", "manifest.schema.json", "common.schema.json"]) if (!have.includes(f)) fail(`v2/schema/${v}/${f}: missing`);
+  for (const f of have) {
+    let s = null;
+    try { s = JSON.parse(fs.readFileSync(path.join(base, v, f), "utf8")); } catch { /* reported below */ }
+    if (!f.endsWith(".schema.json") || !s || typeof s.$id !== "string" || !/^https:\/\/[^/]+\//.test(s.$id) || !s.$id.endsWith(`/v2/data/schema/${v}/${f}`))
+      fail(`v2/schema/${v}/${f}: not a schema with the absolute $id of its URL`);
+  }
+}
+
 // 10. «score» does not appear in user-facing texts (docs/adr/ADR-023.md of the private repository,
 //     item 6 and verification V3); string literals of the text files are inspected, code is not
 {
