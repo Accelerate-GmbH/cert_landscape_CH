@@ -4,7 +4,7 @@
 // instead; registers and legal bases. Reads infrastructure.json; every
 // implementation carries its sources.
 import * as data from "../data.js";
-import { LAYERS, BLOCKS, BLOCK_WHAT, GROUPS, LEVELS, LANG, CATS, t, tx, checkName } from "../text.js";
+import { LAYERS, BLOCKS, BLOCK_WHAT, GROUPS, LEVELS, LANG, CATS, t, tx, checkName, tEnum, hasText } from "../text.js";
 import { esc, fmt, light, dot, cc, uidName, uidRef } from "../ui.js";
 
 let UIDS = new Set();
@@ -38,9 +38,9 @@ export const linkSwiyu = (text, selfId) => (/^swiyu/.test(selfId || "") ? esc(te
   : esc(text).replace(/\bswiyu\b(?![.\-])/g, '<a href="#/dienst/swiyu">swiyu</a>'));
 
 // environment of a service: production or sandbox, with what each means; bare (swiyu service page): the badge only
-export const envBadge = (i, bare = false) => (i.environment ? `<p class="small"><span class="badge ${i.environment === "production" ? "ok" : "wait"}">${esc(t("env_" + i.environment))}</span>${bare ? ""
+export const envBadge = (i, bare = false) => (i.environment ? `<p class="small"><span class="badge ${i.environment === "production" ? "ok" : "wait"}">${esc(tEnum("env_", i.environment))}</span>${bare ? ""
       : `
-      ${esc(t("env_" + i.environment + "_d"))}${i.environment_assessment ? " " + esc(t("env_assessment")) : ""}`}</p>` : "");
+      ${hasText("env_" + i.environment + "_d") ? esc(t("env_" + i.environment + "_d")) : ""}${i.environment_assessment ? " " + esc(t("env_assessment")) : ""}`}</p>` : "");
 
 // the posture of a service: value of its own hosts and what they rest on (part of its users' supply chain)
 // full: the posture in detail, as the supply chain of the service's users (categories, checks, hosts with evidence)
@@ -190,7 +190,7 @@ export async function render(el, params) {
     swyMap.envs = envs;
   }
   const swyHtml = swyMap ? `<section><h2>${esc(t("um_overview_swiyu"))}</h2>
-      <div class="tabs">${swyMap.envs.map((e) => `<a class="tab${e === swyEnv ? " on" : ""}" href="#/baustein/${encodeURIComponent(key)}?env=${e}">${esc(t("env_" + e))}</a>`).join("")}</div>
+      <div class="tabs">${swyMap.envs.map((e) => `<a class="tab${e === swyEnv ? " on" : ""}" href="#/baustein/${encodeURIComponent(key)}?env=${e}">${esc(tEnum("env_", e))}</a>`).join("")}</div>
       ${swyMap.html}</section>` : "";
   const grp = layer.group && GROUPS[layer.group];
   el.innerHTML = `<section class="lead org"><div class="kind">${esc(grp ? grp.name : "")} · ${esc(LAYERS[lid].name)}</div>

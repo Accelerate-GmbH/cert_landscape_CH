@@ -1,4 +1,4 @@
-import { LIGHT_WORD, locale, t } from "./text.js";
+import { LIGHT_WORD, UNKNOWN_KEY, locale, t } from "./text.js";
 export { LIGHT_WORD };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // Display of a number field (docs/DATA_CONTRACT.md NUM-3): at most one decimal place, the
@@ -21,8 +21,20 @@ export function light(v, cfg) {
   return v >= g ? "green" : v >= y ? "yellow" : "red";
 }
 
+// a traffic light; a light this page does not know shows grey and is labelled «unknown» (contract CV-4)
+const LIGHTS = ["green", "yellow", "red", "none"];
 export function dot(l, label) {
-  return `<span class="dot ${l}" role="img" aria-label="${esc(label || LIGHT_WORD[l])}"></span>`;
+  const known = LIGHTS.includes(l);
+  return `<span class="dot ${known ? l : "none"}" role="img" aria-label="${esc(label || (known ? LIGHT_WORD[l] : t(UNKNOWN_KEY)))}"${known ? "" : " data-unknown"}></span>`;
+}
+
+// a check status (pass, partial, fail) as a light; «–» for n/a or no status; «unknown» for any other
+// value (docs/DATA_CONTRACT.md CV-4)
+const STATUS_LIGHT = { pass: "green", partial: "yellow", fail: "red" };
+export function statusDot(s) {
+  if (Object.hasOwn(STATUS_LIGHT, s)) return dot(STATUS_LIGHT[s]);
+  if (s === "n/a" || s === null || s === undefined || s === "") return '<span class="muted">–</span>';
+  return `<span class="muted small" data-unknown>${esc(t(UNKNOWN_KEY))}</span>`;
 }
 
 // own value against the benchmark, on a 0–100 scale
