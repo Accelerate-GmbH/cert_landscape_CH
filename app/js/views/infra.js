@@ -10,7 +10,7 @@ import { esc, fmt, light, dot, cc, uidName, uidRef } from "../ui.js";
 let UIDS = new Set();
 import { provisionRows, statusWord, lawText } from "./gov.js";
 import { usersMap, swiyuExtra } from "./usermap.js";
-import { didHref, flagBadge, countsLine, otherList, trustLists, fetchedNote } from "./swiyu.js";
+import { summary } from "./swiyuexp.js";
 
 const REST = ["sov.ca", "sov.dns", "sov.hosting", "sov.registrar"];
 const date = (d) => (d || "").split("-").reverse().map(Number).join(".");
@@ -37,13 +37,15 @@ function users(u) {
 export const linkSwiyu = (text, selfId) => (/^swiyu/.test(selfId || "") ? esc(text)
   : esc(text).replace(/\bswiyu\b(?![.\-])/g, '<a href="#/dienst/swiyu">swiyu</a>'));
 
-// environment of a service: production or sandbox, with what each means
-export const envBadge = (i) => (i.environment ? `<p class="small"><span class="badge ${i.environment === "production" ? "ok" : "wait"}">${esc(t("env_" + i.environment))}</span>
-      ${esc(t("env_" + i.environment + "_d"))}${i.environment_assessment ? " " + esc(t("env_assessment")) : ""}</p>` : "");
+// environment of a service: production or sandbox, with what each means; bare (swiyu service page): the badge only
+export const envBadge = (i, bare = false) => (i.environment ? `<p class="small"><span class="badge ${i.environment === "production" ? "ok" : "wait"}">${esc(t("env_" + i.environment))}</span>${bare ? ""
+      : `
+      ${esc(t("env_" + i.environment + "_d"))}${i.environment_assessment ? " " + esc(t("env_assessment")) : ""}`}</p>` : "");
 
 // the posture of a service: value of its own hosts and what they rest on (part of its users' supply chain)
 // full: the posture in detail, as the supply chain of the service's users (categories, checks, hosts with evidence)
-export function posture(i, cfg, full = false) {
+// bare (swiyu service page): without the explanatory paragraph
+export function posture(i, cfg, full = false, bare = false) {
   const rest = REST.map((c) => {
     const rows = (i.rests_on || {})[c] || [];
     return rows.length ? `<tr><th>${esc(t("rest_" + c))}</th><td>${rows.map((r) => `${dot(STATUS[r.status] || "none")} ${esc(r.value || t("not_checked"))} <span class="muted small">${r.hosts} ${esc(t("hosts"))}</span>`).join("<br>")}</td></tr>` : "";
@@ -56,7 +58,7 @@ export function posture(i, cfg, full = false) {
       ${full && i.hosts ? postureDetail(i, cfg) : i.examples && i.examples.length ? `<p class="muted small">${esc(t("measured_hosts"))}: ${i.examples.map(esc).join(", ")}${i.hosts > i.examples.length ? " …" : ""}</p>` : ""}`;
   // on the service page the whole section folds: its title and the overall value stay visible
   return full ? `<details class="psec"><summary><h2>${esc(t("svc_posture"))}</h2> ${head.replace(/^<p>|<\/p>$/g, "")}</summary>
-      <p class="muted small">${esc(t("svc_posture_d"))}</p>${body}</details>` : head + body;
+      ${bare ? "" : `<p class="muted small">${esc(t("svc_posture_d"))}</p>`}${body}</details>` : head + body;
 }
 
 function postureDetail(i, cfg) {
@@ -92,7 +94,7 @@ export const sourceLine = (i) => `<p class="muted small">${esc(t("checked_on", {
 // a register of a block: providers recognised under ZertES (Swiss Trusted List),
 // recognised delivery platforms (BJ) or qualified vLEI issuers (GLEIF)
 export function register(r) {
-  if (r && r.kind === "swiyu") return swiyuRegister(r);
+  if (r && r.kind === "swiyu") return summary(r);
   if (!r || !(r.providers || []).length) return "";
   const svc = (s) => `${esc(t("kind_" + s.kind) || s.kind)}${(s.for || []).length ? " (" + s.for.map((f) => esc(t("for_" + f))).join(", ") + ")" : ""}`;
   const rows = r.providers.map((p) => {
@@ -111,72 +113,9 @@ export function register(r) {
       <a href="${esc(r.source.url)}" rel="noopener">${esc(r.source.title)}</a> · <a href="${esc(r.rules)}" rel="noopener">${esc(t("reg_rules"))}</a>${r.api ? ` · <a href="${esc(r.api)}" rel="noopener">API</a>` : ""}</p></section>`;
 }
 
-// participants and verifiers of the swiyu Trust Registry, per environment, as tables
+// the participants of the swiyu Trust Registry: the lists, the check of a DID, the history and the map
+// are views of their own (swiyuexp.js); the service page shows them in short
 export const useUids = (set) => { UIDS = set; };
-// opts.tabs: the environment shown first, the others behind a selector; opts.full: no folded tables
-export function swiyuRegister(r, only, opts = {}) {
-  const didEnd = (d) => (d || "").split(":").pop().slice(0, 8);
-  const pname = (x) => (x.name || {})[LANG] || (x.name || {}).de || (x.name || {}).en || x.scope;
-  const envs = Object.entries(r.envs || {}).filter(([env]) => !only || env === only).map(([env, e]) => {
-    // one row per registered party (DID), with its verification purposes; verifiers without an identity entry too
-    const vby = Object.fromEntries((e.verifiers || []).map((v) => [v.did, v]));
-    const ps = r.providers.filter((p) => p.env === env);
-    const seen = new Set(ps.map((p) => p.did));
-    const rows = [...ps.map((p) => ({ p, v: vby[p.did] })), ...(e.verifiers || []).filter((v) => !seen.has(v.did)).map((v) => ({ p: null, v }))];
-    const cell = (k, html, cls = "") => `<td data-k="${esc(String(k ?? ""))}"${cls ? ` class="${cls}"` : ""}>${html}</td>`;
-    const body = rows.map(({ p, v }) => {
-      const name = p ? p.name : v.name || t("reg_swiyu_unnamed");
-      const roles = p ? (p.roles || []).map((x) => t("role_" + x)).join(", ") : t("role_verifier");
-      // several scopes can carry the same purpose name: each name once
-      const purposes = v ? [...new Set(v.purposes.map(pname))].join(", ") : "";
-      // a participant flagged in the valid non-compliance trust list carries the flag next to its name (SV-5)
-      return `<tr${p && (p.flags || []).length ? " data-swiyu-flagged" : ""}>${cell(name.toLowerCase(), `${p ? uidName(p.uid, p.name, UIDS) : `<span class="muted">${esc(name)}</span>`}${p ? flagBadge(p.flags) : ""}`)}
-        ${cell(roles, `${esc(roles)}${p && (p.issues || []).length ? `<div class="muted small">${esc(p.issues.join(", "))}</div>` : ""}`)}
-        ${cell(p && p.uid, p && p.uid ? uidRef(p.uid, UIDS) : "–")}
-        ${cell(p && p.state_actor ? 1 : 0, p && p.state_actor ? esc(t("yes")) : "")}
-        ${cell(p ? p.services[0].since : "", p ? esc(date(p.services[0].since)) : "–")}
-        ${cell(p ? p.did : v.did, `<a href="${esc(didHref(p ? p.did : v.did, env))}" title="${esc(p ? p.did : v.did)}" data-swiyu-did>…${esc(didEnd(p ? p.did : v.did))}</a>`, "mono small")}
-        ${cell(p ? 1 : 0, p ? `<a href="${esc(p.src)}" rel="noopener">${esc(t("reg_swiyu_statement"))}</a>` : "–")}
-        ${cell(purposes.toLowerCase(), esc(purposes))}
-        ${cell(v ? v.statements : 0, v ? `<a href="${esc(v.src)}" rel="noopener" title="${esc(t("reg_swiyu_n", { n: v.statements }))}">${v.statements}</a>` : "")}</tr>`;
-    }).join("");
-    const cols = [t("col_name"), t("col_role"), t("reg_uid"), t("reg_swiyu_state"), t("col_since"), "DID", t("col_source"), t("col_purposes"), t("col_purpose_src")];
-    const head = `<thead><tr>${cols.map((c, n) => `<th><button class="link sort" data-sort="${n}">${esc(c)}</button></th>`).join("")}</tr></thead>`;
-    return `<div data-regenv="${esc(env)}"${opts.tabs && env !== opts.tabs ? " hidden" : ""}>${opts.tabs ? "" : `<h3>${esc(t("env_" + env))}</h3>`}
-      <p>${esc(t("reg_swiyu_counts", { n: e.participants, u: e.unnamed }))} · ${esc(t("reg_swiyu_vcount", { n: (e.verifiers || []).length }))} · <a href="${esc(e.api)}" rel="noopener">API</a></p>
-      <p><input type="search" class="regq" data-regq placeholder="${esc(t("reg_search"))}" aria-label="${esc(t("reg_search"))}"> <span class="muted small" data-regn>${rows.length}</span></p>
-      <div class="tblwrap"><table class="cnt reg" data-regtable>${head}<tbody>${body}</tbody></table></div>
-      ${e.statements ? `<p class="small">${esc(t("swy_counts_h"))}</p>${countsLine(e.statements)}${otherList(e, env)}${trustLists(e, env)}` : ""}</div>`;
-  }).join("");
-  const tabs = opts.tabs && !opts.noTabs ? `<div class="tabs">${Object.keys(r.envs || {}).map((env) => `<a class="tab${env === opts.tabs ? " on" : ""}" href="#" data-regtab="${esc(env)}">${esc(t("env_" + env))}</a>`).join("")}</div>` : "";
-  return `<section><h2>${esc(t("reg_title_swiyu"))}</h2><p>${esc(t("reg_intro_swiyu"))}</p>${r.fetched_at ? `<p class="small">${esc(t("swy_valid_note"))}</p>${fetchedNote(r.fetched_at, r.checked)}` : ""}${tabs}${envs}
-    <p class="muted small">${esc(t("reg_fetched", { c: date(r.checked) }))} · ${esc(t("sources"))}: <a href="${esc(r.source.url)}" rel="noopener">${esc(r.source.title)}</a></p></section>`;
-}
-
-// sorting by a column (click again: reverse) and searching in the register tables
-export function bindRegTables(el) {
-  el.querySelectorAll("[data-regtable]").forEach((tb) => {
-    const body = tb.tBodies[0];
-    tb.querySelectorAll("[data-sort]").forEach((b) => b.addEventListener("click", () => {
-      const n = +b.dataset.sort, dir = b.dataset.dir === "asc" ? -1 : 1;
-      tb.querySelectorAll("[data-sort]").forEach((x) => { delete x.dataset.dir; x.removeAttribute("aria-sort"); });
-      b.dataset.dir = dir === 1 ? "asc" : "desc";
-      b.setAttribute("aria-sort", dir === 1 ? "ascending" : "descending");
-      const key = (tr) => tr.children[n].dataset.k;
-      const num = [...body.rows].every((tr) => key(tr) === "" || !isNaN(+key(tr)));
-      [...body.rows].sort((a, c) => dir * (num ? (+key(a) || 0) - (+key(c) || 0) : key(a).localeCompare(key(c))))
-        .forEach((tr) => body.appendChild(tr));
-    }));
-    const box = tb.closest("[data-regenv]") || el;
-    const q = box.querySelector("[data-regq]"), cnt = box.querySelector("[data-regn]");
-    if (q) q.addEventListener("input", () => {
-      const s = q.value.trim().toLowerCase();
-      let n = 0;
-      [...body.rows].forEach((tr) => { const hit = !s || tr.textContent.toLowerCase().includes(s) || tr.children[5].dataset.k.toLowerCase().includes(s); tr.hidden = !hit; n += hit; });
-      if (cnt) cnt.textContent = n;
-    });
-  });
-}
 
 // the selector between the environments of the register
 export function bindRegTabs(el) {

@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.21.0)
+# Public data for the web app (schema 2, version 2.22.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -596,7 +596,11 @@ results, CSV and Excel exports stay in the pipeline repository.
   ID-23), "envs" (the environments whose statements name the DID)}}}`,
   ordered by DID. Written by every build; `dids` is empty and `checked` and
   `fetched_at` are `null` without swiyu data. A consumer resolves the detail
-  file of a DID through this index.
+  file of a DID through this index. Since 2.22.0 each entry also carries, per
+  environment of `envs`, `name` (as `name` of `swiyu/<id>.json`), `lists`
+  (the lists that name the DID, SX-5) and `log` (`status`, `versions` and
+  `deactivated` of the DID log summary of SV-6, `null` where no DID log was
+  requested).
 
 `swiyu/<id>.json`
 : (since 2.21.0) One DID named by a statement of the swiyu Trust Registry: the
@@ -622,6 +626,25 @@ results, CSV and Excel exports stay in the pipeline repository.
   and `src`); `log` (the DID log summary of SV-6; `null` where no DID log
   was requested in the run that wrote the data). Names are published as the
   registry publishes them; the file holds no earlier name (R-OOR-4).
+
+`swiyu_list/<env>-<list>.json`
+: (since 2.22.0) One list of one environment of the swiyu Trust Registry
+  (section «swiyu list files», SX-1 to SX-5): `<env>` `production` or
+  `sandbox`, `<list>` one of `identity`, `verification`, `issuance_auth`,
+  `verification_auth`, `non_compliance`, `protected_issuance` (ID-24); twelve
+  files, written by every build that has swiyu data read since 2.22.0.
+  `{"schema", "env", "list", "abbr" (the abbreviation of the statement type in
+  Trust Protocol 2.0: `idTS`, `vqPS`, `piaTS`, `pvaTS`, `ncTLS`, `piTLS`),
+  "checked", "fetched_at", "src" (the API URL read), "spec" (the section of
+  Trust Protocol 2.0 that defines the statement type), "api_spec" (the
+  section that defines its retrieval), "read" (false where a trust list could
+  not be read), "statements" [row], "entries"}`; `entries` only for the two
+  trust lists (`actors` or `types` of SV-5, `null` where the list was not
+  read). A row: `sub`, `jti`, `issued_at`, `valid_from`, `expires_at`,
+  `time`, `status`, `status_reason`, `validity`, `reason`, `jwt`, `header`,
+  `payload`, `withheld` (SX-2 to SX-4). Statements are published as the
+  registry publishes them, current state only; the file holds no earlier
+  statement (R-OOR-4).
 
 `governance.json`
 : the legal bases of the governance view, from `config/governance.toml`:
@@ -1249,6 +1272,87 @@ of SV-3, flagged participant, list not valid, DID logs of both versions, HTTP
 valid); the JSON Schemas `infrastructure.schema.json`,
 `swiyu_dids.schema.json`, `swiyu_did.schema.json`.
 
+## swiyu list files
+
+This section is normative (since 2.22.0; decision of Daniel Saeuberli,
+17.12.2026: the swiyu views of the radar take the functions and presentation
+of the open-source «Swiyu Trust Registry Explorer» (https://trustexplorer.ch,
+version 1.2.15) as a model). It applies to `swiyu_list/<env>-<list>.json` and
+to the members `name`, `lists` and `log` of `swiyu_dids.json`. Sources as in
+section «swiyu statement validity»; section names of «Trust Protocol» 2.0
+as cited there.
+
+**SX-1 (lists).** Per environment there are six lists: the four statement
+kinds of SV-1 (`identity`, `verification`, `issuance_auth`,
+`verification_auth`), each with every statement the registry returned with
+`filterActive=false` over all pages, in the order returned (page by page,
+within a page in the order of `content`), and the two trust lists
+(`non_compliance`, `protected_issuance`), each with the one statement read
+(none where it could not be read: `read` false, `statements` empty,
+`entries` `null`). The file of a list is written also when the list is
+empty.
+
+**SX-2 (row).** Each statement is one row. `jwt` is the statement in JWS
+Compact Serialization (RFC 7515 section 7.1) exactly as received, with
+leading and trailing white space removed; `null` where it is withheld
+(SX-4). `header` (the JOSE header) and `payload` (the JWT claims set, RFC 7519
+section 4) are `null` where `jwt` is given: the consumer obtains them by
+base64url-decoding the first two parts of `jwt` (RFC 7515 section 2,
+«Base64url Encoding») as UTF-8 JSON. Where `jwt` is `null`, `header` and
+`payload` are given as decoded, without the claims named in `withheld`. Their
+members are values as received: they are not enumerated by this contract,
+not subject to NUM-3 and DT-2, and are R1 as a whole («Classification of
+published fields»). `sub` and `jti` are the claims of the same name where
+they are non-empty strings, else `null`; `issued_at`, `valid_from` and
+`expires_at` are `iat`, `nbf` and `exp` as instants (DT-2 class I), `null`
+where absent or not a number. The signature part of `jwt` is published but
+not verified (SV-4).
+
+**SX-3 (separate classes).** Besides `validity` and `reason` of SV-3, each
+row carries the two components separately: `time` is the class of the time
+window at `fetched_at` (`malformed`, `not_yet_valid`, `expired` or `valid`,
+by the first three rules of SV-3, in their order); `status` is the status in
+the referenced status list (`valid`, `revoked`, `suspended`, or
+`status_unknown` with `status_reason` as `reason` in SV-3), evaluated by the
+same rules as in SV-3 but whatever the time window, and `null` where the
+statement type defines no `status` claim and the statement carries none
+(verification query public statement), or where status lists were not read
+in the run. `status_reason` is `null` unless `status` is `status_unknown`.
+`validity` remains the combined class of SV-3; a consumer that shows `time`
+and `status` apart shall show `validity` as the class that applies (for
+example a statement with `time` `expired` and `status` `revoked` has
+`validity` `expired`).
+
+**SX-4 (names of statements that are not valid).** For an identity trust
+statement whose `validity` is not `valid`, `jwt` is `null`, and the claim
+`entity_name` and every localised claim `entity_name#<tag>` are removed from
+`payload` and named in `withheld` (docs/adr/ADR-006.md R-OOR-3: a name whose
+statement is revoked, expired, suspended or not yet valid is not published).
+`withheld` is `[]` in every other row. No other claim is removed.
+
+**SX-5 (index).** In `swiyu_dids.json`, `lists` of an environment names, in
+the order of SX-1, every list in which the DID occurs: a statement kind where
+the DID is the `sub` of at least one statement of that kind (any validity
+class); `non_compliance` where the DID is an actor of the list (SV-5, any
+validity of the list); `protected_issuance` where the DID is an issuer of a
+type of the list (SV-5: subject of a valid protected issuance authorisation
+trust statement for a listed type). `name` and `log` are those of
+`swiyu/<id>.json` for the environment (`log` reduced to `status`, `versions`,
+`deactivated`).
+
+The list statement of a trust list (`jwt`, `time`, `status`,
+`status_reason`) is not part of register `non_compliance` and
+`protected_issuance` of `infrastructure.json`, which are unchanged. Its daily
+reissue with unchanged entries is not a change of the registry data (entry
+`infrastructure.json`, member `history`).
+
+Conformity: `tests/test_swiyu_lists.py` (order of rows, JWS as received,
+status outside the time window, no status column of a verification query
+public statement without `status` claim, withheld name claims and JWS of
+revoked and expired identity trust statements, trust lists read and not
+read, index members, register without the list statement, daily reissue);
+the JSON Schemas `swiyu_list.schema.json` and `swiyu_dids.schema.json`.
+
 ## Classification of published fields
 
 Basis: `docs/adr/ADR-005.md` (R1 to R3) and `docs/adr/ADR-026.md`, section 4.
@@ -1256,7 +1360,7 @@ Basis: `docs/adr/ADR-005.md` (R1 to R3) and `docs/adr/ADR-026.md`, section 4.
 * **R1** (data from public sources and observations every conforming client receives in a standard connection to a service the organisation offers to the public, ADR-026 section 3 item 1) is published. Since 2.7.0 this includes product identification observed in such a connection (vendor, product or version named in HTTP response header fields or a protocol greeting), published with its source (host, check, time) under section «Product identification» (docs/adr/ADR-036.md D1, which supersedes ADR-026 section 3 item 3).
 * **R2** (results beyond public-source data: probes of administration or remote-access protocols such as SSH on port 22 or IKE on UDP 500 or 4500, ADR-026 section 3 item 2, ADR-036 D3) shall not be published, apart from the critical actions of ADR-026 section 3 item 4. Before 2.7.0, R2 also covered every recorded observation naming the vendor, product or version of software or of an appliance (ADR-026 section 3 item 3, superseded in part by ADR-036 D1).
 
-The classification of each member is recorded in the JSON Schema of its file type (`docs/schema/`): a property whose schema carries `"x-origin": "R2"` is R2; every other property is R1. Every object schema is closed (`additionalProperties`, `patternProperties` or `unevaluatedProperties`), so a member without a classification fails validation. On 08.12.2026 no property is R2: every field published on 07.12.2026 is R1 (ADR-026 section 3 items 1 and 7). The measurements of BL-101 (SSH) and BL-102 (IKEv2) shall be classified R2 when they are added.
+The classification of each member is recorded in the JSON Schema of its file type (`docs/schema/`): a property whose schema carries `"x-origin": "R2"` is R2; every other property is R1. Every object schema is closed (`additionalProperties`, `patternProperties` or `unevaluatedProperties`), so a member without a classification fails validation. Since 2.22.0 the members of `header` and `payload` of `swiyu_list/<env>-<list>.json` (SX-2) are not enumerated: they are values as received from the swiyu Trust Registry, classified R1 as a whole by the schema of their object (`additionalProperties` with that classification). On 08.12.2026 no property is R2: every field published on 07.12.2026 is R1 (ADR-026 section 3 items 1 and 7). The measurements of BL-101 (SSH) and BL-102 (IKEv2) shall be classified R2 when they are added.
 
 `tlsmap public` removes every R2 member from the files of `output/public/v2/` after writing them (`src/tlsmap/disclosure.py`); `tests/test_disclosure.py` fails if an R2 member appears in `output/public/v2/` or if an object schema is open. The members of section «Product identification» are R1 and carry no `x-origin` (`tests/test_product.py`). The error texts of the STARTTLS probe, which can contain reply text of the mail server, are not published: `mail.starttls` carries only the TLS versions (verified 08.12.2026, BL-014); the first line of the greeting is published only as `mail.detail[].mx[].greeting` under PI-2 and PI-3.
 
@@ -1608,6 +1712,10 @@ values are kept as emitted (they are identifiers, not text).
 | swiyu statement `kind` (`swiyu/<id>.json` `statements[].kind`, keys of `src` and of register `statements`; since 2.21.0) | `identity`, `verification`, `issuance_auth`, `verification_auth` | SV-1 |
 | `log.status` (`swiyu/<id>.json`, since 2.21.0) | `read`, `unknown`, `not_read` | SV-6 |
 | `log.structure` (`swiyu/<id>.json`, since 2.21.0) | `spec`, `unverified`, `null` | SV-6 |
+| `list` of `swiyu_list/<env>-<list>.json`, items of `lists` of `swiyu_dids.json` (since 2.22.0) | `identity`, `verification`, `issuance_auth`, `verification_auth`, `non_compliance`, `protected_issuance` | SX-1 |
+| `abbr` of `swiyu_list/<env>-<list>.json` (since 2.22.0) | `idTS`, `vqPS`, `piaTS`, `pvaTS`, `ncTLS`, `piTLS` (in the order of `list`) | SX-1; Trust Protocol 2.0, «Statement types» |
+| `time` of a row of `swiyu_list/<env>-<list>.json` (since 2.22.0) | `valid`, `not_yet_valid`, `expired`, `malformed` | SX-3 |
+| `status` of a row of `swiyu_list/<env>-<list>.json` (since 2.22.0) | `valid`, `revoked`, `suspended`, `status_unknown`, `null` | SX-3 |
 | `batches.*.probe.canary` (`meta.json`, since 2.6.0) | `pass`, `fail`, `unreachable`, `not_run`, `null` | entry `meta.json`; `null`: not recorded |
 | evidence `product.method` (since 2.7.0) | `https-get` | section «Product identification», PI-1 |
 | `mail.detail[].mx[].method` (since 2.7.0) | `smtp-greeting` | section «Product identification», PI-1 |
@@ -1917,7 +2025,10 @@ since 2.17.0); `providers.json` and `providers/<id>.json`: `counts.*.*`,
 `providers[].withdrawn`, register `history[].envs.*.*` (since 2.20.0);
 since 2.21.0 register `envs.*.statements.*.*`, `envs.*.dids`,
 `envs.*.other[].statements`; `swiyu/<id>.json`: `envs.*.counts.*`,
-`envs.*.log.versions` (`null` where no log was read).
+`envs.*.log.versions` (`null` where no log was read); since 2.22.0
+`swiyu_dids.json`: `dids.*.log.*.versions` (`null` where no log was read).
+The numbers inside `header` and `payload` of `swiyu_list/<env>-<list>.json`
+are values as received and belong to no class (SX-2).
 
 Since 2.21.0 also of class «Constant, identifier»: `swiyu/<id>.json`
 `envs.*.log.http` (the HTTP status code of the response, RFC 9110 section 15;
@@ -1944,7 +2055,7 @@ classes below. A date of class C or L shall not be read as an instant.
 
 | Class | Meaning | Fields |
 | --- | --- | --- |
-| I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0); since 2.21.0 (section «swiyu statement validity»): `infrastructure.json` register `fetched_at`, `non_compliance` and `protected_issuance` `issued_at`, `valid_from`, `expires_at` (`iat`, `nbf`, `exp`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to UTC) and `actors[].flagged_at` (RFC 3339 value of the registry converted to UTC, fractional seconds truncated); `swiyu_dids.json` and `swiyu/<id>.json` `fetched_at`; `swiyu/<id>.json` `statements[].issued_at`, `valid_from`, `expires_at`, `log.created`, `log.updated` (`versionTime` asserted by the DID controller, converted to UTC) |
+| I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0); since 2.21.0 (section «swiyu statement validity»): `infrastructure.json` register `fetched_at`, `non_compliance` and `protected_issuance` `issued_at`, `valid_from`, `expires_at` (`iat`, `nbf`, `exp`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to UTC) and `actors[].flagged_at` (RFC 3339 value of the registry converted to UTC, fractional seconds truncated); `swiyu_dids.json` and `swiyu/<id>.json` `fetched_at`; `swiyu/<id>.json` `statements[].issued_at`, `valid_from`, `expires_at`, `log.created`, `log.updated` (`versionTime` asserted by the DID controller, converted to UTC); since 2.22.0 `swiyu_list/<env>-<list>.json` `fetched_at`, `statements[].issued_at`, `valid_from`, `expires_at` (as in `swiyu/<id>.json`) and `entries[].flagged_at` (as `actors[].flagged_at`); strings inside `statements[].header` and `statements[].payload` are values as received and are not date fields (SX-2) |
 | U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0) |
 | L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
@@ -2164,6 +2275,16 @@ octets of the DID in UTF-8, and `.json`; pattern
 DID; a DID named in both environments has one file with both environments.
 The keys of `dids` are DIDs (ID-13).
 
+**ID-24 (swiyu list file).** Path of `swiyu_list/<env>-<list>.json` (since
+2.22.0): `swiyu_list/`, the environment (`production`, `sandbox`), `-`, the
+list name of SX-1 and `.json`; pattern
+`^swiyu_list/(production|sandbox)-(identity|verification|issuance_auth|verification_auth|non_compliance|protected_issuance)\.json$`.
+Computed by the producer (`src/tlsmap/swiyu.py`, `list_file`). A row is
+identified within its file by `jti` (Trust Protocol 2.0, «JWT Format»);
+`jti` is published as received, its uniqueness within a list is not checked
+by the producer, and a consumer that addresses a row by `jti` shall treat a
+`jti` that occurs more than once as addressing the first such row.
+
 **ID-14 (vLEI SAID).** Field: `identity.vlei.said` in `entities/*.json`.
 Published as received from GLEIF's vLEI index (https://vlei.gleif.org/api/v1);
 the specification that defines the form was not read (open item); no pattern
@@ -2292,3 +2413,4 @@ ID-11 on the output and `file_stem`.
 | 2026-12-15 | `evidence` (`deployment`, `observations`, `cert.served`); `entities` (`posture.not_counted`, `hosts[].deployment`, `shared_web`); «Closed enumerations» (`no_data`, `deployment`, `observations[].error_class`); «Numbers»; «Dates and times» | Decisions of Daniel Saeuberli, 15.12.2026 (pipeline docs/adr/ADR-043.md; docs/research/RES-NO-SERVED-HOST.md O-3, O-5, O-6): deployment status `unreachable` (no TCP connection to any address after all attempts) split from `ct_only`, whose definition («connected») the producer did not implement (it set `ct_only` after every failed attempt); `posture.not_counted.unreachable`; `no_data` values `probe_unreachable` (every rated host `unreachable`) and `shared_web` (website under the canton's domain); entity member `shared_web` with source and check date; observation members `connected`, `attempts`, `error_class`; `observations` described as one entry per attempted address, as produced since 2.14.0. Rating values are unchanged: `unreachable` hosts are left out like `ct_only` hosts (rating rules 0.3.0 unchanged). A consumer that accepts only the values up to 2.18.0 sees values outside the enumerations (contract violation); the frontend of the public repository is updated together with this version | normative (addition to closed enumerations; new members; clarification of `observations`) | 2.19.0 |
 | 2026-12-17 | `infrastructure.json`, register `swiyu`; «Numbers» NUM-3; «Dates and times» DT-2 | Register member `history`: count history of the swiyu Trust Registry per environment (statements per kind that the registry returns as active, entries of the Non-Compliance and Protected Issuance Trust Lists, participants, verifiers, issuers), one point per date on which the counts changed, counts only (decision of Daniel Saeuberli, 17.12.2026). Register `checked` of kind `swiyu` stated as the date of the read whose data are published, since a daily read publishes only a changed content (pipeline workflow «swiyu Trust Registry daily»). A consumer that accepts only the members up to 2.19.0 ignores `history` (unknown members are ignored, pipeline docs/adr/ADR-024.md) | normative (addition); clarification of `checked` | 2.20.0 |
 | 2026-12-17 | «Files» (`infrastructure.json` register `swiyu`; `swiyu_dids.json` and `swiyu/<id>.json` new); «swiyu statement validity» (new, SV-1 to SV-6); «Closed enumerations»; «Dates and times» DT-2; «Identifiers» ID-13, ID-23 (new) | swiyu Trust Registry extended (decision of Daniel Saeuberli, 17.12.2026, «implement all five»; pipeline issue #408): statements read with `filterActive=false`; validity per statement at the time of fetching from `nbf`, `exp` and the status list (Token Status List draft-20 as profiled by Swiss Profile VC 1.0); register `participants`, `unnamed`, `providers` and `verifiers` count only valid statements (before: every statement the registry returned by default; on 17.12.2026 production 16 participants instead of 8 in the data of 14.12.2026, because the registry content changed); new register members `fetched_at`, `envs.*.statements`, `other`, `non_compliance`, `protected_issuance`, `dids`, provider `flags` and `expires`; localised texts also in `it`; non-compliance and protected issuance trust lists; DID logs of the swiyu Base Registry for known DIDs (status `unknown` on any failure, never a deactivation); one detail file per DID with every statement and the DID log summary, and their index. Count history (2.20.0): the four statement counts are the valid statements (before: those returned with `filterActive=true`), and a daily reissue of a trust list with unchanged content is no change of the registry data. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition; semantics of `participants`, `unnamed`, `providers`, `verifiers` and of the statement counts of `history` of register `swiyu`) | 2.21.0 |
+| 2026-12-17 | «Files» (`swiyu_dids.json`; `swiyu_list/<env>-<list>.json` new); «swiyu list files» (new, SX-1 to SX-5); «Classification of published fields»; «Closed enumerations»; «Numbers»; «Dates and times» DT-2; «Identifiers» ID-24 (new) | swiyu views after the presentation of the open-source «Swiyu Trust Registry Explorer» (decision of Daniel Saeuberli, 17.12.2026): one file per environment and list (four statement kinds, two trust lists) with every statement as received (JWS Compact Serialization), the time window class and the status class apart (status evaluated also outside the time window), and the combined class of SV-3; JWS and name claims of identity trust statements that are not valid withheld (R-OOR-3); index `swiyu_dids.json` with name, lists and DID log summary per environment. The producer's stored registry data (`data/swiyu/trust_registry.json`) keep every statement as received; the daily reissue of a trust list (new JWS) is no change of the registry data. Register `swiyu` of `infrastructure.json` unchanged. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.22.0 |

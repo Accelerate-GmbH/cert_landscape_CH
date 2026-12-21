@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "swiyu_list.schema.json",
+  "title": "swiyu_list/<env>-<list>.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `swiyu_list/<env>-<list>.json`, and section «swiyu list files» SX-1 to SX-5 (since 2.22.0).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "env": {
+      "enum": [
+        "production",
+        "sandbox"
+      ]
+    },
+    "list": {
+      "enum": [
+        "identity",
+        "verification",
+        "issuance_auth",
+        "verification_auth",
+        "non_compliance",
+        "protected_issuance"
+      ]
+    },
+    "abbr": {
+      "enum": [
+        "idTS",
+        "vqPS",
+        "piaTS",
+        "pvaTS",
+        "ncTLS",
+        "piTLS"
+      ]
+    },
+    "checked": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "fetched_at": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/dateTime"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "src": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "spec": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "api_spec": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "read": {
+      "type": "boolean"
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sub": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/did"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Claim `sub` of the payload (SX-2); null where absent or not a non-empty string."
+          },
+          "jti": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issued_at": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dateTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid_from": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dateTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dateTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time": {
+            "enum": [
+              "valid",
+              "not_yet_valid",
+              "expired",
+              "malformed"
+            ],
+            "description": "Time window class at the time of fetching (SX-3; the first three rules of SV-3)."
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "valid",
+                  "revoked",
+                  "suspended",
+                  "status_unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Status in the referenced status list, evaluated whatever the time window (SX-3); null where not applicable or status lists were not read."
+          },
+          "status_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validity": {
+            "enum": [
+              "valid",
+              "not_yet_valid",
+              "expired",
+              "malformed",
+              "revoked",
+              "suspended",
+              "status_unknown"
+            ],
+            "description": "Validity class of a statement at the time of fetching (docs/DATA_CONTRACT.md SV-3)."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "jwt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The statement in JWS Compact Serialization as received (RFC 7515 section 7.1); null where withheld or not received (SX-2)."
+          },
+          "header": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "description": "A JOSE header parameter or JWT claim as received from the swiyu Trust Registry; its members are not enumerated by the contract and are R1 as a whole (docs/DATA_CONTRACT.md SX-2, «Classification of published fields»)."
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "JOSE header as received; given only where `jwt` is null (SX-2)."
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "description": "A JOSE header parameter or JWT claim as received from the swiyu Trust Registry; its members are not enumerated by the contract and are R1 as a whole (docs/DATA_CONTRACT.md SX-2, «Classification of published fields»)."
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "JWT claims set as received, without the claims named in `withheld`; given only where `jwt` is null (SX-2)."
+          },
+          "withheld": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "description": "Claims removed from `payload` (SX-4, docs/adr/ADR-006.md R-OOR-3)."
+          }
+        },
+        "required": [
+          "sub",
+          "jti",
+          "issued_at",
+          "valid_from",
+          "expires_at",
+          "time",
+          "status",
+          "status_reason",
+          "validity",
+          "reason",
+          "jwt",
+          "header",
+          "payload",
+          "withheld"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entries": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "did": {
+                "$ref": "common.schema.json#/$defs/did"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "flagged_at": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/dateTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reason": {
+                "$ref": "common.schema.json#/$defs/langText"
+              }
+            },
+            "required": [
+              "did",
+              "name",
+              "flagged_at",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "vct": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/langText"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "issuers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "did": {
+                      "$ref": "common.schema.json#/$defs/did"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "did",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "vct",
+              "name",
+              "issuers"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "env",
+    "list",
+    "abbr",
+    "checked",
+    "fetched_at",
+    "src",
+    "spec",
+    "api_spec",
+    "read",
+    "statements"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "list": {
+            "enum": [
+              "non_compliance",
+              "protected_issuance"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "statements": {
+            "maxItems": 1
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "entries"
+          ]
+        }
+      }
+    }
+  ]
+}
