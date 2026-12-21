@@ -6,7 +6,8 @@
 // the users' value: colour means «use detected». Not detected is not the same
 // as not used; only what shows in DNS, certificates, redirects or a register
 // is detected.
-// extra.bare (swiyu, decision of Daniel Saeuberli, 17.12.2026): the map, its legend and the counts only,
+// extra.bare (swiyu, decision of Daniel Saeuberli, 17.12.2026): the map, its legend and the counts only; the legend lists
+// only the kinds of entries present (21.12.2026),
 // without the explanatory notes.
 import { t, LEVEL_MANY } from "../text.js";
 import { esc } from "../ui.js";
@@ -87,9 +88,9 @@ export async function usersMap(keys, ix, extra = {}) {
     <ul class="ents">${groups[c].map((k) => `<li>${link(k)} <span class="muted small">${esc(many(k.split(":")[0]))}</span></li>`).join("")}</ul></details>`).join("");
   const counts = [["canton", cantons.size], ["municipality", munis.size], ...[...POINTS, "x"].map((lv) => [lv, by(lv).length])].filter(([, n]) => n);
   const html = `<div data-users-map>
-    <p class="legend"><span><span class="sw um-ct"></span>${esc(t("um_canton"))}</span><span><span class="sw um-mu"></span>${esc(t("um_muni"))}</span>
+    <p class="legend">${!extra.bare || cantons.size ? `<span><span class="sw um-ct"></span>${esc(t("um_canton"))}</span>` : ""}${!extra.bare || munis.size ? `<span><span class="sw um-mu"></span>${esc(t("um_muni"))}</span>` : ""}
       ${lawCt.size ? `<span><span class="sw um-law"></span>${esc(t("um_law"))}</span>` : ""}
-      <span><span class="sw um-pt"></span>${esc(t(xs.length ? "um_points_reg" : "um_points"))}</span></p>
+      ${!extra.bare || Object.keys(groups).length ? `<span><span class="sw um-pt"></span>${esc(t(xs.length ? "um_points_reg" : "um_points"))}</span>` : ""}</p>
     ${set.size || lawCt.size ? svg : `<p class="empty-map"><span class="badge wait">${esc(t("um_none"))}</span>${extra.bare ? "" : " " + esc(t("um_none_d"))}</p>`}
     ${extra.bare ? (counts.length ? `<p class="muted small" data-um-counts>${counts.map(([lv, n]) => `${esc(many(lv))} ${n}`).join(" · ")}</p>` : "")
       : `<p class="muted small">${esc(t("um_note"))}${counts.length ? " " + counts.map(([lv, n]) => `${esc(many(lv))} ${n}`).join(" · ") : ""}</p>`}
