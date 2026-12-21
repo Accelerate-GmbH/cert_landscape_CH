@@ -23,6 +23,7 @@ export async function render(el, params) {
   const tabs = LEVELS.map(([k, n]) => `<a class="tab${k === level ? " on" : ""}" href="#/?level=${k}">${esc(n)}</a>`).join("");
   const head = `<section class="lead">
     <h1>${esc(t("start_h1"))}</h1>
+    <dl class="defs" data-defs><dt>${esc(t("def_sov_t"))}</dt><dd>${esc(t("def_sov"))}</dd><dt>${esc(t("def_trust_t"))}</dt><dd>${esc(t("def_trust"))}</dd></dl>
     <p class="sub" data-population>${esc(t("start_pop", { n: o.entities, lv: LEVEL_MANY[level], r: o.rated, d: date(meta.data_generated) }))}</p>
     <p><label class="searchto" for="q">${esc(t("start_search"))} ›</label></p>
     <p>${esc(t("start_intro", { lv: LEVEL_MANY[level] }))}</p>
