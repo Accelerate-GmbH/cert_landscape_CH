@@ -822,7 +822,7 @@ export default {
   def_sov_t: "Sovereignty",
   def_sov: "The organisation's control plane reaches its services and dependencies: it can actively manage them and has options to change them. It can act digitally in its own name (digital agency), and the key strategic control points are under democratic control.",
   def_trust_t: "Trust",
-  def_trust: "In the digital world, and for decisions increasingly taken autonomously, trust rests on machine verification: a machine can check who acted, under which authority, and whether the data are authentic and unaltered.",
+  def_trust: "In the digital world, and for decisions increasingly taken autonomously, trust rests on verification: a machine or a person can check who acted, under which authority, and whether the data are authentic and unaltered.",
   start_pop: "{n} {lv} in the radar's directory, {r} of them rated · data as of {d}",
   start_search: "Search for an organisation",
   to_my_org: "to my organisation →",

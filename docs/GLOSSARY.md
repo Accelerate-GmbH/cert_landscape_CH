@@ -941,11 +941,11 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | | |
 |---|---|
 | Status | **Approved** by Daniel Saeuberli 21.12.2026 (definition on the start page of /v2). |
-| Definition | In the digital world, and for decisions increasingly taken autonomously, trust rests on machine verification: a machine can check who acted, under which authority, and whether the data are authentic and unaltered. |
+| Definition | In the digital world, and for decisions increasingly taken autonomously, trust rests on verification: a machine or a person can check who acted, under which authority, and whether the data are authentic and unaltered. |
 | Source | Project definition (decision of 21.12.2026). Related terms: «authentication», «verification», «identity building block». |
 | Deprecated synonyms | – |
 | Machine-readable names kept | None. |
-| Notes | Machine verification establishes authenticity and integrity of data and the authority of the actor as stated; it does not establish factual accuracy (EDITORIAL ED-15). |
+| Notes | Verification by a machine or a person establishes authenticity and integrity of data and the authority of the actor as stated; it does not establish factual accuracy (EDITORIAL ED-15). |
 
 ## 4 Abbreviations
 

@@ -822,7 +822,7 @@ export default {
   def_sov_t: "Sovranità",
   def_sov: "Il piano di controllo dell'organizzazione raggiunge i suoi servizi e le sue dipendenze: può gestirli attivamente e dispone di opzioni per cambiarli. Può agire digitalmente a proprio nome (capacità d'azione digitale) e i punti di controllo strategici chiave sono sotto controllo democratico.",
   def_trust_t: "Fiducia",
-  def_trust: "Nel mondo digitale e per decisioni prese in modo sempre più autonomo, la fiducia si basa sulla verifica automatica: una macchina può verificare chi ha agito, con quale autorità e se i dati sono autentici e integri.",
+  def_trust: "Nel mondo digitale e per decisioni prese in modo sempre più autonomo, la fiducia si basa sulla verifica: una macchina o una persona può verificare chi ha agito, con quale autorità e se i dati sono autentici e integri.",
   start_pop: "{n} {lv} nell’elenco del radar, di cui {r} con una valutazione · dati del {d}",
   start_search: "Cerca un’organizzazione",
   to_my_org: "alla mia organizzazione →",

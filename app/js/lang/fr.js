@@ -822,7 +822,7 @@ export default {
   def_sov_t: "Souveraineté",
   def_sov: "Le plan de contrôle de l'organisation atteint ses services et ses dépendances : elle peut les piloter activement et dispose d'options pour en changer. Elle peut agir numériquement en son propre nom (capacité d'agir numérique), et les points de contrôle stratégiques clés sont sous contrôle démocratique.",
   def_trust_t: "Confiance",
-  def_trust: "Dans le monde numérique et pour des décisions de plus en plus prises de manière autonome, la confiance repose sur la vérification par machine : une machine peut vérifier qui a agi, avec quelle autorité et si les données sont authentiques et intactes.",
+  def_trust: "Dans le monde numérique et pour des décisions de plus en plus prises de manière autonome, la confiance repose sur la vérification : une machine ou une personne peut vérifier qui a agi, avec quelle autorité et si les données sont authentiques et intactes.",
   start_pop: "{n} {lv} dans le répertoire du radar, dont {r} avec une évaluation · données du {d}",
   start_search: "Rechercher une organisation",
   to_my_org: "vers mon organisation →",

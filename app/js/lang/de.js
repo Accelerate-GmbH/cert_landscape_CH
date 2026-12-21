@@ -822,7 +822,7 @@ export default {
   "def_sov_t": "Souveränität",
   "def_sov": "Die Steuerungsebene einer Organisation reicht bis zu ihren Diensten und Abhängigkeiten: Sie kann sie aktiv steuern und hat Optionen, sie zu wechseln. Sie kann digital in eigenem Namen handeln (digitale Handlungsfähigkeit), und die wichtigsten strategischen Kontrollpunkte stehen unter demokratischer Kontrolle.",
   "def_trust_t": "Vertrauen",
-  "def_trust": "In der digitalen Welt und bei zunehmend autonom getroffenen Entscheidungen beruht Vertrauen darauf, dass eine Maschine prüfen kann, wer gehandelt hat, mit welcher Befugnis und ob die Daten echt und unverändert sind.",
+  "def_trust": "In der digitalen Welt und bei zunehmend autonom getroffenen Entscheidungen beruht Vertrauen darauf, dass eine Maschine resp. ein Mensch prüfen kann, wer gehandelt hat, mit welcher Befugnis und ob die Daten echt und unverändert sind.",
   "start_pop": "{n} {lv} im Verzeichnis des Radars, davon {r} mit Bewertung · Datenstand {d}",
   "start_search": "Organisation suchen",
   "to_my_org": "zu meiner Organisation →",
