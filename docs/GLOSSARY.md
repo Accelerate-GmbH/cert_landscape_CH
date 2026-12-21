@@ -925,6 +925,28 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Machine-readable names kept | `sources`, `checked` members of curated configuration entries; `tools/check_repo.py` curated-statement checks. |
 | Notes | «Working method» (RES-TERM-01, AQ-084) is retired: no source defines it and no requirement depends on it (decision of 14.12.2026, #123). |
 
+#### sovereignty (digital)
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 21.12.2026 (definition on the start page of /v2). |
+| Definition | Property of an organisation: its control plane reaches its services and dependencies, so that it can actively manage them and has options to change them; it can act digitally in its own name (digital agency); and the key strategic control points are under democratic control. |
+| Source | Project definition (decision of 21.12.2026). Related terms: «control layer», «lever», «replaceability», «identity building block», «sovereign democratic control» (#411). |
+| Deprecated synonyms | «Souveränität» as a general term without these elements. |
+| Machine-readable names kept | Category key `sovereignty` (rating category; narrower: measured network, DNS, hosting and CA jurisdiction). |
+| Notes | The rating category «sovereignty» measures part of this property; the definition is broader than what is rated. |
+
+#### trust (digital)
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 21.12.2026 (definition on the start page of /v2). |
+| Definition | In the digital world, and for decisions increasingly taken autonomously, trust rests on machine verification: a machine can check who acted, under which authority, and whether the data are authentic and unaltered. |
+| Source | Project definition (decision of 21.12.2026). Related terms: «authentication», «verification», «identity building block». |
+| Deprecated synonyms | – |
+| Machine-readable names kept | None. |
+| Notes | Machine verification establishes authenticity and integrity of data and the authority of the actor as stated; it does not establish factual accuracy (EDITORIAL ED-15). |
+
 ## 4 Abbreviations
 
 | Abbreviation | Expansion | Source or entry |
