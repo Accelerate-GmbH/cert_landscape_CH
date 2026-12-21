@@ -14,7 +14,8 @@
 //
 // Checks per journey, besides the steps: page errors; clicks against the
 // group's max_clicks; for lay groups, check codes (e.g. sov.ca) or text keys
-// (e.g. blk_how_mail) visible on the last page; load time of the last page.
+// (e.g. blk_how_mail) visible on the last page; load time of the last page;
+// load time after each click (reported per journey and summarised, no limit).
 // A journey also breaks on any request to an origin other than the site's
 // (project rule: no requests to third parties when a page is opened; BL-015).
 // Exit code 1 when a journey of today's site breaks; targets of the proposal
@@ -38,8 +39,9 @@ const ARG = process.argv[2] || path.join(ROOT, "pub");
 const OUT = process.argv[3];
 const { personas, journeys, ignore } = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/user_journeys.json"), "utf8"));
 const pw = createRequire(import.meta.url)("playwright");
-// browser set (docs/adr/ADR-027.md of the private repository, P-19, provisional):
-// HARNESS_BROWSER chromium | firefox | webkit; HARNESS_DEVICE a Playwright device name (mobile variant)
+// browser set (private repository: docs/REQUIREMENTS.md REQ-Q-017, decision of 21.12.2026, #206; ADR-027 P-19):
+// HARNESS_BROWSER chromium | firefox | webkit; HARNESS_DEVICE a Playwright device name (mobile variant),
+// e.g. HARNESS_BROWSER=webkit HARNESS_DEVICE="iPhone 13"
 const ENGINE = process.env.HARNESS_BROWSER || "chromium";
 const DEVICE = process.env.HARNESS_DEVICE ? pw.devices[process.env.HARNESS_DEVICE] : null;
 if (!pw[ENGINE] || (process.env.HARNESS_DEVICE && !DEVICE)) { console.error(`unknown browser or device: ${ENGINE} ${process.env.HARNESS_DEVICE || ""}`); process.exit(2); }
@@ -86,6 +88,9 @@ for (const j of journeys.filter((x) => !ONLY || ONLY.test(x.id))) {
     if (new URL(u).origin !== ORIGIN) foreign.push(u);
   });
   let failed = null, clicks = 0, loadMs = 0;
+  // load time after each click, in ms (baseline of docs/adr/ADR-027.md P-20, decision of 21.12.2026, private #206;
+  // recorded for three months, no limit until the limits are set)
+  const clickMs = [];
   // outcome steps (BL-026): {"outcome": selector, "match": regular expression on its text}; they assert the
   // story outcome and are reported apart from reachability (the other steps). Variants (private #356):
   // "count": n, exactly n elements match the selector; "absent": true, no element matches it (negative control)
@@ -129,7 +134,9 @@ for (const j of journeys.filter((x) => !ONLY || ONLY.test(x.id))) {
         } else {
           const el = page.locator(s.outcome).first();
           await el.waitFor({ state: "visible", timeout: 3000 });
-          if (s.match && !new RegExp(s.match).test(await el.innerText())) throw new Error("no match");
+          // the options of a <select> are its text (Firefox gives a select no innerText; Chromium and WebKit
+          // give the option texts, one per line)
+          if (s.match && !new RegExp(s.match).test(await el.evaluate((n) => (n.tagName === "SELECT" ? [...n.options].map((o) => o.text).join("\n") : n.innerText)))) throw new Error("no match");
           if (s.count !== undefined && (await page.locator(s.outcome).count()) !== s.count) throw new Error("count");
         }
         if (outcome !== false) outcome = true;
@@ -139,7 +146,7 @@ for (const j of journeys.filter((x) => !ONLY || ONLY.test(x.id))) {
     try {
       if (s.go) { const t0 = Date.now(); await page.goto(BASE + s.go); await page.waitForLoadState("networkidle"); loadMs = Date.now() - t0; }
       else if (s.fill) { await page.fill(s.fill[0], s.fill[1]); await page.waitForTimeout(700); }
-      else if (s.click) { clicks++; const t0 = Date.now(); await page.locator(s.click).first().click({ timeout: 3000 }); await page.waitForLoadState("networkidle"); await page.waitForTimeout(300); loadMs = Date.now() - t0;
+      else if (s.click) { clicks++; const t0 = Date.now(); await page.locator(s.click).first().click({ timeout: 3000 }); await page.waitForLoadState("networkidle"); await page.waitForTimeout(300); loadMs = Date.now() - t0; clickMs.push(loadMs);
         mark = await page.evaluate(() => window.__drill || null); }
       // the browser's back button (drill-down context): the previous address with its scroll position
       else if (s.back) { await page.goBack({ waitUntil: "commit" }).catch(() => null); await page.waitForLoadState("networkidle"); await page.waitForTimeout(400); }
@@ -184,7 +191,7 @@ for (const j of journeys.filter((x) => !ONLY || ONLY.test(x.id))) {
   // a request to another origin fails the journey (project rule: no third-party requests; finding VER-11)
   if (ctxFail.length) hints.push(`Drill-down context not kept: ${ctxFail.join("; ")}.`);
   if (outcome === false) hints.push(`The story outcome is not shown; check the content of the page${outFail.length ? ` (${outFail.join("; ")})` : ""}.`);
-  results.push({ ...j, who, ok: !failed && outcome !== false && !foreign.length, failed, outcome: failed ? null : outcome, errors, clicks, loadMs, hints, ctxFail });
+  results.push({ ...j, who, ok: !failed && outcome !== false && !foreign.length, failed, outcome: failed ? null : outcome, errors, clicks, loadMs, clickMs, hints, ctxFail });
   await ctx.close();
 }
 await browser.close();
@@ -198,21 +205,24 @@ const reach = (r) => (r.failed ? (r.failed.step ? `no (step ${r.failed.step})` :
 const outc = (r) => (r.outcome === true ? "verified" : r.outcome === false ? "not shown" : "not asserted")
   + (r.interview ? `; ${r.interview}: interview not performed, not verified` : "");
 const out = [`# User group harness`, ``, `Website: ${BASE} · browser: ${ENGINE_LABEL} · run: ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`, ``,
-  `| ID | Stories | User group (role, language) | Story played | Reachable | Outcome | Status | Clicks | Suggestions |`, `|---|---|---|---|---|---|---|---|---|`,
-  ...results.map((r) => `| ${r.id} | ${storyIds(r)} | ${r.who.name} (${r.who.role}, ${r.who.lang}) | ${r.story} | ${reach(r)} | ${outc(r)} | ${status(r)} | ${r.clicks} | ${r.hints.join(" ") || "–"} |`)];
+  `| ID | Stories | User group (role, language) | Story played | Reachable | Outcome | Status | Clicks | Load per click (ms) | Suggestions |`, `|---|---|---|---|---|---|---|---|---|---|`,
+  ...results.map((r) => `| ${r.id} | ${storyIds(r)} | ${r.who.name} (${r.who.role}, ${r.who.lang}) | ${r.story} | ${reach(r)} | ${outc(r)} | ${status(r)} | ${r.clicks} | ${r.clickMs.join(", ") || "–"} | ${r.hints.join(" ") || "–"} |`)];
 const sum = (f) => results.filter(f).length;
 // summary (private #356, #370): three kinds of evidence reported apart, no statement of story coverage:
 // reachability (the journey reaches its last step), task correctness (its asserted outcomes are shown) and
 // interviews (comprehension checks with real users, which this harness cannot perform)
 const isDrill = (r) => r.steps.some((x) => x.route !== undefined || x.inview || x.focus || x.restored);
 const asserted = results.filter((r) => r.steps.some((x) => x.outcome || x.download) || isDrill(r));
+const allMs = results.flatMap((r) => r.clickMs).sort((a, b) => a - b);
+const pct = (q) => allMs[Math.min(allMs.length - 1, Math.ceil(q * allMs.length) - 1)];
 const stories = [...new Set(results.flatMap((r) => r.stories || []))].sort();
 out.push("", "## Evidence by kind", "",
   `* Automated reachability: ${sum((r) => !r.failed)} of ${results.length} journeys reach their last step without a request to another origin.`,
   `* Task correctness: ${asserted.filter((r) => r.outcome === true).length} of ${asserted.length} journeys with asserted outcomes show them; not shown ${asserted.filter((r) => r.outcome === false).length}, not reached ${asserted.filter((r) => r.failed).length}; ${results.length - asserted.length} journeys assert no outcome.`,
   `* Interview evidence: 0 of ${sum((r) => r.interview)} comprehension checks performed by this harness (${results.filter((r) => r.interview).map((r) => `${r.id} ${r.interview}`).join(", ") || "none"}); an interview record is evidence of its own and is not produced here.`,
   `* Drill-down context: ${results.filter((r) => isDrill(r) && !r.failed && !r.ctxFail.length).length} of ${results.filter(isDrill).length} journeys with context steps keep the context (address, item in view, focus, back with scroll position); context steps failed ${results.reduce((a, r) => a + r.ctxFail.length, 0)}.`,
-  `* Stories played: ${stories.length} (${stories.join(", ") || "none"}); journeys without a story id: ${results.filter((r) => !(r.stories || []).length).map((r) => r.id).join(", ") || "none"}.`);
+  `* Stories played: ${stories.length} (${stories.join(", ") || "none"}); journeys without a story id: ${results.filter((r) => !(r.stories || []).length).map((r) => r.id).join(", ") || "none"}.`,
+  `* Load time per click (baseline, no limit; private docs/adr/ADR-027.md P-20): ${allMs.length ? `${allMs.length} clicks, median ${pct(0.5)} ms, 95th percentile ${pct(0.95)} ms, maximum ${allMs[allMs.length - 1]} ms` : "no click"}; the hint above 3 s is informative.`);
 out.push("", `${sum((r) => r.ok && !r.target)} automated journeys passed; ${sum((r) => r.interview)} comprehension checks await interviews.`);
 out.push("", `Failed ${sum((r) => !r.ok && !r.target)} of ${sum((r) => !r.target)} automated journeys; reachable ${sum((r) => !r.failed)} of ${results.length}; outcome verified ${sum((r) => r.outcome === true)}, not shown ${sum((r) => r.outcome === false)}, not asserted ${sum((r) => !r.failed && r.outcome === null)}; targets of the proposal passed ${sum((r) => r.ok && r.target)} of ${sum((r) => r.target)}; suggestions ${results.reduce((a, r) => a + r.hints.length, 0)}.`);
 const md = out.join("\n");
