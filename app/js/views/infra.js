@@ -37,13 +37,15 @@ function users(u) {
 export const linkSwiyu = (text, selfId) => (/^swiyu/.test(selfId || "") ? esc(text)
   : esc(text).replace(/\bswiyu\b(?![.\-])/g, '<a href="#/dienst/swiyu">swiyu</a>'));
 
-// environment of a service: production or sandbox, with what each means
-export const envBadge = (i) => (i.environment ? `<p class="small"><span class="badge ${i.environment === "production" ? "ok" : "wait"}">${esc(t("env_" + i.environment))}</span>
-      ${esc(t("env_" + i.environment + "_d"))}${i.environment_assessment ? " " + esc(t("env_assessment")) : ""}</p>` : "");
+// environment of a service: production or sandbox, with what each means; bare (swiyu service page): the badge only
+export const envBadge = (i, bare = false) => (i.environment ? `<p class="small"><span class="badge ${i.environment === "production" ? "ok" : "wait"}">${esc(t("env_" + i.environment))}</span>${bare ? ""
+      : `
+      ${esc(t("env_" + i.environment + "_d"))}${i.environment_assessment ? " " + esc(t("env_assessment")) : ""}`}</p>` : "");
 
 // the posture of a service: value of its own hosts and what they rest on (part of its users' supply chain)
 // full: the posture in detail, as the supply chain of the service's users (categories, checks, hosts with evidence)
-export function posture(i, cfg, full = false) {
+// bare (swiyu service page): without the explanatory paragraph
+export function posture(i, cfg, full = false, bare = false) {
   const rest = REST.map((c) => {
     const rows = (i.rests_on || {})[c] || [];
     return rows.length ? `<tr><th>${esc(t("rest_" + c))}</th><td>${rows.map((r) => `${dot(STATUS[r.status] || "none")} ${esc(r.value || t("not_checked"))} <span class="muted small">${r.hosts} ${esc(t("hosts"))}</span>`).join("<br>")}</td></tr>` : "";
@@ -56,7 +58,7 @@ export function posture(i, cfg, full = false) {
       ${full && i.hosts ? postureDetail(i, cfg) : i.examples && i.examples.length ? `<p class="muted small">${esc(t("measured_hosts"))}: ${i.examples.map(esc).join(", ")}${i.hosts > i.examples.length ? " …" : ""}</p>` : ""}`;
   // on the service page the whole section folds: its title and the overall value stay visible
   return full ? `<details class="psec"><summary><h2>${esc(t("svc_posture"))}</h2> ${head.replace(/^<p>|<\/p>$/g, "")}</summary>
-      <p class="muted small">${esc(t("svc_posture_d"))}</p>${body}</details>` : head + body;
+      ${bare ? "" : `<p class="muted small">${esc(t("svc_posture_d"))}</p>`}${body}</details>` : head + body;
 }
 
 function postureDetail(i, cfg) {

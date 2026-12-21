@@ -357,7 +357,7 @@ table.reg[data-regtable] td:nth-child(8) { min-width: 180px; }
 .sx-controls input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); min-width: 240px; max-width: 100%; }
 .sx-only { border: 0; padding: 0; margin: 0; display: flex; gap: 12px; }
 .sx-table td { vertical-align: top; }
-.sx-table .qh { margin-left: 4px; text-decoration: none; font-weight: 600; }
+.qh { margin-left: 4px; text-decoration: none; font-weight: 600; }
 .sx-exp { font-size: 15px; text-decoration: none; min-width: 24px; min-height: 24px; }
 .sx-detail > td { background: var(--bg); padding: 10px 12px 14px; }
 .sx-detail-in { max-width: 1080px; }

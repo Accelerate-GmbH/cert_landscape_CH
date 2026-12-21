@@ -6,6 +6,8 @@
 // the users' value: colour means «use detected». Not detected is not the same
 // as not used; only what shows in DNS, certificates, redirects or a register
 // is detected.
+// extra.bare (swiyu, decision of Daniel Saeuberli, 17.12.2026): the map, its legend and the counts only,
+// without the explanatory notes.
 import { t, LEVEL_MANY } from "../text.js";
 import { esc } from "../ui.js";
 import { loadMap } from "./lens.js";
@@ -88,9 +90,10 @@ export async function usersMap(keys, ix, extra = {}) {
     <p class="legend"><span><span class="sw um-ct"></span>${esc(t("um_canton"))}</span><span><span class="sw um-mu"></span>${esc(t("um_muni"))}</span>
       ${lawCt.size ? `<span><span class="sw um-law"></span>${esc(t("um_law"))}</span>` : ""}
       <span><span class="sw um-pt"></span>${esc(t(xs.length ? "um_points_reg" : "um_points"))}</span></p>
-    ${set.size || lawCt.size ? svg : `<p class="empty-map"><span class="badge wait">${esc(t("um_none"))}</span> ${esc(t("um_none_d"))}</p>`}
-    <p class="muted small">${esc(t("um_note"))}${counts.length ? " " + counts.map(([lv, n]) => `${esc(many(lv))} ${n}`).join(" · ") : ""}</p>
-    ${extra.lists === false ? (extra.note === "" ? "" : `<p class="muted small">${esc(t("um_see_table"))}</p>`) : `${list("federal")}${list("office")}
+    ${set.size || lawCt.size ? svg : `<p class="empty-map"><span class="badge wait">${esc(t("um_none"))}</span>${extra.bare ? "" : " " + esc(t("um_none_d"))}</p>`}
+    ${extra.bare ? (counts.length ? `<p class="muted small" data-um-counts>${counts.map(([lv, n]) => `${esc(many(lv))} ${n}`).join(" · ")}</p>` : "")
+      : `<p class="muted small">${esc(t("um_note"))}${counts.length ? " " + counts.map(([lv, n]) => `${esc(many(lv))} ${n}`).join(" · ") : ""}</p>`}
+    ${extra.lists === false ? "" : `${list("federal")}${list("office")}
     ${pointList ? `<h4>${esc(t(xs.length ? "um_points_list_reg" : "um_points_list"))}</h4>${pointList}` : ""}
     ${(extra.unplaced || []).length ? `<h4>${esc(t("um_unplaced"))} · ${extra.unplaced.length}</h4><ul class="ents">${extra.unplaced.map((u) =>
       `<li>${u.href ? `<a href="${esc(u.href)}">${esc(u.name)}</a>` : esc(u.name)}</li>`).join("")}</ul>` : ""}`}</div>`;

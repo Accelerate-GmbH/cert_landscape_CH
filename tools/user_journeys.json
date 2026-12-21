@@ -2181,9 +2181,10 @@
    "refs": [
     "private REQ-F-078",
     "private #408",
-    "data contract 2.22.0, swiyu list files SX-1 to SX-5"
+    "data contract 2.22.0, swiyu list files SX-1 to SX-5",
+    "decisions of Daniel Saeuberli, 17.12.2026 and 21.12.2026 (data-only swiyu pages, no legal bases)"
    ],
-   "story": "On the swiyu service page I want to see per environment how many statements of each list of the Trust Registry are valid, with the note that signatures are not verified, and open the list of participants flagged as non-compliant.",
+   "story": "On the swiyu service page I want to see per environment how many statements of each list of the Trust Registry are valid, with the note that signatures are not verified and its explanation behind «?», without descriptive paragraphs or legal bases, and open the list of participants flagged as non-compliant.",
    "steps": [
     {
      "go": "#/dienst/swiyu?env=production"
@@ -2198,6 +2199,46 @@
     {
      "outcome": "[data-sx-summary] [data-swiyu-unverified]",
      "match": "ungeprüft"
+    },
+    {
+     "outcome": "[data-service] p:has-text('rechtlicher Wirkung')",
+     "absent": true
+    },
+    {
+     "outcome": "[data-service] [data-regenv] > p:not(.small)",
+     "absent": true
+    },
+    {
+     "outcome": "[data-service] p:has-text('Geprüft am')",
+     "absent": true
+    },
+    {
+     "outcome": "[data-provider-posture] p:has-text('Lieferkette jeder Organisation')",
+     "absent": true
+    },
+    {
+     "outcome": "[data-service-use] > p:not([data-use-src])",
+     "absent": true
+    },
+    {
+     "outcome": "[data-users-map] p.muted:not([data-um-counts])",
+     "absent": true
+    },
+    {
+     "outcome": "[data-sx-summary] > p:not([data-swiyu-unverified]):not([data-swiyu-method]):not([data-sx-sum-src])",
+     "absent": true
+    },
+    {
+     "outcome": "[data-sx-summary] [data-sx-sum-src]",
+     "match": "^Quellen: swiyu Trust Registry"
+    },
+    {
+     "outcome": "[data-sx-summary] [data-sx-sum-src]:has-text('Liste abgefragt')",
+     "absent": true
+    },
+    {
+     "outcome": "main h2:text-is('Rechtsgrundlagen')",
+     "absent": true
     },
     {
      "scroll": "[data-regenv='production'] [data-sx-sum='non_compliance'] a"
@@ -2220,6 +2261,20 @@
     },
     {
      "restored": true
+    },
+    {
+     "outcome": "[data-sx-summary] [data-swiyu-method]:not([hidden])",
+     "absent": true
+    },
+    {
+     "click": "[data-sx-summary] [data-swiyu-qh]"
+    },
+    {
+     "outcome": "[data-sx-summary] [data-swiyu-qh][aria-expanded='true']"
+    },
+    {
+     "outcome": "[data-sx-summary] [data-swiyu-method]",
+     "match": "^Der Radar prüft weder die Signaturen der Statements und Statuslisten noch die Einträge der DID-Logs"
     }
    ],
    "persona": "privat"
@@ -2276,9 +2331,10 @@
    "refs": [
     "data contract 2.22.0, swiyu list files SX-1 to SX-5",
     "decision of Daniel Saeuberli, 17.12.2026 (Swiyu Trust Registry Explorer as a model)",
-    "private REQ-F-078"
+    "private REQ-F-078",
+    "decisions of Daniel Saeuberli, 17.12.2026 and 21.12.2026 (data-only swiyu pages); docs/GLOSSARY.md «status list», «statement validity», «DID log»"
    ],
-   "story": "In the lists of the swiyu Trust Registry I want to see participants flagged as non-compliant marked in the identity trust statements, and switch to the verification query public statements and to the sandbox; the address names the list and back returns to the previous list.",
+   "story": "In the lists of the swiyu Trust Registry I want to see participants flagged as non-compliant marked in the identity trust statements, without descriptive paragraphs, with one «?» per column that opens only the definition of that column, and switch to the verification query public statements and to the sandbox; the address names the list and back returns to the previous list.",
    "steps": [
     {
      "go": "#/dienst/swiyu/register?env=production&list=identity"
@@ -2293,6 +2349,70 @@
     {
      "outcome": "[data-sx-list-tab='identity'][aria-current]",
      "match": "idTS"
+    },
+    {
+     "outcome": "[data-sx-head] > p:not([data-swiyu-unverified]):not([data-swiyu-method])",
+     "absent": true
+    },
+    {
+     "outcome": "[data-sx-register] > p:not([data-sx-api])",
+     "absent": true
+    },
+    {
+     "outcome": "main h2:text-is('Rechtsgrundlagen')",
+     "absent": true
+    },
+    {
+     "outcome": "[data-sx-head] [data-swiyu-qh][aria-expanded='false']"
+    },
+    {
+     "outcome": "[data-sx-head] [data-swiyu-method]:not([hidden])",
+     "absent": true
+    },
+    {
+     "outcome": "th [data-sx-qh='status'][aria-controls='sx-def-status']"
+    },
+    {
+     "outcome": "th [data-sx-qh='time'][aria-controls='sx-def-time']"
+    },
+    {
+     "outcome": "th [data-sx-qh='validity'][aria-controls='sx-def-validity']"
+    },
+    {
+     "outcome": "th [data-sx-qh='base'][aria-controls='sx-def-base']"
+    },
+    {
+     "outcome": "th [data-sx-qh]",
+     "count": 4
+    },
+    {
+     "outcome": "[data-sx-def]:not([hidden])",
+     "absent": true
+    },
+    {
+     "click": "th [data-sx-qh='status']"
+    },
+    {
+     "outcome": "[data-sx-def='status']",
+     "match": "^Status: Eintrag in der Statusliste"
+    },
+    {
+     "outcome": "[data-sx-def]:not([data-sx-def='status']):not([hidden])",
+     "absent": true
+    },
+    {
+     "click": "th [data-sx-qh='base']"
+    },
+    {
+     "outcome": "[data-sx-def='base']",
+     "match": "^Base Registry: DID-Log, die JSON-Lines-Datei"
+    },
+    {
+     "outcome": "[data-sx-def='time']:not([hidden]), [data-sx-def='validity']:not([hidden])",
+     "absent": true
+    },
+    {
+     "outcome": "[data-sx-qh='time'][aria-expanded='false']"
     },
     {
      "click": "[data-sx-list-tab='verification']"

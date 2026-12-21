@@ -3,10 +3,11 @@
 // fetching, the entries of the trust lists that name it, and the summary of its DID log in the
 // swiyu Base Registry (docs/DATA_CONTRACT.md 2.21.0, swiyu_dids.json, swiyu/<id>.json, SV-1 to SV-6).
 // Statements that are not valid are shown apart and marked; names only from valid statements.
+// Data only (decision of Daniel Saeuberli, 17.12.2026): headings, labels, values, legends and the method note.
 import * as data from "../data.js";
 import { t } from "../text.js";
 import { esc, uidRef } from "../ui.js";
-import { KINDS, CLASSES, stamp, pick, vBadge, fetchedNote } from "./swiyu.js";
+import { KINDS, CLASSES, stamp, pick, vBadge, fetchedNote, bindHelp } from "./swiyu.js";
 import { xHref } from "./swiyuexp.js";
 
 // content of a statement by kind
@@ -64,8 +65,7 @@ function logView(l) {
     : esc(t("swy_log_unverified", { r: l.reason || "–" }));
   return `<p data-swiyu-log-status="read">${deact} ${esc(t(l.structure === "spec" ? "swy_log_read" : "swy_log_read_raw",
       { n: l.versions, u: stamp(l.updated), c: stamp(l.created) }))}</p>
-    <p class="muted small">${how}${l.scid_match === false ? " · " + esc(t("swy_log_scid")) : ""} · <a href="${esc(l.url)}" rel="noopener">${esc(t("swy_log_src"))}</a></p>
-    <p class="muted small">${esc(t("swy_log_limits"))}</p>`;
+    <p class="muted small">${how}${l.scid_match === false ? " · " + esc(t("swy_log_scid")) : ""} · <a href="${esc(l.url)}" rel="noopener">${esc(t("swy_log_src"))}</a></p>`;
 }
 
 function envView(e, env) {
@@ -83,9 +83,9 @@ function envView(e, env) {
     <h3>${esc(t("swy_did_statements"))}</h3><p class="small">${esc(t("swy_did_counts", { n: rows.length }))}${counts ? ": " + counts : ""}</p>
     ${valid.length ? `<h3>${esc(t("swy_did_valid_h", { n: valid.length }))}</h3>${table(valid, e.purposes, "data-swiyu-valid", env)}` : `<p class="muted">${esc(t("swy_did_no_valid"))}</p>`}
     ${other.length ? `<details data-swiyu-invalid${valid.length ? "" : " open"}><summary>${esc(t("swy_did_other_h", { n: other.length }))}</summary>
-      <p class="muted small">${esc(t("swy_did_other_d"))}</p>${table(other, e.purposes, "", env)}</details>` : ""}
+      ${table(other, e.purposes, "", env)}</details>` : ""}
     <p class="small">${esc(t("swy_did_src"))}: ${KINDS.filter((k) => (e.src || {})[k]).map((k) => `<a href="${esc(e.src[k])}" rel="noopener">${esc(t("swy_kind_" + k))}</a>`).join(" · ")}</p>
-    <h3>${esc(t("swy_log_title"))}</h3><p class="small">${esc(t("swy_log_intro"))}</p><div data-swiyu-log>${logView(e.log)}</div></div>`;
+    <h3>${esc(t("swy_log_title"))}</h3><div data-swiyu-log>${logView(e.log)}</div></div>`;
 }
 
 export async function render(el, params) {
@@ -107,6 +107,7 @@ export async function render(el, params) {
       <p class="mono small" data-swiyu-did-value>${esc(doc.did)}</p>${envs.length === 1 ? `<p><span class="badge${first === "production" ? " ok" : " wait"}">${esc(t("env_" + first))}</span></p>` : ""}
       ${fetchedNote(doc.fetched_at, doc.checked)}<p class="small"><a href="${esc(xHref("inspect", { did: doc.did }))}" data-sx-inspect-link>${esc(t("sx_inspect_this"))} ›</a></p>${tabs}</section>
     <section>${envs.map((x) => envView(doc.envs[x], x).replace('class="swy-did"', `class="swy-did"${x === first ? "" : " hidden"}`)).join("")}</section>`;
+  bindHelp(el);
   // the tabs switch the environment
   el.querySelectorAll("[data-regtab]").forEach((a) => a.addEventListener("click", (ev) => {
     ev.preventDefault();

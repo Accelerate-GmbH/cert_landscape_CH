@@ -23,8 +23,23 @@ export const didShort = (d) => "…" + (d || "").split(":").pop().slice(0, 8);
 // a validity class as a badge: «valid» plain, every other class marked
 export const vBadge = (v) => `<span class="badge${v === "valid" ? " ok" : " warn"}" data-validity="${esc(v)}">${esc(t("swy_v_" + v))}</span>`;
 
-// the time of fetching and the note that signatures are not verified (SV-2, SV-4)
+// the method note: the time of fetching and «not verified», with a «?» that opens the one sentence on what
+// the radar does not verify (statements, status lists, DID log entries; SV-2, SV-4, SV-6; EDITORIAL ED-15)
+let NOTES = 0;
 export function fetchedNote(fetchedAt, checked) {
+  const id = `swy-method-${++NOTES}`;
   return `<p class="muted small" data-swiyu-unverified>${esc(t("swy_fetched", { d: fetchedAt ? stamp(fetchedAt) : date(checked) }))}
-    · <span class="badge warn">${esc(t("swy_unverified_badge"))}</span> ${esc(t("swy_unverified"))}</p>`;
+    · <span class="badge warn">${esc(t("swy_unverified_badge"))}</span> <button type="button" class="link qh" data-swiyu-qh aria-expanded="false" aria-controls="${id}"
+      aria-label="${esc(t("sx_help_label", { c: t("swy_unverified_badge") }))}">?</button></p>
+    <p class="sx-help small" id="${id}" hidden data-swiyu-method>${esc(t("swy_unverified"))}</p>`;
+}
+
+// a «?» opens or closes only the text it controls (aria-controls)
+export function bindHelp(el, sel = "[data-swiyu-qh]") {
+  el.querySelectorAll(sel).forEach((b) => b.addEventListener("click", () => {
+    const box = el.querySelector("#" + CSS.escape(b.getAttribute("aria-controls")));
+    if (!box) return;
+    box.hidden = !box.hidden;
+    b.setAttribute("aria-expanded", String(!box.hidden));
+  }));
 }

@@ -7,6 +7,10 @@
 // SV-1 to SV-6, SX-1 to SX-5). Signatures are not verified (SV-4); validity is that at the time
 // of fetching (SV-2).
 //
+// Data only (decisions of Daniel Saeuberli, 17.12.2026 and 21.12.2026): headings, column labels, values,
+// legends, the method note «Queried on … · not verified» and one «?» per column for the definitions of
+// docs/GLOSSARY.md («status list», «statement validity», «DID log»); no explanatory paragraphs.
+//
 // Every state that a user can return to is in the address: environment, list, search, filter,
 // sort, page and the opened statement (row=<jti>); DID of the check; time range, scale and series
 // of the history; environment of the map. Opening a statement adds a history entry (ui.js
@@ -15,7 +19,7 @@
 import * as data from "../data.js";
 import { LANG, locale, t } from "../text.js";
 import { esc, uidRef, pushRoute, replaceRoute } from "../ui.js";
-import { CLASSES, stamp, pick, vBadge, fetchedNote, didHref, didShort } from "./swiyu.js";
+import { CLASSES, stamp, pick, vBadge, fetchedNote, bindHelp, didHref, didShort } from "./swiyu.js";
 import { usersMap, swiyuExtra } from "./usermap.js";
 
 export const ENVS = ["production", "sandbox"];
@@ -24,6 +28,8 @@ export const ABBR = { identity: "idTS", verification: "vqPS", issuance_auth: "pi
 const VIEWS = ["register", "inspect", "history", "map"];
 const PAGE = 100;
 const TRUST_LISTS = ["non_compliance", "protected_issuance"];
+// the columns with a «?» that opens their definition
+const QH = ["status", "time", "validity", "base"];
 // the categorical order of the series of the history (one hue per list; environment by line style)
 const SERIES_VAR = { identity: 1, verification: 2, issuance_auth: 3, verification_auth: 4, non_compliance: 5, protected_issuance: 6 };
 const RANGES = ["7", "30", "90", "365", "all"];
@@ -72,12 +78,12 @@ function logShort(l) {
   return `<span data-sx-log="read">${esc(t("sx_log_versions", { n: l.versions ?? "–" }))}${l.deactivated ? ` <span class="badge warn">${esc(t("swy_log_deact"))}</span>` : ""}</span>`;
 }
 
-// header of every view: what the page shows, the time of fetching and the note on signatures
+// header of every view: the title, the time of fetching and the note on signatures
 function head(view, reg, params) {
   const env = ENVS.includes(params.env) ? params.env : "production";
   const tabs = VIEWS.map((v) => `<a class="tab${v === view ? " on" : ""}" href="${esc(xHref(v, v === "register" || v === "map" ? { env } : {}))}"${v === view ? ' aria-current="page"' : ""} data-sx-view="${v}">${esc(t("sx_view_" + v))}</a>`).join("");
   return `<section class="lead org" data-sx-head><nav class="crumbs" aria-label="${esc(t("crumbs_label"))}"><a href="#/dienst/swiyu">swiyu</a> › <span aria-current="page">${esc(t("sx_view_" + view))}</span></nav>
-    <div class="kind">${esc(t("sx_kind"))}</div><h1>${esc(t("sx_h1_" + view))}</h1><p>${esc(t("sx_intro_" + view))}</p>
+    <div class="kind">${esc(t("sx_kind"))}</div><h1>${esc(t("sx_h1_" + view))}</h1>
     ${fetchedNote(reg.fetched_at, reg.checked)}
     <nav class="tabs" aria-label="${esc(t("sx_views_label"))}">${tabs}</nav></section>`;
 }
@@ -156,12 +162,11 @@ function detail(r, i, list, env, ix, src) {
       <p class="small">${esc(t("sx_col_status"))}: ${statusBadge(r.status)} · ${esc(t("sx_col_time"))}: ${timeBadge(r.time)} · ${esc(t("sx_col_validity"))}: ${vBadge(r.validity)}${reason.length ? ` <span class="muted mono small">(${esc(reason.join(", "))})</span>` : ""}</p>
       <div data-sx-parsed>${parsed(r, env)}</div>
       <p><button class="link" data-sx-raw aria-expanded="false" aria-controls="sx-raw-${i}">${esc(t("sx_raw_show"))}</button></p>
-      <div id="sx-raw-${i}" hidden data-sx-rawbox>${r.jwt ? `<p class="small muted">${esc(t("sx_raw_d"))}</p><pre class="sx-json sx-jwt" data-sx-jwt>${esc(r.jwt)}</pre>` : `<p class="small" data-sx-raw-withheld>${esc(t("sx_raw_withheld"))}</p>`}
+      <div id="sx-raw-${i}" hidden data-sx-rawbox>${r.jwt ? `<pre class="sx-json sx-jwt" data-sx-jwt>${esc(r.jwt)}</pre>` : `<p class="small" data-sx-raw-withheld>${esc(t("sx_raw_withheld"))}</p>`}
         <pre class="sx-json">${esc(JSON.stringify(decoded(r), null, 2))}</pre></div>
       <p class="small">${r.sub ? `<a href="${esc(didHref(r.sub, env))}" data-sx-didpage>${esc(t("sx_did_page"))} ›</a> · <a href="${esc(xHref("inspect", { did: r.sub }))}">${esc(t("sx_inspect_this"))} ›</a> · ` : ""}<a href="${esc(src + (r.sub && !TRUST_LISTS.includes(list) ? "&sub=" + encodeURIComponent(r.sub) : ""))}" rel="noopener">${esc(t("sx_in_registry"))}</a></p></div>`;
   const baseTab = `<div role="tabpanel" id="sx-p-${i}-b" aria-labelledby="sx-t-${i}-b" data-sx-panel="base" hidden>
-      ${r.sub ? `<p>${logShort(log)}</p><p class="small">${esc(t(!log ? "sx_log_none_d" : log.status === "not_read" ? "sx_log_external_d" : log.status === "unknown" ? "sx_log_unknown_d" : "sx_log_read_d"))}</p>
-        <p class="small"><a href="${esc(didHref(r.sub, env))}">${esc(t("sx_log_more"))} ›</a></p>` : `<p class="muted">${esc(t("sx_log_no_sub"))}</p>`}</div>`;
+      ${r.sub ? `<p>${logShort(log)}</p><p class="small"><a href="${esc(didHref(r.sub, env))}">${esc(t("sx_log_more"))} ›</a></p>` : `<p class="muted">${esc(t("sx_log_no_sub"))}</p>`}</div>`;
   const tab = (k, on) => `<button role="tab" id="sx-t-${i}-${k}" aria-controls="sx-p-${i}-${k}" aria-selected="${on}" tabindex="${on ? 0 : -1}" class="tab${on ? " on" : ""}" data-sx-tab="${k}">${esc(t(k === "s" ? "sx_tab_statement" : "sx_tab_base"))}</button>`;
   return `<div class="sx-detail-in"><div class="tabs" role="tablist" aria-label="${esc(t("sx_detail_label"))}">${tab("s", true)}${tab("b", false)}</div>${stTab}${baseTab}</div>`;
 }
@@ -176,8 +181,7 @@ function listHead(doc) {
     <tr><th>${esc(t("swy_col_until"))} (exp)</th><td>${esc(stamp(r.expires_at))}</td></tr>
     <tr><th>${esc(t("sx_col_status"))}</th><td>${statusBadge(r.status)}</td></tr>
     <tr><th>${esc(t("sx_col_time"))}</th><td>${timeBadge(r.time)}</td></tr>
-    <tr><th>${esc(t("sx_col_validity"))}</th><td>${vBadge(r.validity)}</td></tr></tbody></table>
-    ${r.validity !== "valid" ? `<p class="small" data-swiyu-list-invalid>${esc(t("swy_list_invalid"))}</p>` : ""}`;
+    <tr><th>${esc(t("sx_col_validity"))}</th><td>${vBadge(r.validity)}</td></tr></tbody></table>`;
 }
 
 // the entries of a trust list: flagged actors with the reason in every language; protected types with their issuers
@@ -219,14 +223,13 @@ async function renderRegister(el, params, reg, uids) {
         <label><input type="radio" name="sx-only" value="" ${state.only ? "" : "checked"} data-sx-only> ${esc(t("sx_all", { n: num(rows.length) }))}</label>
         <label><input type="radio" name="sx-only" value="valid" ${state.only ? "checked" : ""} data-sx-only> ${esc(t("sx_valid_only", { n: num(nValid) }))}</label></fieldset>
       <span class="muted small" id="sx-count" data-sx-count aria-live="polite"></span></div>`;
-  const help = `<div class="sx-help small" id="sx-help" hidden data-sx-help><p><b>${esc(t("sx_col_status"))}:</b> ${esc(t("sx_help_status"))}</p><p><b>${esc(t("sx_col_time"))}:</b> ${esc(t("sx_help_time"))}</p>
-    <p><b>${esc(t("sx_col_validity"))}:</b> ${esc(t("sx_help_validity"))}</p>${list === "identity" || list === "issuance_auth" || list === "verification_auth" ? `<p><b>${esc(t("sx_col_base"))}:</b> ${esc(t("sx_help_base"))}</p>` : ""}</div>`;
+  // one definition per column with a «?», each opened only by the «?» of its column (docs/GLOSSARY.md)
+  const help = `<div data-sx-help>${cols.filter((c) => QH.includes(c[0])).map((c) => `<p class="sx-help small" id="sx-def-${c[0]}" hidden data-sx-def="${c[0]}"><b>${esc(t(c[1]))}:</b> ${esc(t("sx_help_" + c[0]))}</p>`).join("")}</div>`;
   el.innerHTML = `${head("register", reg, params)}
     <section data-sx-register data-sx-env-on="${esc(env)}">${envTabs("register", env, { list })}${listTabs}
       <h2 data-sx-list="${esc(list)}">${esc(t("sx_name_" + list))} (${esc(doc.abbr)})</h2>
-      <p class="small">${esc(t("sx_d_" + list))}</p>
       <p class="small sx-api" data-sx-api>${esc(t("sx_api"))}: <a class="mono" href="${esc(doc.src)}" rel="noopener">${esc(doc.src)}</a> · <a href="${esc(doc.api_spec)}" rel="noopener">${esc(t("sx_api_spec"))}</a> · <a href="${esc(doc.spec)}" rel="noopener">${esc(t("sx_type_spec", { a: doc.abbr }))}</a></p>
-      ${isTL ? listHead(doc) + `<h3>${esc(t("sx_entries_h"))}</h3>${list === "non_compliance" ? `<p class="small">${esc(t("swy_nc_intro"))}</p>` : `<p class="small">${esc(t("swy_pi_intro"))}</p>`}${entries(doc, env)}<h3>${esc(t("sx_list_statement_h"))}</h3>` : ""}
+      ${isTL ? listHead(doc) + `<h3>${esc(t("sx_entries_h"))}</h3>${entries(doc, env)}<h3>${esc(t("sx_list_statement_h"))}</h3>` : ""}
       ${controls}${help}<div class="tblwrap" data-sx-tablewrap></div><nav class="sx-pager" data-sx-pager aria-label="${esc(t("sx_pages_label"))}"></nav></section>`;
   const wrap = el.querySelector("[data-sx-tablewrap]"), pager = el.querySelector("[data-sx-pager]"), count = el.querySelector("[data-sx-count]");
   const addr = (extra = {}) => xHref("register", { env, list, q: state.q, only: state.only ? "valid" : "", sort: state.sort, page: state.page || "", ...extra });
@@ -253,7 +256,8 @@ async function renderRegister(el, params, reg, uids) {
     const th = cols.map((c) => {
       const on = state.sort.replace(/^-/, "") === c[0];
       const aria = on ? ` aria-sort="${state.sort.startsWith("-") ? "descending" : "ascending"}"` : "";
-      const q = ["status", "time", "validity", "base"].includes(c[0]) ? ` <button class="link qh" data-sx-qh aria-expanded="false" aria-controls="sx-help" aria-label="${esc(t("sx_help_label", { c: t(c[1]) }))}">?</button>` : "";
+      const def = QH.includes(c[0]) ? el.querySelector(`#sx-def-${c[0]}`) : null;
+      const q = def ? ` <button type="button" class="link qh" data-sx-qh="${c[0]}" aria-expanded="${!def.hidden}" aria-controls="sx-def-${c[0]}" aria-label="${esc(t("sx_help_label", { c: t(c[1]) }))}">?</button>` : "";
       return `<th${aria}><button class="link sort" data-sx-sort="${c[0]}">${esc(t(c[1]))}${on ? (state.sort.startsWith("-") ? " ↓" : " ↑") : ""}</button>${q}</th>`;
     }).join("");
     wrap.innerHTML = shown.length ? `<table class="cnt reg sx-table" data-sx-table><thead><tr><th><span class="sr">${esc(t("sx_detail_label"))}</span></th>${th}</tr></thead><tbody>
@@ -303,12 +307,9 @@ async function renderRegister(el, params, reg, uids) {
       replaceRoute(addr()); draw();
       const nb = wrap.querySelector(`[data-sx-sort="${k}"]`); if (nb) nb.focus();
     }));
-    wrap.querySelectorAll("[data-sx-qh]").forEach((b) => b.addEventListener("click", () => {
-      const h = el.querySelector("[data-sx-help]"), on = h.hidden;
-      h.hidden = !on;
-      wrap.querySelectorAll("[data-sx-qh]").forEach((x) => x.setAttribute("aria-expanded", String(on)));
-    }));
+    bindHelp(wrap.closest("[data-sx-register]"), "[data-sx-qh]");
   };
+  bindHelp(el);
   const qIn = el.querySelector("[data-sx-q]");
   if (qIn) qIn.addEventListener("input", () => { state.q = qIn.value; state.page = 0; replaceRoute(addr()); draw(); });
   el.querySelectorAll("[data-sx-only]").forEach((x) => x.addEventListener("change", () => { state.only = x.value === "valid"; state.page = 0; replaceRoute(addr()); draw(); }));
@@ -349,8 +350,9 @@ async function renderInspect(el, params, reg) {
     <form data-sx-inspect-form class="sx-inspect"><label for="sx-did">${esc(t("sx_inspect_label"))}</label>
       <input id="sx-did" class="regq mono" type="search" name="did" value="${esc(did)}" autocomplete="off" spellcheck="false" placeholder="did:webvh:…">
       <button type="submit" class="tab">${esc(t("sx_inspect_go"))}</button></form>
-    <p class="muted small">${esc(t("sx_inspect_d", { n: num(all.length) }))}</p>
+    <p class="muted small" data-sx-inspect-n>${esc(t("sx_inspect_d", { n: num(all.length) }))}</p>
     <div data-sx-result>${result}</div></section>`;
+  bindHelp(el);
   el.querySelector("[data-sx-inspect-form]").addEventListener("submit", (ev) => {
     ev.preventDefault();
     location.hash = xHref("inspect", { did: el.querySelector("#sx-did").value.trim() });
@@ -422,7 +424,6 @@ async function renderHistory(el, params, reg) {
   const table = pts.length ? `<details data-sx-histtable><summary>${esc(t("sx_table"))}</summary><div class="tblwrap"><table class="trendtab"><thead><tr><th>${esc(t("sx_date"))}</th>${SERIES.map((s) => `<th>${esc(t("env_" + s.split(".")[0]))} ${esc(ABBR[s.split(".")[1]])}</th>`).join("")}${ENVS.flatMap((e) => ["participants", "verifiers", "issuers"].map((k) => `<th>${esc(t("env_" + e))} ${esc(t("sx_h_" + k))}</th>`)).join("")}</tr></thead>
     <tbody>${pts.map((p) => `<tr><td>${esc(dshow(dayOf(p.date)))}</td>${SERIES.map((s) => { const [e, l] = s.split("."); const v = ((p.envs || {})[e] || {})[l]; return `<td>${v ?? "–"}</td>`; }).join("")}${ENVS.flatMap((e) => ["participants", "verifiers", "issuers"].map((k) => `<td>${((p.envs || {})[e] || {})[k] ?? "–"}</td>`)).join("")}</tr>`).join("")}</tbody></table></div></details>` : "";
   el.innerHTML = `${head("history", reg, params)}<section data-sx-history>
-    <p class="small">${esc(t("sx_hist_d"))}</p>
     ${first ? `<p class="small" data-sx-since>${esc(t("sx_hist_since", { d: dshow(dayOf(first)), n: pts.length, c: dshow(end) }))}</p>` : ""}
     <div class="sx-hctl"><span class="small muted">${esc(t("sx_range"))}</span><nav class="tabs" aria-label="${esc(t("sx_range"))}">${RANGES.map((r) => link({ range: r }, t("sx_range_" + r), r === range, `data-sx-range-tab="${r}"`)).join("")}</nav>
     <span class="small muted">${esc(t("sx_scale"))}</span><nav class="tabs" aria-label="${esc(t("sx_scale"))}">${["lin", "log"].map((s) => link({ scale: s }, t("sx_scale_" + s), s === scale, `data-sx-scale-tab="${s}"`)).join("")}</nav>
@@ -430,7 +431,8 @@ async function renderHistory(el, params, reg) {
     <fieldset class="sx-series"><legend>${esc(t("sx_series"))}</legend>${SERIES.map((s) => `<label class="small"><input type="checkbox" value="${esc(s)}" ${sel.includes(s) ? "checked" : ""} data-sx-series-box> ${esc(t("env_" + s.split(".")[0]))} ${esc(ABBR[s.split(".")[1]])}</label>`).join("")}</fieldset>
     <div data-sx-chartbox>${pts.length && sel.length ? chart(pts, sel, range, scale, end) : `<p class="muted" data-sx-nochart>${esc(t(pts.length ? "sx_no_series" : "sx_no_history"))}</p>`}</div>
     <ul class="sx-legend small" data-sx-legend>${legend}</ul>
-    <p class="muted small">${esc(t("sx_hist_note"))}${scale === "log" ? " " + esc(t("sx_log_note")) : ""}</p>${table}</section>`;
+    <p class="muted small" data-sx-hist-note>${esc(t("sx_hist_note"))}</p>${table}</section>`;
+  bindHelp(el);
   // a series switched on or off: the address of this entry and the view change in place, the focus stays on the box
   el.querySelectorAll("[data-sx-series-box]").forEach((b) => b.addEventListener("change", async () => {
     const s = [...el.querySelectorAll("[data-sx-series-box]:checked")].map((x) => x.value);
@@ -449,10 +451,10 @@ async function renderMap(el, params, reg, inf, uids) {
   const ix = await data.index();
   const imp = ((inf.blocks || {})["trust.swiyu"] || { implementations: [] }).implementations.find((i) => i.environment === env) || { users_list: [] };
   const keys = (imp.users_list || []).filter((u) => u.role !== "hint" && u.role !== "law").map((u) => u.key);
-  const m = await usersMap(keys, ix, swiyuExtra(reg, env, keys, ix, uids));
-  el.innerHTML = `${head("map", reg, params)}<section data-sx-map data-sx-env-on="${esc(env)}">${envTabs("map", env)}
-    <p class="small">${esc(t("sx_map_d"))}</p>${m.html}</section>`;
+  const m = await usersMap(keys, ix, { ...swiyuExtra(reg, env, keys, ix, uids), bare: true });
+  el.innerHTML = `${head("map", reg, params)}<section data-sx-map data-sx-env-on="${esc(env)}">${envTabs("map", env)}${m.html}</section>`;
   m.bind(el);
+  bindHelp(el);
   return params.env ? el.querySelector("[data-sx-map]") : null;
 }
 
@@ -474,7 +476,7 @@ export async function render(el, params, view) {
 export function summary(reg) {
   if (!reg || reg.kind !== "swiyu") return "";
   const envs = Object.keys(reg.envs || {});
-  return `<section data-sx-summary><h2>${esc(t("reg_title_swiyu"))}</h2><p>${esc(t("reg_intro_swiyu"))}</p><p class="small">${esc(t("swy_valid_note"))}</p>${fetchedNote(reg.fetched_at, reg.checked)}
+  return `<section data-sx-summary><h2>${esc(t("reg_title_swiyu"))}</h2>${fetchedNote(reg.fetched_at, reg.checked)}
     ${envs.map((env) => { const e = reg.envs[env];
       return `<div data-regenv="${esc(env)}"${env === envs[0] ? "" : " hidden"}><div class="tblwrap"><table class="cnt" data-sx-sumtable><thead><tr><th>${esc(t("sx_list_h"))}</th><th>${esc(t("sx_col_validity"))}</th><th></th></tr></thead><tbody>
         ${LISTS.map((l) => { const c = (e.statements || {})[l]; const x = e[l];
@@ -482,5 +484,5 @@ export function summary(reg) {
             : c ? `${esc(t("sx_valid_of", { v: num(c.valid), n: num(c.total) }))}${CLASSES.filter((k) => k !== "valid" && c[k]).map((k) => ` <span class="muted small">· ${c[k]} ${esc(t("swy_v_" + k))}</span>`).join("")}` : "–";
           return `<tr data-sx-sum="${l}"><th><b>${esc(ABBR[l])}</b> ${esc(t("sx_list_" + l))}</th><td>${what}</td><td><a href="${esc(xHref("register", { env, list: l }))}">${esc(t("sx_open_list"))} ›</a></td></tr>`; }).join("")}</tbody></table></div>
         <p>${["inspect", "history", "map"].map((v) => `<a href="${esc(xHref(v, v === "map" ? { env } : {}))}" data-sx-sumlink="${v}">${esc(t("sx_view_" + v))} ›</a>`).join(" · ")}</p></div>`; }).join("")}
-    <p class="muted small">${esc(t("reg_fetched", { c: (reg.checked || "").split("-").reverse().map(Number).join(".") }))} · ${esc(t("sources"))}: <a href="${esc(reg.source.url)}" rel="noopener">${esc(reg.source.title)}</a></p></section>`;
+    <p class="muted small" data-sx-sum-src>${esc(t("sources"))}: <a href="${esc(reg.source.url)}" rel="noopener">${esc(reg.source.title)}</a></p></section>`;
 }
