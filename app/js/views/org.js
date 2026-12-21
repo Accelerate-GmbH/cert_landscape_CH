@@ -1,8 +1,8 @@
 // «Meine Organisation»: the entity's own layers against the best of its level,
 // the weakest checks as next steps, dependencies and the weakest services.
 import * as data from "../data.js";
-import { LAYERS, BLOCKS, BLOCK_WHAT, LEVEL_ONE, LEVEL_MANY, LEVEL_DAT, APPS, CATS, WHY, checkName, checkText, t, tx } from "../text.js";
-import { esc, fmt, light, dot, bar, cc, uidRef, store, HOME_KEY, LIGHT_WORD, pushRoute, replaceRoute, reveal } from "../ui.js";
+import { LAYERS, BLOCKS, BLOCK_WHAT, LEVEL_ONE, LEVEL_MANY, LEVEL_DAT, APPS, CATS, WHY, checkName, checkText, t, tx, tEnum } from "../text.js";
+import { esc, fmt, light, dot, statusDot, bar, cc, uidRef, store, HOME_KEY, LIGHT_WORD, pushRoute, replaceRoute, reveal } from "../ui.js";
 import * as trend from "./trend.js";
 import * as evid from "./evidence.js";
 import * as exp from "../export.js";
@@ -78,7 +78,7 @@ export async function render(el, params, role) {
     ${d.identity ? `<p class="sub">${esc(t("lei"))} <a href="${esc(d.identity.src)}" rel="noopener">${esc(d.identity.lei)}</a>
       · ${esc(d.identity.registration_status === "ISSUED" ? t("lei_valid", { d: (d.identity.next_renewal || "").split("-").reverse().map(Number).join(".") }) : t("lei_lapsed"))}
       · ${d.identity.vlei ? `<a href="${esc(d.identity.vlei.src)}" rel="noopener">${esc(t("lei_vlei", { d: d.identity.vlei.issued.split("-").reverse().map(Number).join(".") }))}</a>` : esc(t("lei_no_vlei"))} (<a href="#/dienst/vlei">vLEI</a>)</p>` : ""}
-    ${(d.swiyu || []).length ? `<p class="sub">${esc(t("org_swiyu"))}: ${d.swiyu.map((x) => `<a href="${esc(x.src)}" rel="noopener">${esc(t("env_" + x.env))}</a>`).join(", ")} · <a href="#/dienst/swiyu">swiyu</a></p>` : ""}
+    ${(d.swiyu || []).length ? `<p class="sub">${esc(t("org_swiyu"))}: ${d.swiyu.map((x) => `<a href="${esc(x.src)}" rel="noopener">${esc(tEnum("env_", x.env))}</a>`).join(", ")} · <a href="#/dienst/swiyu">swiyu</a></p>` : ""}
     <div class="actions"><button class="home${home ? " on" : ""}" data-home="${esc(d.key)}">${esc(home ? t("home_set") : t("home_make"))}</button>
     <a class="tocmp" href="#/vergleich/${encodeURIComponent(d.key)}">${esc(t("to_compare"))}</a>
     <a class="tocmp" href="#/org/${encodeURIComponent(d.key)}/bericht">${esc(t("rep_link"))}</a>
@@ -135,7 +135,7 @@ export async function render(el, params, role) {
       <p class="sub small">${esc(t("sw_src", { s: sw.source, d: day }))}</p></section>`;
   }
   const verdict = carried + (p.overall === null || p.overall === undefined
-    ? noServed || `<section class="verdict none"><p>${esc(t("no_rating", { r: d.no_data ? t("nr_" + d.no_data) : t("no_rating_default") }))}</p></section>`
+    ? noServed || `<section class="verdict none"><p>${esc(t("no_rating", { r: d.no_data ? tEnum("nr_", d.no_data) : t("no_rating_default") }))}</p></section>`
     : `<section class="verdict ${light(p.overall, cfg)}">
       <div class="big">${fmt(p.overall)}<small>/100</small></div>
       <div><div class="vt">${esc(LIGHT_WORD[light(p.overall, cfg)])}</div>
@@ -147,7 +147,7 @@ export async function render(el, params, role) {
 
   const usesOf = (k) => (d.uses || []).filter((u) => u.block === k);
   const useWord = (u) => (u.role === "publisher" && u.counts ? t("use_published", { n: Object.values(u.counts).reduce((a, n) => a + n, 0) }) : t("role_" + u.role) || u.role)
-    + (u.env && u.env !== "prod" ? " · " + t("env_" + u.env) : "");
+    + (u.env && u.env !== "prod" ? " · " + tEnum("env_", u.env) : "");
   // drill-down: a building block leads to the hosts that fail its checks, to the
   // mail values per domain, or to the dependencies it is measured from
   const drillAttr = (b, k) => `data-blk="${esc(k)}" role="button" tabindex="0" aria-controls="blkdetail" aria-expanded="false"`;
@@ -232,13 +232,12 @@ export async function render(el, params, role) {
     : `<p class="muted">${esc(t("mx_none"))}</p>`;
 
   // mail values per domain, each with the DNS query it was read from
-  const MLIGHT = { pass: "green", partial: "yellow", fail: "red" };
   // and the first line of the SMTP greeting of each mail server (since contract 2.7.0, «Product identification»):
   // untrusted text, inserted only through esc(); a withheld value is named, not shown
   const mailRows = ((d.mail || {}).detail || []).flatMap((x) => {
     const mx = x.mx || [], n = x.checks.length + mx.length;
     return x.checks.map((c, i) =>
-    `<tr>${i === 0 ? `<td rowspan="${n}">${esc(x.domain)}</td>` : ""}<td>${c.status in MLIGHT ? dot(MLIGHT[c.status]) : '<span class="muted">–</span>'} ${esc(checkName(c.check))}</td>
+    `<tr>${i === 0 ? `<td rowspan="${n}">${esc(x.domain)}</td>` : ""}<td>${statusDot(c.status)} ${esc(checkName(c.check))}</td>
       <td class="small mono">${esc((c.value || "").length > 90 ? c.value.slice(0, 88) + "…" : c.value || "")}</td>
       <td>${c.src ? `<a href="${esc(c.src)}" rel="noopener noreferrer">${esc(t("ev_check"))}</a>` : ""}</td></tr>`).concat(mx.map((g) =>
     `<tr><td class="muted">${esc(t("mail_greeting", { h: g.host }))}</td>
@@ -268,7 +267,7 @@ export async function render(el, params, role) {
   const evLine = (e) => e.src ? `<div class="small"><a href="${esc(e.src)}" rel="noopener">${esc(t("ev_kind_" + e.kind) || e.kind)}</a>${e.n !== undefined ? ` ${e.n}` : ""}</div>`
     : `<div class="small"><span class="muted">${esc(t("ev_kind_" + e.kind) || e.kind)}</span> <span class="mono">${esc(e.where)}</span>${e.what ? " → " + `<span class="mono">${esc(e.what)}</span>` : ""}</div>`;
   const useRows = (list) => list.map((u) => `<tr><th><a href="${u.id ? "#/dienst/" + encodeURIComponent(u.id) : "#/baustein/" + encodeURIComponent(u.block)}">${esc(u.service)}</a>
-      <div class="muted small">${esc(t("role_" + u.role) || u.role)}${u.env ? " · " + esc(t("env_" + u.env)) : ""}</div></th>
+      <div class="muted small">${esc(t("role_" + u.role) || u.role)}${u.env ? " · " + esc(tEnum("env_", u.env)) : ""}</div></th>
       <td>${u.service_posture === null || u.service_posture === undefined ? `<span class="muted small">${esc(t("no_hosts"))}</span>` : `${dot(light(u.service_posture, cfg))} ${fmt(u.service_posture)} <span class="muted small">${esc(t("uses_posture", { n: u.service_hosts || 0 }))}</span>`}
       ${u.evidence.map(evLine).join("")}${u.assessment ? `<div class="muted small">${esc(t("use_assess_" + u.id))}</div>` : ""}</td></tr>`).join("");
   const usesTbl = (d.uses || []).length ? `<h3>${esc(t("uses_title"))}</h3><p class="muted small">${esc(t("uses_sub"))}</p>
@@ -302,7 +301,7 @@ export async function render(el, params, role) {
     if (v.m === "none") {
       desc = t(bu.length ? "blk_desc_use" : "blk_desc_none");
       if (key === "trust.swiyu" && !bu.length) parts = sec(t("org_swiyu"), (d.swiyu || []).length
-        ? `<div class="bd-cards">${d.swiyu.map((x) => `<div class="bd-card"><b>${esc(x.name)}</b><div class="muted small">${esc(t("env_" + x.env))}${x.state_actor ? " · " + esc(t("reg_swiyu_state")) : ""}</div>
+        ? `<div class="bd-cards">${d.swiyu.map((x) => `<div class="bd-card"><b>${esc(x.name)}</b><div class="muted small">${esc(tEnum("env_", x.env))}${x.state_actor ? " · " + esc(t("reg_swiyu_state")) : ""}</div>
             <div class="mono small">${esc(x.did)}</div><div class="bd-act"><a href="${esc(x.src)}" rel="noopener">${esc(t("reg_swiyu_statement"))}</a></div></div>`).join("")}</div>`
         : `<p class="muted">${esc(t("blk_swiyu_none"))}</p>`);
     } else if (b.checks) {
@@ -330,9 +329,8 @@ export async function render(el, params, role) {
     } else if (b.mail) {
       desc = t("blk_desc_mail");
       how = t("blk_how_mail", { v: val === null ? "–" : fmt(val), n: v.n || 0 });
-      const MLIGHT = { pass: "green", partial: "yellow", fail: "red" };
       const cards = ((d.mail || {}).detail || []).map((x) => `<div class="bd-card"><b>${esc(x.domain)}</b>${x.overall !== null && x.overall !== undefined ? ` <span class="muted small">${dot(light(x.overall, cfg))} ${fmt(x.overall)}</span>` : ""}
-        <table class="bd-list"><tbody>${x.checks.map((c) => `<tr><td>${c.status in MLIGHT ? dot(MLIGHT[c.status]) : '<span class="muted">–</span>'} ${esc(checkName(c.check))}</td>
+        <table class="bd-list"><tbody>${x.checks.map((c) => `<tr><td>${statusDot(c.status)} ${esc(checkName(c.check))}</td>
           <td class="mono small">${esc((c.value || "").length > 60 ? c.value.slice(0, 58) + "…" : c.value || "")}</td>
           <td>${c.src ? `<a href="${esc(c.src)}" rel="noopener noreferrer">${esc(t("ev_check"))}</a>` : ""}</td></tr>`).join("")}</tbody></table></div>`).join("");
       parts = sec(t("blk_sec_mail"), cards ? `<div class="bd-cards wide">${cards}</div>` : "<p>–</p>")

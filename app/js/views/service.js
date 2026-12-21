@@ -10,7 +10,7 @@
 // Saeuberli, 17.12.2026 and 21.12.2026): no description, operator and role line, source line, explanatory
 // paragraphs or legal bases; headings, labels, values, legends and the source of the register stay.
 import * as data from "../data.js";
-import { LEVELS, LEVEL_MANY, BLOCKS, LAYERS, t, tx } from "../text.js";
+import { LEVELS, LEVEL_MANY, BLOCKS, LAYERS, t, tx, tEnum } from "../text.js";
 import { esc, fmt, light, dot, cc } from "../ui.js";
 import { FUNCS, fnInfo, fnDetail, hash, levelOf, pctText, fname } from "./deps.js";
 import { envBadge, posture, use, sourceLine, linkSwiyu, useUids, bindRegTabs, blockService, legal, register, useSrc, postureSrc } from "./infra.js";
@@ -94,7 +94,7 @@ export async function render(el, params, kind) {
   const byEnv = svcs.length > 1 && svcs.every((x) => x.environment);
   const envFirst = byEnv ? (svcs.some((x) => x.environment === params.env) ? params.env : (svcs.find((x) => x.id === id) || svcs[0]).environment) : null;
   const wrap = (x) => (byEnv ? `data-regenv="${esc(x.environment)}"${x.environment === envFirst ? "" : " hidden"}` : "");
-  const envTabs = byEnv ? `<div class="tabs">${svcs.map((x) => `<a class="tab${x.environment === envFirst ? " on" : ""}" href="#" data-regtab="${esc(x.environment)}">${esc(t("env_" + x.environment))}</a>`).join("")}</div>` : "";
+  const envTabs = byEnv ? `<div class="tabs">${svcs.map((x) => `<a class="tab${x.environment === envFirst ? " on" : ""}" href="#" data-regtab="${esc(x.environment)}">${esc(tEnum("env_", x.environment))}</a>`).join("")}</div>` : "";
   const head3 = (x) => (svcs.length > 1 && !byEnv ? `<h3 class="imp-name">${esc(x.name)}</h3>` : "");
   // swiyu: the service's register is the swiyu Trust Registry; its page shows data only
   const swyReg = svcs.flatMap((s) => s.blocks.map((b) => [s, (inf.blocks[b] || {}).register])).find(([, r]) => r && r.kind === "swiyu");
@@ -128,7 +128,7 @@ export async function render(el, params, kind) {
     const first = envFirst || (envs.includes(params.env) ? params.env : swyReg[0].environment);
     svcMap = {
       // one selector, directly above the map: it switches map, register table, description and posture
-      html: `${envTabs || `<div class="tabs">${envs.map((e) => `<a class="tab${e === first ? " on" : ""}" href="#" data-regtab="${esc(e)}">${esc(t("env_" + e))}</a>`).join("")}</div>`}
+      html: `${envTabs || `<div class="tabs">${envs.map((e) => `<a class="tab${e === first ? " on" : ""}" href="#" data-regtab="${esc(e)}">${esc(tEnum("env_", e))}</a>`).join("")}</div>`}
         ${maps.map(([e, m]) => `<div data-regenv="${esc(e)}"${e === first ? "" : " hidden"}>${m.html}</div>`).join("")}`,
       bind: (root) => maps.forEach(([e, m]) => m.bind(root.querySelector(`[data-regenv="${e}"]`))),
     };

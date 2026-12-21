@@ -17,7 +17,7 @@
 // pushRoute), so that Back closes it at the same position; search, filter and sort replace the
 // address of the current entry (ui.js replaceRoute).
 import * as data from "../data.js";
-import { LANG, locale, t } from "../text.js";
+import { LANG, locale, t, tEnum } from "../text.js";
 import { esc, uidRef, pushRoute, replaceRoute } from "../ui.js";
 import { CLASSES, stamp, pick, vBadge, fetchedNote, bindHelp, didHref, didShort } from "./swiyu.js";
 import { usersMap, swiyuExtra } from "./usermap.js";
@@ -66,9 +66,9 @@ const num = (n) => new Intl.NumberFormat(locale()).format(n);
 const epochDate = (v) => (typeof v === "number" ? `${stamp(new Date(v * 1000).toISOString().slice(0, 19) + "Z")} (${v})` : esc(JSON.stringify(v)));
 
 // the time window and status classes apart (SX-3), and the combined class of SV-3
-const timeBadge = (v) => `<span class="badge${v === "valid" ? " ok" : " warn"}" data-sx-time="${esc(v)}">${esc(t("sx_time_" + v))}</span>`;
+const timeBadge = (v) => `<span class="badge${v === "valid" ? " ok" : " warn"}" data-sx-time="${esc(v)}">${esc(tEnum("sx_time_", v))}</span>`;
 const statusBadge = (v) => (v === null || v === undefined ? `<span class="muted small" data-sx-status="none">${esc(t("sx_status_none"))}</span>`
-  : `<span class="badge${v === "valid" ? " ok" : v === "status_unknown" ? " wait" : " warn"}" data-sx-status="${esc(v)}">${esc(t("sx_status_" + v))}</span>`);
+  : `<span class="badge${v === "valid" ? " ok" : v === "status_unknown" ? " wait" : " warn"}" data-sx-status="${esc(v)}">${esc(tEnum("sx_status_", v))}</span>`);
 
 // the DID log in the Base Registry in short (SX-5, SV-6)
 function logShort(l) {
@@ -89,7 +89,7 @@ function head(view, reg, params) {
 }
 
 function envTabs(view, env, extra = {}) {
-  return `<nav class="tabs" aria-label="${esc(t("sx_env_label"))}">${ENVS.map((e) => `<a class="tab${e === env ? " on" : ""}" href="${esc(xHref(view, { env: e, ...extra }))}"${e === env ? ' aria-current="true"' : ""} data-sx-env="${e}">${esc(t("env_" + e))}</a>`).join("")}</nav>`;
+  return `<nav class="tabs" aria-label="${esc(t("sx_env_label"))}">${ENVS.map((e) => `<a class="tab${e === env ? " on" : ""}" href="${esc(xHref(view, { env: e, ...extra }))}"${e === env ? ' aria-current="true"' : ""} data-sx-env="${e}">${esc(tEnum("env_", e))}</a>`).join("")}</nav>`;
 }
 
 // -- register: the six lists of an environment --------------------------------------------------
@@ -333,7 +333,7 @@ async function renderInspect(el, params, reg) {
     if (x) {
       result = `<div data-sx-found>${x.envs.map((env) => {
         const ls = (x.lists || {})[env] || [];
-        return `<div class="swy-did" data-sx-found-env="${esc(env)}"><h3>${esc(t("env_" + env))}: ${esc(((x.name || {})[env]) || t("swy_no_valid_name"))}</h3>
+        return `<div class="swy-did" data-sx-found-env="${esc(env)}"><h3>${esc(tEnum("env_", env))}: ${esc(((x.name || {})[env]) || t("swy_no_valid_name"))}</h3>
           <p data-sx-found-n><b>${esc(t("sx_found_n", { n: ls.length, m: LISTS.length }))}</b></p>
           <table class="deps"><tbody>${LISTS.map((l) => `<tr${ls.includes(l) ? " data-sx-hit" : ""}><th>${esc(ABBR[l])} <span class="small muted">${esc(t("sx_list_" + l))}</span></th>
             <td>${ls.includes(l) ? `<span class="badge ok">${esc(t("sx_hit"))}</span> <a href="${esc(xHref("register", { env, list: l, q: TRUST_LISTS.includes(l) ? "" : did }))}">${esc(t("sx_hit_open"))} ›</a>` : `<span class="muted">${esc(t("sx_no_hit"))}</span>`}</td></tr>`).join("")}
@@ -404,7 +404,7 @@ export function chart(points, sel, range, scale, end) {
     let d = `M${x(pts[0][0]).toFixed(1)},${y(pts[0][1]).toFixed(1)}`;
     for (let i = 1; i < pts.length; i++) d += `H${x(pts[i][0]).toFixed(1)}V${y(pts[i][1]).toFixed(1)}`;
     const marks = points.filter((p) => dayOf(p.date) >= x0 && dayOf(p.date) <= x1).map((p) => { const v = at(s, dayOf(p.date)); return v === null ? "" :
-      `<circle class="mk" cx="${x(dayOf(p.date))}" cy="${y(v)}" r="4"><title>${esc(`${t("env_" + env)} · ${ABBR[l]} · ${dshow(dayOf(p.date))}: ${num(v)}`)}</title></circle>`; }).join("");
+      `<circle class="mk" cx="${x(dayOf(p.date))}" cy="${y(v)}" r="4"><title>${esc(`${tEnum("env_", env)} · ${ABBR[l]} · ${dshow(dayOf(p.date))}: ${num(v)}`)}</title></circle>`; }).join("");
     return `<g class="sx-s s${SERIES_VAR[l]}${env === "sandbox" ? " sbx" : ""}" data-sx-series="${esc(s)}"><path d="${d}"/>${marks}</g>`;
   }).join("");
   return `<svg class="sx-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("sx_chart_label", { a: dshow(x0), b: dshow(x1), s: t("sx_scale_" + scale) }))}" data-sx-chart data-sx-range="${esc(range)}" data-sx-scale="${esc(scale)}">
@@ -420,8 +420,8 @@ async function renderHistory(el, params, reg) {
   const base = { range, scale, sel: sel.join(",") };
   const link = (p, label, on, attr) => `<a class="tab${on ? " on" : ""}" href="${esc(xHref("history", { ...base, ...p }))}"${on ? ' aria-current="true"' : ""} ${attr}>${esc(label)}</a>`;
   const first = pts.length ? pts[0].date : null;
-  const legend = sel.map((s) => { const [env, l] = s.split("."); return `<li><svg class="sx-key" width="28" height="10" aria-hidden="true"><line class="sx-s s${SERIES_VAR[l]}${env === "sandbox" ? " sbx" : ""}" x1="1" x2="27" y1="5" y2="5"/></svg> ${esc(t("env_" + env))} · ${esc(ABBR[l])} <span class="muted small">${esc(t("sx_list_" + l))}</span></li>`; }).join("");
-  const table = pts.length ? `<details data-sx-histtable><summary>${esc(t("sx_table"))}</summary><div class="tblwrap"><table class="trendtab"><thead><tr><th>${esc(t("sx_date"))}</th>${SERIES.map((s) => `<th>${esc(t("env_" + s.split(".")[0]))} ${esc(ABBR[s.split(".")[1]])}</th>`).join("")}${ENVS.flatMap((e) => ["participants", "verifiers", "issuers"].map((k) => `<th>${esc(t("env_" + e))} ${esc(t("sx_h_" + k))}</th>`)).join("")}</tr></thead>
+  const legend = sel.map((s) => { const [env, l] = s.split("."); return `<li><svg class="sx-key" width="28" height="10" aria-hidden="true"><line class="sx-s s${SERIES_VAR[l]}${env === "sandbox" ? " sbx" : ""}" x1="1" x2="27" y1="5" y2="5"/></svg> ${esc(tEnum("env_", env))} · ${esc(ABBR[l])} <span class="muted small">${esc(t("sx_list_" + l))}</span></li>`; }).join("");
+  const table = pts.length ? `<details data-sx-histtable><summary>${esc(t("sx_table"))}</summary><div class="tblwrap"><table class="trendtab"><thead><tr><th>${esc(t("sx_date"))}</th>${SERIES.map((s) => `<th>${esc(t("env_" + s.split(".")[0]))} ${esc(ABBR[s.split(".")[1]])}</th>`).join("")}${ENVS.flatMap((e) => ["participants", "verifiers", "issuers"].map((k) => `<th>${esc(tEnum("env_", e))} ${esc(t("sx_h_" + k))}</th>`)).join("")}</tr></thead>
     <tbody>${pts.map((p) => `<tr><td>${esc(dshow(dayOf(p.date)))}</td>${SERIES.map((s) => { const [e, l] = s.split("."); const v = ((p.envs || {})[e] || {})[l]; return `<td>${v ?? "–"}</td>`; }).join("")}${ENVS.flatMap((e) => ["participants", "verifiers", "issuers"].map((k) => `<td>${((p.envs || {})[e] || {})[k] ?? "–"}</td>`)).join("")}</tr>`).join("")}</tbody></table></div></details>` : "";
   el.innerHTML = `${head("history", reg, params)}<section data-sx-history>
     ${first ? `<p class="small" data-sx-since>${esc(t("sx_hist_since", { d: dshow(dayOf(first)), n: pts.length, c: dshow(end) }))}</p>` : ""}
@@ -481,7 +481,7 @@ export function summary(reg) {
       return `<div data-regenv="${esc(env)}"${env === envs[0] ? "" : " hidden"}><div class="tblwrap"><table class="cnt" data-sx-sumtable><thead><tr><th>${esc(t("sx_list_h"))}</th><th>${esc(t("sx_col_validity"))}</th><th></th></tr></thead><tbody>
         ${LISTS.map((l) => { const c = (e.statements || {})[l]; const x = e[l];
           const what = TRUST_LISTS.includes(l) ? (x ? `${vBadge(x.validity)} <span class="small">${esc(t("sx_entries_n", { n: (x.actors || x.types || []).length }))}</span>` : `<span class="muted">${esc(t("swy_list_not_read"))}</span>`)
-            : c ? `${esc(t("sx_valid_of", { v: num(c.valid), n: num(c.total) }))}${CLASSES.filter((k) => k !== "valid" && c[k]).map((k) => ` <span class="muted small">· ${c[k]} ${esc(t("swy_v_" + k))}</span>`).join("")}` : "–";
+            : c ? `${esc(t("sx_valid_of", { v: num(c.valid), n: num(c.total) }))}${CLASSES.filter((k) => k !== "valid" && c[k]).map((k) => ` <span class="muted small">· ${c[k]} ${esc(tEnum("swy_v_", k))}</span>`).join("")}` : "–";
           return `<tr data-sx-sum="${l}"><th><b>${esc(ABBR[l])}</b> ${esc(t("sx_list_" + l))}</th><td>${what}</td><td><a href="${esc(xHref("register", { env, list: l }))}">${esc(t("sx_open_list"))} ›</a></td></tr>`; }).join("")}</tbody></table></div>
         <p>${["inspect", "history", "map"].map((v) => `<a href="${esc(xHref(v, v === "map" ? { env } : {}))}" data-sx-sumlink="${v}">${esc(t("sx_view_" + v))} ›</a>`).join(" · ")}</p></div>`; }).join("")}
     <p class="muted small" data-sx-sum-src>${esc(t("sources"))}: <a href="${esc(reg.source.url)}" rel="noopener">${esc(reg.source.title)}</a></p></section>`;

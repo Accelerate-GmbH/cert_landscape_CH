@@ -4,10 +4,9 @@
 // a public place where anyone can verify it. Links are only followed on click; the
 // page itself asks no third party.
 import * as data from "../data.js";
-import { checkName, t } from "../text.js";
-import { esc, dot } from "../ui.js";
+import { checkName, t, tEnum } from "../text.js";
+import { esc, dot, statusDot } from "../ui.js";
 
-const LIGHT = { pass: "green", partial: "yellow", fail: "red" };
 const q = encodeURIComponent;
 
 // where a value can be checked by hand
@@ -72,9 +71,9 @@ function cutLine(host, trunc) {
 // deployment status of the host's certificate (evidence `deployment`, data contract 2.14.0; `unreachable` 2.19.0);
 // `counted` false: the entity's values leave the host out (posture.not_counted present, rating rules 0.2.0)
 function depLine(ev, counted) {
-  if (!ev || !["served", "ct_only", "unreachable", "not_probed"].includes(ev.deployment)) return "";
+  if (!ev || ev.deployment === null || ev.deployment === undefined) return "";   // a value not known here: «unknown» (CV-4)
   const out = ev.deployment !== "served" && counted === false ? " " + t("ev_dep_not_counted") : "";
-  return `<p class="small" data-dep="${esc(ev.deployment)}">${esc(t("ev_dep_" + ev.deployment) + out)}</p>`;
+  return `<p class="small" data-dep="${esc(ev.deployment)}">${esc(tEnum("ev_dep_", ev.deployment) + out)}</p>`;
 }
 
 export function table(host, ev, ko, trunc, counted) {
@@ -91,7 +90,7 @@ export function table(host, ev, ko, trunc, counted) {
   const rows = ev.chk.map((c) => {
     const [id, status, value, method, detail] = c;
     const link = verify(c, host, ev);
-    return `<tr><td>${status in LIGHT ? dot(LIGHT[status]) : '<span class="muted">–</span>'} ${esc(checkName(id))}</td>
+    return `<tr><td>${statusDot(status)} ${esc(checkName(id))}</td>
       <td>${esc(value === true ? t("yes") : value === false ? t("no") : String(value ?? "").replace(/(^|, )\s*\(\)(?=, |$)/g, "$1–"))}</td>
       <td class="muted small">${esc(t("m_" + method.replace(/[^a-z]/g, "_")) || method)}${detail && !/^https?:/.test(detail) ? " · " + esc(detail) : ""}</td>
       <td>${link ? `<a href="${esc(link)}" rel="noopener noreferrer">${esc(t("ev_check"))}</a>` : ""}</td></tr>`;

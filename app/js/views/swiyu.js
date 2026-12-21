@@ -1,7 +1,7 @@
 // swiyu Trust Registry: validity of statements, trust lists and links to the page of a DID
 // (docs/DATA_CONTRACT.md 2.21.0, «swiyu statement validity» SV-1 to SV-6). Shared by the
 // views of the Trust Registry (swiyuexp.js) and the page of a DID (swiyudid.js).
-import { LANG, t } from "../text.js";
+import { LANG, t, tEnum } from "../text.js";
 import { esc } from "../ui.js";
 
 export const KINDS = ["identity", "verification", "issuance_auth", "verification_auth"];
@@ -21,7 +21,7 @@ export const didHref = (did, env) => `#/dienst/swiyu/did/${encodeURIComponent(di
 export const didShort = (d) => "…" + (d || "").split(":").pop().slice(0, 8);
 
 // a validity class as a badge: «valid» plain, every other class marked
-export const vBadge = (v) => `<span class="badge${v === "valid" ? " ok" : " warn"}" data-validity="${esc(v)}">${esc(t("swy_v_" + v))}</span>`;
+export const vBadge = (v) => `<span class="badge${v === "valid" ? " ok" : " warn"}" data-validity="${esc(v)}">${esc(tEnum("swy_v_", v))}</span>`;
 
 // the method note: the time of fetching and «not verified», with a «?» that opens the one sentence on what
 // the radar does not verify (statements, status lists, DID log entries; SV-2, SV-4, SV-6; EDITORIAL ED-15)
