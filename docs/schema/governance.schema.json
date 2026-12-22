@@ -164,6 +164,79 @@
               "required": [],
               "additionalProperties": false
             }
+          },
+          "kind": {
+            "description": "Since 2.25.0: kind of the item (docs/DATA_CONTRACT.md, `governance.json`, binding type; pipeline issue #412, decision 7); `null` where no source is recorded.",
+            "enum": [
+              "enactment",
+              "agreement",
+              "standard",
+              "recommendation",
+              null
+            ]
+          },
+          "binding": {
+            "description": "Since 2.25.0: for whom the item is binding or a recommendation, with the source of each rule; `[]` where not set.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "effect": {
+                  "enum": [
+                    "binding",
+                    "recommendation",
+                    "binding_if_declared"
+                  ]
+                },
+                "for": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "basis": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/link"
+                  }
+                },
+                "i18n": {
+                  "type": "object",
+                  "propertyNames": {
+                    "enum": [
+                      "fr",
+                      "it",
+                      "en"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "for": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "for"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "effect",
+                "for",
+                "basis"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -181,7 +254,9 @@
           "languages",
           "provisions",
           "blocks",
-          "i18n"
+          "i18n",
+          "kind",
+          "binding"
         ],
         "additionalProperties": false,
         "allOf": [

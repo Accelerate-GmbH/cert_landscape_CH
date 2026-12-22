@@ -1,0 +1,468 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "procurement.schema.json",
+  "title": "procurement.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entry `procurement.json` (since 2.25.0; pipeline issue #407), PR-1 to PR-7.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "checked": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notice": {
+      "const": "Dies ist keine amtliche Veröffentlichung. Massgebend sind die auf der Plattform www.simap.ch veröffentlichten Daten."
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/entryId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/providerId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocks": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "common.schema.json#/$defs/blockKey"
+            }
+          },
+          "checked": {
+            "$ref": "common.schema.json#/$defs/date"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "operator",
+          "url",
+          "service",
+          "blocks",
+          "checked"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/entryId"
+          },
+          "topic": {
+            "enum": [
+              "data_location",
+              "law_jurisdiction",
+              "foreign_access",
+              "exit_portability",
+              "open_standards",
+              "key_custody",
+              "subcontractors",
+              "certification",
+              "public_component"
+            ]
+          },
+          "component": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/entryId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "class": {
+            "enum": [
+              "mandatory",
+              "award_criterion",
+              "mentioned_only"
+            ]
+          },
+          "direction": {
+            "enum": [
+              "require",
+              "prefer",
+              "exclude",
+              "none"
+            ]
+          },
+          "own_component": {
+            "type": "boolean"
+          },
+          "quote": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "part": {
+                  "enum": [
+                    "description",
+                    "verification",
+                    "field"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "blocks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "p",
+                          "li"
+                        ]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "part",
+                "label",
+                "blocks"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "lang": {
+            "enum": [
+              "de",
+              "fr",
+              "it",
+              "en"
+            ]
+          },
+          "original": {
+            "type": "boolean"
+          },
+          "criterion": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "weighting": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "weighting"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "string",
+                "pattern": "^[0-9]+-[0-9]{2}$"
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "$ref": "common.schema.json#/$defs/date"
+              },
+              "corrected": {
+                "type": "boolean"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://www\\.simap\\.ch/"
+              },
+              "api": {
+                "type": "string",
+                "pattern": "^https://www\\.simap\\.ch/api/"
+              }
+            },
+            "required": [
+              "number",
+              "type",
+              "date",
+              "corrected",
+              "title",
+              "lot",
+              "field",
+              "label",
+              "url",
+              "api"
+            ],
+            "additionalProperties": false
+          },
+          "buyer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recipient": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "entity": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/key"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "recipient_entity": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/key"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "recipient",
+              "entity",
+              "recipient_entity"
+            ],
+            "additionalProperties": false
+          },
+          "retrieved": {
+            "$ref": "common.schema.json#/$defs/dateTime"
+          },
+          "checked": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "blocks": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "common.schema.json#/$defs/blockKey"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "component",
+          "class",
+          "direction",
+          "own_component",
+          "quote",
+          "lang",
+          "original",
+          "criterion",
+          "source",
+          "buyer",
+          "retrieved",
+          "checked",
+          "blocks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "searches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/entryId"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "method": {
+            "enum": [
+              "api_search",
+              "full_text"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "$ref": "common.schema.json#/$defs/date"
+              },
+              "to": {
+                "$ref": "common.schema.json#/$defs/date"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "retrieved": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "projects": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+-[0-9]{2}$"
+            }
+          },
+          "result": {
+            "enum": [
+              "found",
+              "not_mentioned"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "method",
+          "query",
+          "period",
+          "retrieved",
+          "projects",
+          "hits",
+          "result"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "checked",
+    "notice",
+    "components",
+    "items",
+    "searches"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "entryId": {
+      "description": "ID-25: id of an entry of config/procurement.toml.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    }
+  }
+}

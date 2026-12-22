@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.24.0)
+# Public data for the web app (schema 2, version 2.25.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -300,7 +300,7 @@ results, CSV and Excel exports stay in the pipeline repository.
   `{"schema": 2, "functions": {function: {"model", "swap"}}, "rows": [row, …], "groups": [group, …]}`.
   `function` is one of `mail`, `send`, `saas`, `idp`, `cloud`, `ca`, `dns`.
   A row: `{"id", "name", "country", "country_origin", "country_sources", "country_checked", "operator", "parent", "parent_country", "parent_source", "ca_group", "kind",
-  "counts": {level: {function: n_entities}}, "counts_all": {level: n_entities}, "hosts": {level: {function: n_hosts}}}`.
+  "counts": {level: {function: n_entities}}, "counts_all": {level: n_entities}, "hosts": {level: {function: n_hosts}}, "terms"}`.
   `country_origin` (since 2.9.0, BL-078; closed enumeration) states where
   `country` comes from, as specified in section «Origin of country values»
   (OC-1): `curated`, `assessment`, `asn`, `ccadb`, or `null` exactly where
@@ -393,6 +393,50 @@ results, CSV and Excel exports stay in the pipeline repository.
   group. The denominator of a share is `meta.json` `counts` of the level (the
   entities listed for the level, e.g. 2 110 municipalities in the snapshot of 3.12.2026), not
   the number of municipalities of Switzerland.
+  `terms` (since 2.25.0; pipeline issue #412, decision 6 of Daniel
+  Saeuberli, 22.12.2026): references to the standard terms the provider
+  publishes without login, from `config/terms.toml`
+  (`src/tlsmap/terms.py`, `published`), `null` where that file records no
+  approved document for the provider, else `[doc, …]` in the order of the
+  file. TM-1 (scope): the documents are the provider's standard terms; the
+  contract of an organisation (order form, enterprise or framework
+  agreement, a public buyer's own general terms) can deviate from them. A
+  consumer shall state this wherever it shows them and shall not present a
+  clause as a term of an organisation's contract. A doc: `{"doc", "title",
+  "url", "lang", "version_text", "retrieved", "sha256", "clauses", "check",
+  "checked"}`: `doc` (closed enumeration: `terms` the main agreement or
+  general terms, `service_terms` terms of single services, `dpa` data
+  processing terms, `sla` service level agreement, `index` a page that lists
+  the provider's agreements), `title` as published, `url` the exact
+  document as requested (a page or a PDF), `lang` the language of the text
+  retrieved (ID-18), `version_text` the version or date marker as published
+  (e.g. «Last modified December 4, 2026»), `null` where none was found,
+  `retrieved` the date of the retrieval whose text `sha256` digests,
+  `sha256` the SHA-256 of that text (TM-2; ID-22), `clauses` `[{"category",
+  "ref", "url"}]` references to clauses, without quotation: `category` one
+  of the six switch-cost categories (closed enumeration
+  `parallel_licences`, `export_egress`, `notice_term`, `revalidation`,
+  `reregistration`, `training`; docs/GLOSSARY.md «switch costs»), `ref` the
+  section as the provider numbers or names it (e.g. `§8.2`, `Ziff.
+  11.2.1`), `url` the document, or the section where the page offers an
+  anchor; `[]` where no clause of a category is recorded. `check`: the
+  result of the latest re-retrieval by `tlsmap terms`, `{"date",
+  "result"}`, `result` (closed enumeration) `unchanged` (the text digests
+  to `sha256`), `changed` (the text differs; the clause references are to
+  be checked again) or `failed` (no text was retrieved); `null` before the
+  first re-retrieval. `checked`: the date of the review of the entry.
+  TM-2 (text and digest): for a body served as HTML, the text is the body
+  decoded with the charset of its media type (UTF-8 where none is given),
+  with the content of the elements `script`, `style`, `noscript` and
+  `template` and all other markup removed, character references decoded,
+  every run of white space replaced by one U+0020 and leading and trailing
+  white space removed; for any other media type (PDF) the octets of the
+  body. `sha256` is computed over the UTF-8 octets of that text (or over the
+  octets of the body). A changed digest states that the delivered text
+  changed, including parts of a page that are not terms; it does not state
+  that a clause changed. A changed URL, a redirect to another document or
+  an effective date after the retrieval date (stated in `version_text`) is
+  recorded by the review, not by the digest.
 
 `providers/<id>.json`
 : one provider: the row above plus `"entities": {function: [key, …]}`, the
@@ -671,6 +715,42 @@ results, CSV and Excel exports stay in the pipeline repository.
   `config/governance.i18n.toml`; not official translations, French and
   Italian follow the official texts). Only laws whose provisions all carry a
   link appear.
+  Binding type (since 2.25.0; pipeline issue #412, decision 7 of Daniel
+  Saeuberli, 22.12.2026, option A: the type is stated on this list, which
+  keeps its name `laws`): each law carries `kind` and `binding`. `kind`
+  (closed enumeration): `enactment` (a federal act of the kinds published
+  in the Amtliche Sammlung, PublG Art. 2, consolidated in the SR, Art. 11;
+  also an adopted act not yet published there), `agreement` (an agreement
+  between the Confederation and the cantons published in the BBl),
+  `standard` (a standard of a standards body), `recommendation` (a
+  publication of a federal office that recommends measures), or `null`
+  where no source of the kind is recorded (on 22.12.2026 every cantonal
+  act). `binding`: for whom the item is binding or a recommendation,
+  `[rule, …]` in the order of `config/governance.toml`, `[]` where no
+  source is recorded («not set»). A rule: `{"effect", "for", "basis",
+  "i18n"}`: `effect` (closed enumeration) `binding` (legal obligations
+  arise for the addressees), `recommendation` (the item recommends; it does
+  not oblige the addressees), `binding_if_declared` (binding for the
+  addressees once a competent authority declares it binding; whether a
+  declaration was made is not stated); `for` the addressees (German text),
+  or `null` for «the addressees named in `scope`»; `basis` (`[{"title",
+  "url"}]`, at least one) the exact source of the rule (article, Ziff. or
+  section of a page); `i18n` `{lang: {"for"}}` (`fr`, `it`, `en`; absent
+  where `for` is `null`). Sources used on 22.12.2026: PublG Art. 2, 8 and
+  11 (federal acts in the AS and SR), the framework agreement on the
+  Digitale Verwaltung Schweiz Ziff. 2 Abs. 3 (BBl 2021 3030), the page
+  «Verbindlichkeit von eCH-Standards» of the association eCH, EMBAG Art. 12
+  Abs. 1 and the page «IKT-Minimalstandards» of the Bundesamt für
+  Cybersicherheit (obligation by sector). `binding` does not state which
+  provision binds whom; `scope` states the addressees as the act names
+  them. Since 2.25.0 `status` can also be `issued` (a standard or
+  recommendation published by its issuer; no entry into force applies), an
+  item of `kind` `agreement`, `standard` or `recommendation` carries `level`
+  `federal` (a national item, not cantonal law) and can have provisions with
+  `blocks` `[]`, and the links of a law of `kind` `standard` or
+  `recommendation` point to the issuer's page instead of Fedlex. A consumer shall show `effect` with
+  `for` and the basis, and shall not present an item of `effect`
+  `recommendation` as an obligation (docs/EDITORIAL.md ED-14).
 
 `requirements.json`
 : (since 2.12.0; issue #307; REQ-F-020, REQ-F-021, US-025; approval gate
@@ -726,6 +806,118 @@ results, CSV and Excel exports stay in the pipeline repository.
   acceptance criterion and the SLA and ISDS items of REQ-F-021 and REQ-F-023
   are not part of it. On 13.12.2026 no entry is approved, and the file is
   the empty list of RQ-4.
+
+`procurement.json`
+: (since 2.25.0; pipeline issue #407, decisions of Daniel Saeuberli,
+  22.12.2026; use of simap.ch: issue #316, decision of 14.12.2026, option B)
+  observed requirements of public buyers on sovereign capabilities and on
+  the reuse of public components, quoted from notices published on
+  simap.ch, from the curated file `config/procurement.toml` (`tlsmap
+  public`, `src/tlsmap/procurement.py`, `published`). Structure:
+  `{"schema": 2, "checked", "notice", "components": [component, …], "items":
+  [item, …], "searches": [search, …]}`.
+  PR-1 (selection): an `[[observed]]` entry shall appear in `items` if and
+  only if it has `approved = true`, a check date `checked`, a retrieval
+  time `retrieved` that is not before 08:00 (Europe/Zurich) of the
+  publication date of the notice and not after the build, links `url` and
+  `api` starting with `https://www.simap.ch/`, and a quoted field with at
+  least one block (PR-3). The terms of the simap.ch API allow disclosure to
+  third parties from 08:00 of the day of publication (Ziff. 5); the
+  producer publishes no entry before that time. An entry failing any
+  condition shall not appear in any member of the file. The members
+  `review`, `html`, `proc_office_id`, `project_id` and `publication_id` of
+  an entry are never published. Contact fields of a notice (names, e-mail
+  addresses and telephone numbers of persons) are not quoted and not
+  stored.
+  PR-2 (item): `id` (ID-25), `topic` (closed enumeration), `component` (the
+  `id` of an element of `components` where `topic` is `public_component`,
+  else `null`), `class` (closed enumeration: `mandatory` an eligibility
+  criterion, participation condition or requirement on the subject of the
+  procurement that a compliant offer must meet; `award_criterion` an award
+  criterion or its description; `mentioned_only` named without obligation
+  or evaluation), `direction` (closed enumeration: `require`, `prefer`,
+  `exclude`, `none`), `own_component` (true where the procurement is for
+  the component itself), `quote` (PR-3), `lang` (language of the quoted
+  text, ID-18), `original` (true where `lang` is the creation language of
+  the publication, `base.creationLanguage`; translations are not quoted),
+  `criterion` (`{"title", "weighting"}` for a quoted criterion: its title as
+  published and, for an award criterion, its weighting in per cent as
+  published, else `null`; `criterion` is `null` for a quoted free-text
+  field), `source`, `buyer`, `retrieved` (time of retrieval), `checked`
+  (date of the review of the entry), `blocks` (building-block keys, ID-17:
+  the `blocks` of the component, `[]` without component).
+  `source`: `{"number", "type", "date", "corrected", "title", "lot",
+  "field", "label", "url", "api"}`: the publication number
+  (`base.publicationNumber`, e.g. `9002-01`), the publication type as
+  published (`base.type`, e.g. `tender`, `advance_notice`,
+  `direct_award`; a value of the source, ID-19, not an enumeration of this
+  contract), the publication date (`base.publicationDate`), `corrected`
+  (`base.corrected`; `false` where the publication carries no such member),
+  the title of the project in the language quoted, `lot` (`{"number",
+  "title"}` of the lot whose field is quoted, else `null`), `field` (the
+  path of the quoted member in the publication document of the simap.ch
+  API, e.g. `lots[0].qualificationCriteria[8]`), `label` (the label of the
+  field or section on the page of simap.ch, e.g. «Eignungskriterien»),
+  `url` (the page of the publication on simap.ch: `…/project-detail/<project
+  id>` for the current publication of a project, `…/<publication id>/past`
+  for an earlier one) and `api` (the URL of the publication document,
+  operation `getPublicationDetail`).
+  `buyer`: `{"name", "recipient", "entity", "recipient_entity"}`: `name`
+  the procurement office as the publication names it
+  (`project-info.procOfficeAddress.name`), `recipient` the requiring office
+  where the publication names another organisation
+  (`project-info.procurementRecipientAddress.name`, organisation name only),
+  else `null`; `entity` and `recipient_entity` the entity keys (ID-10)
+  assigned to them by the curated map `[[buyer]]` of
+  `config/procurement.toml`, else `null`. A key is assigned only where the
+  map records its basis (the institution path of simap.ch, or the identical
+  name of an entity of the radar); no UID is derived from a name.
+  PR-3 (quoted text): `quote` lists the quoted parts in the order of the
+  publication, `[{"part", "label", "blocks"}]`: `part` (closed
+  enumeration: `description` and `verification` of a criterion, `field` a
+  free-text field), `label` the label of the part on simap.ch (e.g.
+  «Beschreibung», «Nachweis», «Gegenstand und Umfang des Auftrags»), and
+  `blocks` `[{"kind", "text"}]`: the value of the member as received, a
+  text in HTML, divided into blocks at its paragraph and list-item elements
+  in document order (`kind` `p` or `li`), every other markup removed,
+  character references decoded, a line break element as U+000A, leading
+  and trailing white space of a block removed and blocks without text
+  dropped; no other character is changed. A part is the complete member;
+  excerpts are not published (decision 5 of 22.12.2026).
+  PR-4 (notice and presentation): `notice` is the constant «Dies ist keine
+  amtliche Veröffentlichung. Massgebend sind die auf der Plattform
+  www.simap.ch veröffentlichten Daten.» (terms of the simap.ch API, Ziff.
+  5; issue #316, condition 1). A consumer shall show `notice` on every view
+  that shows an item, shall show the quoted text unchanged and visibly
+  distinct from its own texts, shall present an item as an observed
+  requirement of the buyer it names and not as a recommendation of the
+  radar, and shall link `source.url`.
+  PR-5 (components): `{"id", "name", "operator", "url", "service",
+  "blocks", "checked"}` from `[[component]]`, every component named by an
+  item, in the order of the file: `id` (ID-25), `name` and `operator` as
+  recorded, `url` the operator's page that describes the component,
+  `service` the `id` of an implementation of `infrastructure.json` or of a
+  row of `providers.json` (ID-12) that is the component, else `null`,
+  `blocks` the building blocks of `model` under which `infrastructure.json`
+  lists that implementation, in model order (`[]` otherwise), `checked`.
+  PR-6 (searches): the search records of `[[search]]` with `approved =
+  true`, `{"id", "target", "method", "query", "period", "retrieved",
+  "projects", "hits", "result"}`: `target` a component `id` or a `topic`,
+  `method` (closed enumeration `api_search`, `full_text`), `query` the
+  search value or the patterns as used, `period` `{"from", "to"}`,
+  `retrieved` the date of the search, `projects` the number of projects
+  searched, `hits` the publication numbers found, `result` (closed
+  enumeration `found`, `not_mentioned`). The class «not mentioned» is
+  stated only by a search record.
+  PR-7 (order, empty list): `items` in the order of the entries in
+  `config/procurement.toml`; `checked` is the latest `checked` of the items,
+  `null` when `items` is empty. Where no entry meets PR-1, `items` and
+  `components` are `[]`; the consumer shall then show no item and shall not
+  substitute entries that are not approved.
+  Informative: tender documents are not used; they are obtained only after
+  registration as a vendor (decision 3 of 22.12.2026). On 22.12.2026 the five
+  extracts E1 to E5 of pipeline docs/research/RES-SIMAP-REQUIREMENTS.md are
+  approved; further observed entries are recorded with `approved = false`.
 
 `evidence/<level>-<id>.json`
 : the evidence behind the values of one entity, loaded only when a host is
@@ -1732,6 +1924,16 @@ emitted (they are identifiers, not text).
 | evidence `discovered` (since 2.10.0) | `ct`, `dns-standard`, `listed` | entry `evidence/<level>-<id>.json` |
 | `items[].effort` of `requirements.json` (since 2.12.0) | `setting` (a setting the organisation or its provider changes), `provider` (configuration by the provider, possibly a new option), `switch` (a change of provider or product) | entry `requirements.json`; definitions of `config/practice.toml` |
 | `usage.unit` (`infrastructure.json`) | `participants`, `entries`, `holders` | entry `infrastructure.json` |
+| `items[].topic` of `procurement.json` (since 2.25.0) | `data_location`, `law_jurisdiction`, `foreign_access`, `exit_portability`, `open_standards`, `key_custody`, `subcontractors`, `certification`, `public_component` | entry `procurement.json`, PR-2 |
+| `items[].class` of `procurement.json` (since 2.25.0) | `mandatory`, `award_criterion`, `mentioned_only` | PR-2 |
+| `items[].direction` of `procurement.json` (since 2.25.0) | `require`, `prefer`, `exclude`, `none` | PR-2 |
+| `items[].quote[].part`, `items[].quote[].blocks[].kind` of `procurement.json` (since 2.25.0) | `part`: `description`, `verification`, `field`; `kind`: `p`, `li` | PR-3 |
+| `searches[].method`, `searches[].result` of `procurement.json` (since 2.25.0) | `method`: `api_search`, `full_text`; `result`: `found`, `not_mentioned` | PR-6 |
+| `terms[].doc` of `providers.json` rows and `providers/<id>.json` (since 2.25.0) | `terms`, `service_terms`, `dpa`, `sla`, `index` | entry `providers.json`, `terms` |
+| `terms[].clauses[].category` (since 2.25.0) | `parallel_licences`, `export_egress`, `notice_term`, `revalidation`, `reregistration`, `training` | docs/GLOSSARY.md «switch costs» |
+| `terms[].check.result` (since 2.25.0) | `unchanged`, `changed`, `failed` | entry `providers.json`, `terms` |
+| `laws[].kind` of `governance.json` (since 2.25.0) | `enactment`, `agreement`, `standard`, `recommendation`, `null` | entry `governance.json` |
+| `laws[].binding[].effect` of `governance.json` (since 2.25.0) | `binding`, `recommendation`, `binding_if_declared` | entry `governance.json` |
 | register service `kind` (`infrastructure.json`) | `certificates`, `remote_qscd`, `timestamp`, `delivery`, `vlei`, `swiyu` | entry `infrastructure.json` |
 | `validity` of swiyu statements and trust lists; `list_validity` (since 2.21.0) | `valid`, `not_yet_valid`, `expired`, `malformed`, `revoked`, `suspended`, `status_unknown` | section «swiyu statement validity», SV-3 |
 | swiyu statement `kind` (`swiyu/<id>.json` `statements[].kind`, keys of `src` and of register `statements`; since 2.21.0) | `identity`, `verification`, `issuance_auth`, `verification_auth` | SV-1 |
@@ -2060,6 +2262,12 @@ Since 2.21.0 also of class «Constant, identifier»: `swiyu/<id>.json`
 `envs.*.log.http` (the HTTP status code of the response, RFC 9110 section 15;
 `null` without a response).
 
+Since 2.25.0 also of class «Constant, identifier»: `procurement.json`
+`items[].criterion.weighting` (the weighting of an award criterion in per
+cent as published by simap.ch, `null` where none is published) and
+`items[].source.lot.number` (the lot number as published); of class
+«Count»: `searches[].projects`.
+
 A number field not listed in this section is a contract violation; a new
 number field shall be added here with its class.
 
@@ -2081,10 +2289,10 @@ classes below. A date of class C or L shall not be read as an instant.
 
 | Class | Meaning | Fields |
 | --- | --- | --- |
-| I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0); since 2.21.0 (section «swiyu statement validity»): `infrastructure.json` register `fetched_at`, `non_compliance` and `protected_issuance` `issued_at`, `valid_from`, `expires_at` (`iat`, `nbf`, `exp`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to UTC) and `actors[].flagged_at` (RFC 3339 value of the registry converted to UTC, fractional seconds truncated); `swiyu_dids.json` and `swiyu/<id>.json` `fetched_at`; `swiyu/<id>.json` `statements[].issued_at`, `valid_from`, `expires_at`, `log.created`, `log.updated` (`versionTime` asserted by the DID controller, converted to UTC); since 2.22.0 `swiyu_list/<env>-<list>.json` `fetched_at`, `statements[].issued_at`, `valid_from`, `expires_at` (as in `swiyu/<id>.json`) and `entries[].flagged_at` (as `actors[].flagged_at`); strings inside `statements[].header` and `statements[].payload` are values as received and are not date fields (SX-2) |
-| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0) |
-| C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0) |
-| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
+| I (instant, UTC) | a point in time in UTC | since 2.25.0 `procurement.json`: `items[].retrieved` (time of the retrieval of the publication from the simap.ch API, recorded in Europe/Zurich and converted to UTC); `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0); since 2.21.0 (section «swiyu statement validity»): `infrastructure.json` register `fetched_at`, `non_compliance` and `protected_issuance` `issued_at`, `valid_from`, `expires_at` (`iat`, `nbf`, `exp`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to UTC) and `actors[].flagged_at` (RFC 3339 value of the registry converted to UTC, fractional seconds truncated); `swiyu_dids.json` and `swiyu/<id>.json` `fetched_at`; `swiyu/<id>.json` `statements[].issued_at`, `valid_from`, `expires_at`, `log.created`, `log.updated` (`versionTime` asserted by the DID controller, converted to UTC); since 2.22.0 `swiyu_list/<env>-<list>.json` `fetched_at`, `statements[].issued_at`, `valid_from`, `expires_at` (as in `swiyu/<id>.json`) and `entries[].flagged_at` (as `actors[].flagged_at`); strings inside `statements[].header` and `statements[].payload` are values as received and are not date fields (SX-2) |
+| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0); since 2.25.0 `providers.json` and `providers/<id>.json`: `terms[].retrieved`, `terms[].check.date` |
+| C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0); `procurement.json`: `items[].source.date` (`base.publicationDate` of simap.ch, a date in Europe/Zurich; since 2.25.0) |
+| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities); since 2.25.0 `procurement.json`: `checked`, `items[].checked`, `components[].checked`, `searches[].period.from`, `searches[].period.to`, `searches[].retrieved`; `providers.json` and `providers/<id>.json`: `terms[].checked` |
 
 `uid/<digits>.json` `roles[].services[].since` has the class of the
 register it is taken from (C for `zertes`, L for `delivery`). Where a field
@@ -2311,6 +2519,14 @@ identified within its file by `jti` (Trust Protocol 2.0, «JWT Format»);
 by the producer, and a consumer that addresses a row by `jti` shall treat a
 `jti` that occurs more than once as addressing the first such row.
 
+**ID-25 (procurement entry and component id).** Fields: `items[].id`,
+`items[].component`, `components[].id`, `searches[].id` and, where it names
+a component, `searches[].target` of `procurement.json` (since 2.25.0): the
+`id` of the entry in `config/procurement.toml` (`[[observed]]`,
+`[[component]]`, `[[search]]`), pattern `^[a-z][a-z0-9_]*$`, unique within
+its table (`tools/check_repo.py`, `check_procurement`); published as
+received. Stability: unchanged as long as the entry exists.
+
 **ID-14 (vLEI SAID).** Field: `identity.vlei.said` in `entities/*.json`.
 Published as received from GLEIF's vLEI index (https://vlei.gleif.org/api/v1);
 the specification that defines the form was not read (open item); no pattern
@@ -2380,12 +2596,15 @@ Stability: unchanged as long as the entry exists; the same id is also
 of `meta.json` and `files[].sha256` of `manifest.json` (since 2.17.0): 64
 lowercase hexadecimal digits, pattern `^[0-9a-f]{64}$`, the SHA-256 of the
 octets of a file (MF-2, MF-4); computed by the producer, not received.
+Since 2.25.0 also `terms[].sha256` of `providers.json` rows and
+`providers/<id>.json`: the SHA-256 of the retrieved text of a provider
+document (TM-2), computed by `tlsmap terms`, not received.
 `files[].path` of `manifest.json`: the path syntax of MF-2;
 `manifest.path` of `meta.json`: the constant `manifest.json`. Stability: a
 digest identifies content, not a file; it changes with every change of the
 file's octets, and files of equal content have equal digests.
 
-Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13 and ID-20 to ID-23 wherever the
+Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13 and ID-20 to ID-25 wherever the
 field occurs; `tools/check_repo.py` (`check_schemas`) validates the output;
 `tests/test_identifiers.py` checks ID-2 normalisation and marking, ID-10 and
 ID-11 on the output and `file_stem`.
@@ -2525,3 +2744,4 @@ designates the schemas of one version only. Conformity: `tools/check_repo.py`
 | 2026-12-17 | «Files» (`swiyu_dids.json`; `swiyu_list/<env>-<list>.json` new); «swiyu list files» (new, SX-1 to SX-5); «Classification of published fields»; «Closed enumerations»; «Numbers»; «Dates and times» DT-2; «Identifiers» ID-24 (new) | swiyu views after the presentation of the open-source «Swiyu Trust Registry Explorer» (decision of Daniel Saeuberli, 17.12.2026): one file per environment and list (four statement kinds, two trust lists) with every statement as received (JWS Compact Serialization), the time window class and the status class apart (status evaluated also outside the time window), and the combined class of SV-3; JWS and name claims of identity trust statements that are not valid withheld (R-OOR-3); index `swiyu_dids.json` with name, lists and DID log summary per environment. The producer's stored registry data (`data/swiyu/trust_registry.json`) keep every statement as received; the daily reissue of a trust list (new JWS) is no change of the registry data. Register `swiyu` of `infrastructure.json` unchanged. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.22.0 |
 | 2026-12-21 | «Versioning and consumers» (new, CV-1 to CV-5); «Files» (`schema/<version>/<name>.schema.json` new); `meta.json`; «Classification of published fields»; MV-2; «Closed enumerations» | Versioning and forward compatibility for every consumer and every file type (decision of Daniel Saeuberli, 21.12.2026, option A; issue #345, RES-INTEROP gap G-05): intended consumers (`app/` primarily, third parties with this document as reference, bulk exports on request); consumers read `meta.json` first and verify further files against `manifest.json`, no version member is added to the other files; the schemas are closed for the conformity of the producer, consumers ignore unknown members and do not reject a later MINOR or PATCH for them; adding a value to a closed enumeration is MINOR and a consumer treats an unknown value as unknown (before: «a contract violation», consumer behaviour not stated); the JSON Schemas are published under `/v2/data/schema/<version>/` with absolute `$id` (before: relative `$id`, not served) | normative (addition) | 2.23.0 |
 | 2026-12-21 | `entities` (`parts[].office.via`, `office.via` of level `office`); «Closed enumerations» | Office named by its website domain in the Staatskalender der Schweizerischen Eidgenossenschaft (decision of Daniel Saeuberli, 14.12.2026, pipeline issue #314): new form of `via` `{"source": "staatskalender", "url", "checked", "stale"}` with attribution; department domains can include office website domains supplied only by the Staatskalender. Annex 1 RVOV stays the source of the office names. Concurrent contract changes on other branches may take the same number; renumber at merge | normative (addition) | 2.24.0 |
+| 2026-12-22 | «Files» (`procurement.json` new, PR-1 to PR-7; `providers.json` and `providers/<id>.json` `terms`, TM-1, TM-2; `governance.json` `kind`, `binding`, `status` `issued`); «Closed enumerations»; «Numbers» NUM-3; «Dates and times» DT-2; «Identifiers» ID-22, ID-25 (new) | Decisions of Daniel Saeuberli, 22.12.2026 (pipeline issues #407 and #412): observed requirements of public buyers quoted from notices of simap.ch, published only after approval, as complete fields, from 08:00 of the publication day and with the notice of the simap.ch API terms on every view (`procurement.json`); references to the published standard terms of providers with URL, SHA-256 of the retrieved text, retrieval date and clause reference per switch-cost category, marked as standard terms that the organisation's contract can deviate from (`terms`); type and «binding for whom» of each item of the governance list where a source is recorded, with three items added (framework agreement Digitale Verwaltung Schweiz, eCH standards, IKT-Minimalstandard) | normative (addition) | 2.25.0 |

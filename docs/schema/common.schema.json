@@ -728,6 +728,21 @@
             "type": "integer",
             "minimum": 0
           }
+        },
+        "terms": {
+          "description": "Since 2.25.0: references to the provider's published standard terms, `null` where none is recorded (docs/DATA_CONTRACT.md, `providers.json`, `terms`).",
+          "anyOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/termsDoc"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -745,7 +760,8 @@
         "kind",
         "counts",
         "hosts",
-        "counts_all"
+        "counts_all",
+        "terms"
       ]
     },
     "caGroup": {
@@ -1047,6 +1063,126 @@
         "fetched",
         "lei_checked",
         "complements"
+      ],
+      "additionalProperties": false
+    },
+    "termsDoc": {
+      "description": "Since 2.25.0: one document of the standard terms of a provider (docs/DATA_CONTRACT.md, `providers.json`, `terms`, TM-1, TM-2; pipeline issue #412).",
+      "type": "object",
+      "properties": {
+        "doc": {
+          "enum": [
+            "terms",
+            "service_terms",
+            "dpa",
+            "sla",
+            "index"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "lang": {
+          "type": "string",
+          "pattern": "^[a-z]{2}$"
+        },
+        "version_text": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retrieved": {
+          "$ref": "#/$defs/date"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "clauses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "enum": [
+                  "parallel_licences",
+                  "export_egress",
+                  "notice_term",
+                  "revalidation",
+                  "reregistration",
+                  "training"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://"
+              }
+            },
+            "required": [
+              "category",
+              "ref",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "check": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "$ref": "#/$defs/date"
+                },
+                "result": {
+                  "enum": [
+                    "unchanged",
+                    "changed",
+                    "failed"
+                  ]
+                }
+              },
+              "required": [
+                "date",
+                "result"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checked": {
+          "$ref": "#/$defs/date"
+        }
+      },
+      "required": [
+        "doc",
+        "title",
+        "url",
+        "lang",
+        "version_text",
+        "retrieved",
+        "sha256",
+        "clauses",
+        "check",
+        "checked"
       ],
       "additionalProperties": false
     }
