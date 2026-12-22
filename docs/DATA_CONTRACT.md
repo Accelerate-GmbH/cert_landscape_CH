@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.24.0)
+# Public data for the web app (schema 2, version 2.27.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -90,12 +90,17 @@ results, CSV and Excel exports stay in the pipeline repository.
   probing was not requested); that former check compared issuer names, not
   pinned keys. `ran` and `canary` are both `null` where `run.json` records no
   probe status for the batch (merges before 2.6.0) or the batch records
-  neither member. The text of the guard
+  neither member. Since 2.25.0 `probe` also carries `pqc_caps`, the
+  capabilities of the post-quantum information tests of the batch (section
+  «Post-quantum information», PQ-4), `null` where not recorded. The text of the guard
   (`probe_note`), which can name the issuer of an intercepting proxy, is not
   published. Commit, workflow run and lockfile digest of `provenance` are not
   published. The toolchain is published under ADR-013 R-RT-2 (decision of
   07.12.2026); it describes the producer's measuring jobs, not a measured
   service.
+  `fallbacks` (since 2.26.0; section «Fallbacks», FB-1): every fallback of the
+  snapshot after a failed request to a source, `[{"source", "outcome",
+  "count", "data_as_of"}]`, `[]` where no source fell back.
   `producer` (since 2.8.0; BL-050, issue #170): the GitHub Actions run that
   wrote this `meta.json` and the commit it ran from, `{"run_id",
   "run_attempt", "workflow", "source_commit"}` (identifier syntax: ID-20).
@@ -134,6 +139,14 @@ results, CSV and Excel exports stay in the pipeline repository.
   stay unpublished (entry `batches` above). A `meta.json` written before
   2.8.0 has no `producer`; the consumer shall treat run and commit as
   unknown.
+  `awards` (since 2.27.0; pipeline issue #316): the state of the award
+  notices of simap.ch of this build, `{"source", "fetched", "stale",
+  "status", "notices", "entities", "providers"}`: `source` the constant
+  `{"title": "simap.ch", "url": "https://www.simap.ch"}`, `fetched`,
+  `stale` and `status` as in the award files (AW-6), `notices` the number of
+  distinct award notices published, `entities` and `providers` the number of
+  files `awards/<level>-<id>.json` and `provider_awards/<id>.json` (section
+  «Award notices of simap.ch»).
   `manifest` (since 2.17.0; BL-045, issue #165; docs/adr/ADR-042.md): the
   provenance manifest of this build, `{"path", "sha256"}`: `path` the path
   of the manifest relative to this folder, the constant `manifest.json`;
@@ -396,7 +409,17 @@ results, CSV and Excel exports stay in the pipeline repository.
 
 `providers/<id>.json`
 : one provider: the row above plus `"entities": {function: [key, …]}`, the
-  entities of all levels that depend on it for that function.
+  entities of all levels that depend on it for that function, and (since
+  2.27.0) `awards`, the path of the award notices of simap.ch that name the
+  provider as a winning vendor (`provider_awards/<id>.json`, AW-1), `null`
+  where none is written. Award notices do not change `counts`, `counts_all`,
+  `hosts` or any rating (AW-5).
+
+`awards/<level>-<id>.json`, `provider_awards/<id>.json`
+: (since 2.27.0; pipeline issue #316) the award notices of simap.ch of one
+  entity (as awarding authority) or naming one provider of the directory (as
+  winning vendor); members, rules and the notice a consumer shall show:
+  section «Award notices of simap.ch» (AW-1 to AW-7).
 
 `infrastructure.json`
 : the digital public infrastructure (layers with `"group": "dpi"` in `model`:
@@ -730,7 +753,7 @@ results, CSV and Excel exports stay in the pipeline repository.
 `evidence/<level>-<id>.json`
 : the evidence behind the values of one entity, loaded only when a host is
   opened: `{"schema": 2, "key", "hosts": {host: {"at", "ips", "cert",
-  "chk", "product", "discovered", "first_seen", "deployment", "observations"}}, "ct_truncated"}`, only for hosts listed in its entity file. `at` the time of the
+  "chk", "product", "discovered", "first_seen", "deployment", "observations", "pqc"}}, "ct_truncated"}`, only for hosts listed in its entity file. `at` the time of the
   first live measurement (UTC), `null` where no address of the host was
   measured live, `ips` `[[ip, asn, as_name, country], …]`,
   `cert` `{"src", "id", "iss", "org", "val", "exp", "nb", "key", "url", "sha256", "served", "logged", "log", "fetched"}` or `null`,
@@ -913,6 +936,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   sorted by `domain`; `[]` when none. Rows come newest first, so a cut answer
   lacks the oldest certificates of the window (valid now or expired within the
   last 90 days); hosts named only in those can be missing.
+  `pqc` (since 2.25.0): post-quantum information of the host, not rated;
+  specified in section «Post-quantum information» (PQ-1 to PQ-7).
 
 `cthistory/<level>-<id>.json`
 : (since 2.13.0; decision of Daniel Saeuberli, 14.12.2026, «History should
@@ -1012,10 +1037,12 @@ results, CSV and Excel exports stay in the pipeline repository.
   check `{"check", "status", "value", "src"}`, `value` a string, `src` the DNS query the value
   was read from, `null` for `mail.starttls`; `mx` (since 2.7.0; ADR-036 D1,
   issue #372) the SMTP greetings of the domain's mail servers, `[{"host",
-  "method", "greeting", "withheld", "ip", "at", "port", "protocol"}]` (`port`
+  "method", "greeting", "withheld", "ip", "at", "port", "protocol", "pq"}]` (`port`
   25 and `protocol` `smtp-starttls` since 2.14.0, issue #403: the connection
   of the STARTTLS probe), `[]` where none was
-  recorded, specified in section «Product identification» (PI-1 to PI-4));
+  recorded, specified in section «Product identification» (PI-1 to PI-4);
+  `pq` (since 2.25.0) the post-quantum key exchange of the mail server, not
+  rated, section «Post-quantum information», PQ-3);
   `src` where the entity's values come from: `{"evidence"` (path of the
   evidence file of its hosts), `"checks"`, `"scores"`, `"aggregation"`,
   `"mail"}` (links to the sections of the rating rules that define the
@@ -1049,6 +1076,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   DNS, network and live checks are current);
   `ct_history` (since 2.13.0): the path of the entity's hostname history file
   (`cthistory/<level>-<id>.json`, HH-1), `null` where none is written;
+  `awards` (since 2.27.0): the path of the entity's award notices of simap.ch
+  (`awards/<level>-<id>.json`, AW-1), `null` where none is written;
   `carried_from` (`YYYY-MM-DD` or `null`: set only when the snapshot was
   merged with the override of docs/adr/ADR-020.md and this entity's batch
   was missing; all values of the entity are those of the snapshot of that
@@ -1375,6 +1404,383 @@ revoked and expired identity trust statements, trust lists read and not
 read, index members, register without the list statement, daily reissue);
 the JSON Schemas `swiyu_list.schema.json` and `swiyu_dids.schema.json`.
 
+## Post-quantum information
+
+Since 2.25.0. Source: pipeline `docs/PQC_SPECS.md`, proposals (1) to (5)
+(issues #207 to #215), approved with the decisions of Daniel Saeuberli of
+21.12.2026; publication as information only by decision of 14.12.2026. The
+measurement of HTTP/3 (proposal (6), members `quic` and `h3` of
+`docs/PQC_SPECS.md` section 9, issue #217) is not part of this version.
+
+PQ-1 (status). The members of this section are information. No check status,
+value, weight, traffic light, knock-out or benchmark depends on them (pipeline
+REQ-F-057). A consumer that shows them MUST label them as information that is
+not rated. All members are R1 (section «Classification of published fields»)
+and carry no `x-origin`.
+
+PQ-2 (evidence `pqc`). Every host of `evidence/<level>-<id>.json` carries
+`pqc`: `null` where the snapshot did not record it (raw batches before format
+10 of the pipeline, every snapshot before the first one measured with this
+version), else `{"at", "endpoints", "ech_kem", "crypto", "crypto_ct_missing"}`.
+
+* `at`: the UTC instant of the first live measurement of an address of
+  `endpoints`, `null` where `endpoints` is `[]`.
+* `endpoints`: one object `{"ip", "groups", "hrr", "large_hello"}` per address
+  of the host measured live on port 443 (at most 6 per host, as `observations`),
+  in the order measured; `[]` where the host was not probed live (live probing
+  not requested or refused for the batch, no address, or the tests disabled
+  in the pipeline configuration).
+  * `groups` has exactly the members `X25519MLKEM768`, `SecP256r1MLKEM768`,
+    `SecP384r1MLKEM1024` and `MLKEM768`, each a value object (PQ-5). The value
+    of `X25519MLKEM768` is derived from the acceptance test of `sec.pqc` at the
+    address, without a further handshake: `accepted` (endpoint value of
+    `sec.pqc` `preferred` or `enabled`), `no` (the acceptance test ended with a
+    TLS alert `handshake_failure` or `insufficient_security`), `failed` (any
+    other failure class), `no_or_failed` (`sec.pqc` `no` with a failure class
+    not recorded), `not_applicable` (the base handshake did not complete or
+    negotiated TLS 1.2), `untested`. Each of the three other groups is offered
+    alone in one TLS 1.3 handshake: `accepted` (completed with the offered
+    group), `no` (alert `handshake_failure` or `insufficient_security`),
+    `failed` (any other failure class, or completion with another group,
+    class `local`), `not_applicable` (as above), `untested` (reason
+    `not_scheduled`: the batch was measured in a month in which the pipeline
+    does not test these groups, every third monthly snapshot; reason
+    `capability`: the measuring interpreter lacks the group).
+  * `hrr`: a value object, `null` where the test is disabled: one handshake
+    that lists X25519MLKEM768 and X25519 but sends a key share for X25519 only,
+    at an address whose `sec.pqc` value is `preferred` or `enabled`. `hrr_pq`:
+    completed with X25519MLKEM768, which requires a HelloRetryRequest of the
+    server (RFC 9846 section 4.2.1); `no_hrr`: completed with X25519;
+    `failed`: not completed (whether a HelloRetryRequest was sent is
+    unknown); `not_applicable`: `sec.pqc` value not `preferred` or `enabled`;
+    `untested`.
+  * `large_hello`: a value object with the member `tries`, `null` where the
+    test is disabled. `tolerated`: the base ClientHello of the measuring
+    interpreter already carried an X25519MLKEM768 key share (`meta.json`
+    `batches.*.probe.pqc_caps.base_hello`), the `sec.pqc` value is
+    `preferred` or `enabled`, or a handshake with a large ClientHello (key
+    shares for X25519MLKEM768 and X25519) completed; `intolerant`: two
+    attempts with a large ClientHello ended with failure class
+    `handshake_timeout`, `reset` or `eof`, and an attempt with a small
+    ClientHello (key share for X25519 only) to the same address completed, in
+    the same snapshot; `rejected`: at least one attempt with a large
+    ClientHello ended with a TLS alert (`alert` names the first) and an
+    attempt with a small ClientHello completed; `undetermined`: no attempt
+    with a small ClientHello completed, or the failure classes of the large
+    attempts fit neither `intolerant` nor `rejected`; `not_applicable`: no TCP
+    connection was established for the base handshake, or it failed with a
+    failure class other than `handshake_timeout`, `reset`, `eof` or `alert`;
+    `untested`. `tries` lists the attempts in order, `[{"hello", "fail"}]`
+    with `hello` `large` or `small` and `fail` the failure class or `null`
+    (completed), `[]` where no handshake was made; `fail` and `alert` of the
+    value object are those of the last large attempt that did not complete.
+* `ech_kem`: the HPKE identifiers of the Encrypted Client Hello
+  configurations of the host's HTTPS resource records (RFC 9848 section 3,
+  RFC 9849 section 4), from the DNS answer of the check `prv.ech` (no further
+  query): `null` where that query failed, `[]` without HTTPS record or without
+  `ech` parameter, else one object `{"version", "kem_id", "class", "suites"}`
+  per ECHConfig, in the order of the answer and of the list. `version` and
+  `kem_id` are four-digit lower-case hexadecimal strings (`0xfe0d`,
+  `0x0020`); for a version other than `0xfe0d` `kem_id` and `suites` are
+  `null` and `class` `unsupported_version`; a list whose lengths are
+  inconsistent gives one object with `version`, `kem_id` and `suites` `null`
+  and `class` `invalid`. `class` classifies `kem_id` by the IANA registry
+  «HPKE KEM Identifiers» (file of 10.11.2026): `traditional`
+  (0x0010 to 0x0016, 0x0020 to 0x0022), `pre_standard_hybrid` (0x0030), `pq`
+  (0x0040 to 0x0042), `pq_t_hybrid` (0x0050, 0x0051, 0x647a), `reserved`
+  (0x0000), `unregistered` (any other value). `suites` lists the
+  HpkeSymmetricCipherSuite entries `[{"kdf_id", "aead_id"}]` (four-digit
+  hexadecimal strings), `null` where the configuration ends before them.
+  `prv.ech` is unchanged.
+* `crypto`: the certificate cryptography inventory, one object
+  `{"sha", "src", "pos", "spki_oid", "spki", "key_bits", "curve_oid",
+  "sig_oid", "sig"}` per certificate of the chains the server sent in the
+  completed base handshakes of the live measurement (`src` `probe_chain`,
+  `pos` the position in the chain, 0 for the leaf; once per certificate and
+  position), followed by the certificate found in Certificate Transparency
+  where its DER encoding was available to the producer (`src` `ct`, `pos`
+  `null`). `sha` is the SHA-256 of the DER encoding (64 lower-case
+  hexadecimal digits); `spki_oid` and `sig_oid` the dotted OIDs of the
+  subject public key algorithm and of the signature algorithm (RFC 5280
+  sections 4.1.2.7 and 4.1.1.2), read without constructing the public key;
+  `spki` and `sig` their classes (closed enumerations); `key_bits` the
+  modulus length of an RSA key, else `null`; `curve_oid` the named-curve OID
+  of an EC key, else `null`. `[]` where no certificate was obtained.
+* `crypto_ct_missing`: `1` where the host has a certificate in Certificate
+  Transparency whose DER encoding was not available, so that it is not in
+  `crypto`; else `0`.
+
+PQ-3 (mail). Each element of `mail.detail[].mx[]` of the entity file
+carries `pq`: `null` where not recorded, else a value object (PQ-5) with the
+member `at` (UTC instant of the determination). Two SMTP sessions at most are
+added after the STARTTLS session of the mail server, each with STARTTLS on
+port 25: M-A offers X25519MLKEM768 alone, M-B (only after M-A accepted)
+offers key shares for X25519 and X25519MLKEM768, X25519 first. Values:
+`preferred` (M-A accepted, M-B selected X25519MLKEM768), `enabled` (M-A
+accepted, M-B completed with another group), `enabled_unconfirmed` (M-A
+accepted, M-B did not complete), `no` (M-A ended with alert
+`handshake_failure` or `insufficient_security`), `failed` (M-A ended with
+another failure class, among them `smtp`), `tls12_only` (the STARTTLS
+session negotiated TLS 1.2), `not_applicable` (the STARTTLS session did not
+complete), `untested`. No value per domain or entity is formed.
+
+PQ-4 (`meta.json`). `batches.*.probe.pqc_caps` is `{"python", "openssl",
+"groups", "base_hello"}` or `null` where the batch did not record it:
+`python` the version of the measuring interpreter, `openssl` its OpenSSL
+library (`ssl.OPENSSL_VERSION`), `groups` the groups of PQ-6 that the library
+implements, `base_hello` `{"bytes", "key_shares"}` the length of the first
+flight of the base handshake context and the groups it sends key shares for
+(`null` where not determined).
+
+PQ-5 (value object). `{"v", "fail", "alert", "reason"}`: `v` the value; `fail`
+the failure class of the handshake or session that determined it (closed
+enumeration), `null` where none failed; `alert` the received TLS alert as a
+lower-case name (RFC 9846 section 6, for example `handshake_failure`,
+`insufficient_security`, `protocol_version`), `null` without alert; `reason`
+for `v` `untested`: `not_probed`, `capability` or `not_scheduled`, else
+`null`. The exception text of a failure is not published (it can contain
+reply text of the server).
+
+PQ-6 (labels). The groups are those of the IANA registry «TLS Supported
+Groups» (file of 05.11.2026): X25519MLKEM768 (4588, Recommended Y),
+SecP256r1MLKEM768 (4587, Recommended N), SecP384r1MLKEM1024 (4589,
+Recommended N), all RFC 10024 (Proposed Standard); MLKEM768 (513,
+Recommended N) is defined by the Internet-Draft draft-ietf-tls-mlkem-11, not
+an RFC; X25519 (29), secp256r1 (23), secp384r1 (24). A consumer that shows a
+group or an HPKE KEM identifier MUST name its registry entry and the status
+of its defining document, and MUST label MLKEM768 «Internet-Draft
+draft-ietf-tls-mlkem-11». It MUST NOT state or imply that a post-quantum or
+hybrid key exchange provides post-quantum authentication, or that a measured
+property establishes the security of a connection. It MUST state that
+`intolerant`, `rejected` and `undetermined` are observations from the
+measuring network that do not identify the cause (server, middlebox or path).
+
+PQ-7 (completeness). The values are observations of one snapshot from the
+measuring network; they are not carried from an earlier snapshot. The
+pipeline tests the three further groups of `groups` only every third monthly
+snapshot until the operating limits of the measurement are decided (pipeline
+ADR-010, issue #130); in the other snapshots they are `untested` with reason
+`not_scheduled`.
+## Fallbacks
+
+This section is normative (since 2.26.0; decision of Daniel Saeuberli on
+issue #163 of the pipeline repository, 14.12.2026, recorded as rules R1 to R4
+in pipeline `docs/EXTERNAL_SERVICES.md` section 9.2; the identifiers R1 to R4
+of that section are not the classes R1 and R2 of «Classification of published
+fields»). It states how a published value is marked where its source did not
+answer in the snapshot.
+
+**FB-1 (disclosure).** `meta.json` `fallbacks` lists every fallback of the
+snapshot, one entry per `source` and `outcome`, sorted by `source` and then
+`outcome`; `[]` where no source fell back. `source` (closed enumeration) names
+the source or the stored data:
+
+| `source` | Source | `count` counts |
+| --- | --- | --- |
+| `ct_discovery` | Certificate Transparency search (all sources of the query failed) | queries |
+| `ct_history` | ctlogs.dev hostname history | queries |
+| `ccadb` | CCADB All Certificate Records | `null` (one index) |
+| `registrar_store` | RDAP lookup of the run, filled from the stored registrar of the domain | checks `sov.registrar` |
+| `registrar_lookups` | RDAP lookups of the register refresh | domains |
+| `registrars` | RDAP register refresh as a whole | `null` |
+| `mutations` | BFS register of municipalities, mutations | `null` |
+| `tsl` | Swiss Trusted List | `null` |
+| `gleif` | GLEIF API (LEI records, companies, CA group parents, vLEI) | `null` |
+| `swiyu` | swiyu Trust Registry | `null` |
+| `rvov` | Fedlex, RVOV annex 1 | `null` |
+| `start_pages` | start pages of federal office domains (unit named in the title) | domains |
+| `exchange` | sedex directories and I14Y | `null` |
+| `uiddetails` | UID register, register entries, as a whole | `null` |
+| `uid_lookups` | UID register, look-up of single UIDs | UIDs |
+| `uid_search` | UID register, search of the UID of an administration | entities |
+
+`outcome` (closed enumeration): `stale`, the value of the last snapshot was
+used and is published marked as in FB-2; `not_assessed`, no earlier value was
+at most one snapshot old, and the value is not published (FB-3). `count` is
+the number of items concerned (integer ≥ 1), `null` where the stored data of
+the source were used or withheld as a whole. `data_as_of` is the UTC date of
+the oldest data used (for `not_assessed` of the data withheld), `null` where
+the producer did not record it.
+
+**FB-2 (marker).** A value taken from stored data after a failed request
+carries the marker of its file, the UTC date of the stored data, so that a
+consumer can show the value as of that date:
+
+* `entities`: `identity.stale` (GLEIF); `parts[].office.via.stale` and
+  `office.via.stale` of the form `{"title", "url", "checked", "stale"}`
+  (`checked` of a mapping kept after its start page did not answer, else
+  `null`); the form with `source` `staatskalender` keeps its own `stale`
+  (present only as `true`, since 2.24.0);
+* `providers.json`, `providers/<id>.json`: `operator.stale`,
+  `ca_group.stale` (GLEIF);
+* `infrastructure.json`: register `stale` (kinds `zertes`, `vlei`, `swiyu`;
+  `null` for registers kept by hand) and `usage.stale` (kinds `sedex`, `i14y`,
+  `vlei`);
+* `uid/<digits>.json`: `stale` (`checked` of an entry published after its
+  look-up failed);
+* `cthistory/<level>-<id>.json`: `queries[].stale` (boolean; the history of
+  the query is the last snapshot's, and `fetched` is its date);
+* `evidence`: host member `stale` `{check: date}`, present only where the
+  value of a check comes from stored data (`sov.registrar` from the stored
+  registrar of the domain).
+
+Each of these members is `null` (`false`, absent for `evidence`) where the
+value was obtained from its source in this snapshot. Certificates of a query
+taken from the last snapshot are marked by the entity member `ct_stale` and
+dated by `cert.fetched` of the evidence (since 2.14.0).
+
+**FB-3 (age limit).** A value is used at most one snapshot after it was last
+obtained from its source: a value that was itself taken from stored data in
+the preceding snapshot is not used again, and the item is not assessed: the
+value is absent (register, usage, identity, UID page, mapping) or the check is
+`n/a` (MV-5). Exceptions decided with the rule (pipeline
+`docs/EXTERNAL_SERVICES.md` section 9.6): measurements of third-party
+endpoints have no fallback (PX-01); the Swiss Trusted List is used while its
+`next_update` has not passed (PX-05); RVOV annex 1 is used without the
+snapshot limit, identified by its consolidated version date `version` (PX-06);
+the details of a certificate are reused by its identifier without age limit
+(PX-04); without a CCADB index the CA attribution continues from the curated
+registry of the pipeline (`config/ca_registry.toml`), not «not assessed», and
+the missing index is disclosed in `fallbacks` (source `ccadb`) where a cached
+index was not used (PX-11, decision of Daniel Saeuberli, 22.12.2026).
+
+**FB-4 (publication).** A fallback does not stop the publication; the
+publication fails only where the share of failed Certificate Transparency
+queries exceeds the producer's threshold (pipeline `config/settings.toml`
+`[sources] max_ct_error_share`). Consumer behaviour (informative): a consumer
+should show a value with `stale` as a value of its date, not of the snapshot.
+
+Conformity: `tests/test_fallback_rules.py` of the pipeline repository (stale,
+withheld and disclosed values per source); the JSON Schemas
+`meta.schema.json`, `entity.schema.json`, `common.schema.json`,
+`infrastructure.schema.json`, `uid.schema.json`, `cthistory.schema.json`,
+`evidence.schema.json`.
+
+## Award notices of simap.ch
+
+This section is normative (since 2.27.0; decision of Daniel Saeuberli,
+14.12.2026, option B; pipeline issue #316, docs/EXTERNAL_SERVICES.md EXT-46).
+Source: the public API of simap.ch, the common procurement platform of the
+Confederation and the cantons (OpenAPI definition
+https://www.simap.ch/api/specifications/simap.yaml), read without
+authentication by `tlsmap simap`. Terms: «AGB der Nutzung des Application
+Programming Interfaces (API) von simap.ch» (https://www.simap.ch/de/about/legal,
+tab «AGB», version history up to «13.11.2023»), Ziff. 4 and 5.
+
+**AW-1 (files).** `awards/<level>-<id>.json` holds the award notices whose
+procurement office belongs to the entity (AW-4); `provider_awards/<id>.json`
+those that name the provider `<id>` of `providers.json` as a winning vendor.
+A file is written only where it holds at least one notice; the entity member
+`awards` and the provider member `awards` name the path or are `null`. The
+file name follows ID-10 (`file_stem` of the key) and ID-12. Members:
+`schema`; `key` (the entity key, `null` in a provider file); `provider` (the
+provider id, `null` in an entity file); `source` (the constant
+`{"title": "simap.ch", "url": "https://www.simap.ch"}`); `notice` (AW-2);
+`coverage` (AW-3); `fetched`, `stale`, `status` (AW-6); `awards`, newest
+first (by `date`, then `ref`), each `{"ref", "project", "lot", "url",
+"date", "decided", "type", "process", "corrected", "cpv", "authority",
+"vendors"}`: `ref` the publication number of the award notice and `project`
+the project number (ID-25); `lot` the lot number (integer ≥ 1) or `null`
+for a notice without lots; `url` the page of the project on simap.ch
+(`https://www.simap.ch/de/project-detail/<project id>`, with
+`?lot-id=<lot id>` for a lot; a consumer may replace the language segment
+`de` by `fr`, `it` or `en`), `null` where the project id is missing; `date`
+the publication date of the notice and `decided` the date of the award
+decision (`null` where not published); `type` `award` (award after an open,
+selective or invitation procedure) or `direct_award` (direct award);
+`process` the procedure (`open`, `selective`, `invitation`, `direct`; `null`
+where not published); `corrected` whether simap.ch marks the notice as
+corrected; `cpv` the main CPV code of the notice with its label per
+language as published by simap.ch (`{"code", "label": {"de", "fr", "it",
+"en"}}`, a label `null` where simap.ch publishes none); `authority`
+`{"name", "entities"}`: `name` the name of the procurement office as
+published, `entities` the radar entities it belongs to, `[{"key", "name",
+"match"}]` (AW-4); `vendors` the winning vendors in the order published,
+each `{"name", "uid", "withheld", "provider", "provider_match"}`: `name` and
+`uid` (ID-2) as simap.ch publishes them for the vendor (`uid` `null` where
+none is published), both `null` where `withheld` is `true` (AW-7);
+`provider` the id of the provider of the directory (ID-12) where the vendor
+is linked to one (AW-5), else `null`, and `provider_match` how
+(`curated`, `uid`, `name`), else `null`.
+
+**AW-2 (notice).** The terms of the API (Ziff. 5) require: «Die simap-Daten
+dürfen inhaltlich nicht verändert werden und müssen so dargestellt werden,
+dass sie sich optisch deutlich von Kommentaren oder ähnlichen Zusätzen
+unterscheiden. Sie sind mit folgendem Hinweis zu versehen: «Dies ist keine
+amtliche Veröffentlichung. Massgebend sind die auf der Plattform
+www.simap.ch veröffentlichten Daten.»». `notice` carries this notice in the
+four language versions of the terms, `{"de", "fr", "it", "en"}` (the German
+version is authoritative, Ziff. 13). A consumer that shows any value of an
+award file shall show, with it and visibly set apart from its own texts, the
+notice in the language of the page and a link to `source.url`, and shall not
+change the values published by simap.ch (names, numbers, dates, CPV labels).
+
+**AW-3 (coverage).** `coverage` is `{"law", "cpv"}`: `law` the constant
+link to Art. 48 of the Federal Act on Public Procurement (BöB, SR 172.056.1;
+https://www.fedlex.admin.ch/eli/cc/2020/126/de#art_48), `cpv` the CPV codes
+under which a notice's main CPV code must lie to be published
+(`[{"code", "label"}]`, pipeline `config/simap.toml`; Common Procurement
+Vocabulary, Regulation (EC) No 213/2008): 48000000, 72000000 and the groups
+64200000, 30200000, 32400000, 32500000. Only award notices published on
+simap.ch are covered: under BöB Art. 48 para. 1 and the corresponding
+cantonal law, awards in open and selective procedures and direct awards from
+the threshold values; awards below the thresholds (invitation procedure,
+direct awards below the threshold) need not be published and are mostly
+absent. A consumer that shows awards shall state this limitation; the
+absence of an award notice does not mean that no procurement took place.
+
+**AW-4 (awarding authority).** A procurement office of simap.ch belongs to a
+radar entity by one of these rules (pipeline `src/tlsmap/simap.py`,
+`match_offices`), stated in `match`: `curated` (assignment in
+`config/simap.toml`); `name` (the office name, or its part before the first
+separator, without a parenthesised part or trailing abbreviation, equals
+the name or UID-register name of exactly one entity of level
+`organisation`, `education` or `office`; for an office of type «communal»,
+the name without «Gemeinde», «Stadt», «Commune de», … equals the name of
+exactly one municipality of its canton); `institution` (the institution
+tree of simap.ch: an office of the central federal administration belongs to
+its department and, where the radar has one, to the office entity of its
+unit; an office of type «cantonal» under «Kanton» belongs to the canton
+unless the rule `name` matched it to another entity; an office under «Stadt
+/ Gemeinde» belongs to the municipality named by that institution).
+simap.ch publishes no UID of procurement offices; the matching is an
+assignment by the radar, not a statement of simap.ch.
+
+**AW-5 (providers).** A vendor is linked to a provider of the directory where
+its UID is the UID of the operating company named in the provider's sources
+in the pipeline's `config/stack.toml` or registered with the provider's LEI
+in the UID register (`uid`), else where its name without legal form equals
+the provider's name or the name of its operating company (`name`), or by
+an assignment in `config/simap.toml` (`curated`), and only where the
+provider has a file `providers/<id>.json`. Award notices are informative:
+they change no rating, no dependency and no count of the directory.
+
+**AW-6 (time of disclosure, reading and failure).** The terms (Ziff. 5)
+permit disclosure of simap data to third parties «ab 8:00 Uhr des
+Erscheinungstages»: a notice is published only when 08:00 Europe/Zurich of
+its `date` lies before the build (`meta.json` `built`); the producer also
+stores only notices released at the time of reading. `fetched` is the UTC
+date of the read whose notices are published (`null` without a read).
+`status` is `ok`, or `not_assessed` where there is no read or the read is
+more than 45 days older than the snapshot (`meta.json` `data_generated`):
+then no notice is published (pipeline failure rule R2) and only `meta.json`
+`awards` states it. `stale` is `true` where the read is more than 2 days
+older than the snapshot, i.e. the snapshot's own read failed and the stored
+read is used (rule R1); a consumer shall then show `fetched`.
+
+**AW-7 (organisation-level data only).** Only the members of AW-1 are
+published. Names, e-mail addresses and telephone numbers of contact persons,
+vendor contacts, prices, justifications and other free texts of the notices
+are neither stored nor published. A vendor whose published name contains no
+legal form or designation of an organisation (e.g. AG, SA, GmbH, Sàrl,
+Genossenschaft, Stiftung, Verein, Kanton, Gemeinde, Universität; pipeline
+`src/tlsmap/simap.py`, `ORG_WORDS`) may be a natural person (sole
+proprietorship): its `name` and `uid` are `null` and `withheld` is `true`.
+
+Conformity: `tests/test_simap.py` (records, matching, the 08:00 rule,
+withholding, failure states, provider links); the JSON Schema
+`awards.schema.json`; journeys AW1 and AW2 of the public repository.
+
 ## Classification of published fields
 
 Basis: `docs/adr/ADR-005.md` (R1 to R3) and `docs/adr/ADR-026.md`, section 4.
@@ -1651,6 +2057,9 @@ per field as follows. «–» means the kind cannot occur for the field.
 | evidence `product` (since 2.7.0) | – | `null` | `null` | `null` (request failed) |
 | `product.server`, `product.x_powered_by`, `mail.detail[].mx[].greeting` (since 2.7.0) | `null` (field absent; greeting empty) | – | – | – |
 | `mail.detail[].mx` (since 2.7.0) | `[]` | `[]` | `[]` | `[]` (no greeting received) |
+| evidence `pqc`, `mail.detail[].mx[].pq`, `batches.*.probe.pqc_caps` (since 2.25.0) | – | `null` (snapshot before 2.25.0, or not measured live) | – | – |
+| post-quantum value objects (`pqc.endpoints[].groups.*`, `hrr`, `large_hello`; `mx[].pq`; since 2.25.0) | `v` `not_applicable` | `v` `untested` with `reason` | `v` `no_or_failed` or `undetermined` | `v` `failed` with `fail` (the class, not the text of the error) |
+| evidence `pqc.ech_kem` (since 2.25.0) | `[]` (no `ech` parameter) | – | – | `null` (DNS query failed) |
 
 The text values `canton`, `uid`, `uid_name`, `sector`, `subsector` and
 `place` of `entities/*.json` and the corresponding cells of `index.json`
@@ -1721,7 +2130,7 @@ emitted (they are identifiers, not text).
 | `m` in `overview.json` cells | `share`, `count`, `none` | `share`: object-weighted share 0–100; `count`: number of objects, `v` `null`; `none`: not measured, `v` `null` |
 | `m` in `entities/*.json` `layers` | `checks`, `mail`, `ch_share`, `count`, `none` | `checks`: share of the assessed check results (host × check) of the block's checks that are met, pass 1, partial ½ (section «Measures per building block»); `mail`: mail value of the entity; `ch_share`: share of Swiss providers among the dependencies found; `count`: number of applications, `v` `null`; `none`: not measured, `v` `null`, `n` `0` |
 | `part` in `dependencies.via` | `mail`, `send`, `saas`, `idp`, `idp_hint` | section «Dependencies» |
-| `office.via.source`, `parts[].office.via.source` (since 2.23.0) | `staatskalender`; absent for a unit named by the page title | entry `entities` (`parts`) |
+| `office.via.source`, `parts[].office.via.source` (since 2.24.0) | `staatskalender`; absent for a unit named by the page title | entry `entities` (`parts`) |
 | `kind` of a proof in `dependencies.via[].ev` | `mx`, `spf`, `txt`, `dkim`, `cname`, `redirect`, `path`, `csp` | section «Dependencies» |
 | evidence `cert.src` | `ctlogs` (since 2.13.0), `crtsh`, `certspotter`, `""` | `""`: no certificate of the host in Certificate Transparency |
 | evidence `deployment`; `entities` `hosts[].deployment` (since 2.14.0) | `served`, `ct_only`, `unreachable` (since 2.19.0), `not_probed`; `hosts[].deployment` also `null` | entry `evidence`; `null`: no evidence entry for the host |
@@ -1742,6 +2151,18 @@ emitted (they are identifiers, not text).
 | `time` of a row of `swiyu_list/<env>-<list>.json` (since 2.22.0) | `valid`, `not_yet_valid`, `expired`, `malformed` | SX-3 |
 | `status` of a row of `swiyu_list/<env>-<list>.json` (since 2.22.0) | `valid`, `revoked`, `suspended`, `status_unknown`, `null` | SX-3 |
 | `batches.*.probe.canary` (`meta.json`, since 2.6.0) | `pass`, `fail`, `unreachable`, `not_run`, `null` | entry `meta.json`; `null`: not recorded |
+| evidence `pqc.endpoints[].groups.X25519MLKEM768.v` (since 2.25.0) | `accepted`, `no`, `no_or_failed`, `failed`, `not_applicable`, `untested` | section «Post-quantum information», PQ-2 |
+| evidence `pqc.endpoints[].groups.*.v` of `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM768` (since 2.25.0) | `accepted`, `no`, `failed`, `not_applicable`, `untested` | PQ-2 |
+| evidence `pqc.endpoints[].hrr.v` (since 2.25.0) | `hrr_pq`, `no_hrr`, `failed`, `not_applicable`, `untested` | PQ-2 |
+| evidence `pqc.endpoints[].large_hello.v` (since 2.25.0) | `tolerated`, `intolerant`, `rejected`, `undetermined`, `not_applicable`, `untested` | PQ-2 |
+| evidence `pqc.endpoints[].large_hello.tries[].hello` (since 2.25.0) | `large`, `small` | PQ-2 |
+| `mail.detail[].mx[].pq.v` (since 2.25.0) | `preferred`, `enabled`, `enabled_unconfirmed`, `no`, `tls12_only`, `failed`, `not_applicable`, `untested` | PQ-3 |
+| `fail` of a post-quantum value object, `tries[].fail` (since 2.25.0) | `connect_timeout`, `refused`, `unreachable`, `alert`, `handshake_timeout`, `reset`, `eof`, `local`, `smtp`, `other`, `null` | before the TCP connection: `connect_timeout` (no answer to the connection request within the timeout), `refused`, `unreachable` (any other error of the connection request); after it: `alert` (a TLS alert was received; `alert` names it), `handshake_timeout`, `reset`, `eof` (closed without alert), `local` (the client ended the handshake without a received alert, for example the server selected a group that was not offered), `smtp` (mail only: greeting not 220, `EHLO` refused, `STARTTLS` not offered or refused), `other`; `null`: no failure |
+| `reason` of a post-quantum value object (since 2.25.0) | `not_probed`, `capability`, `not_scheduled`, `null` | PQ-5 |
+| evidence `pqc.ech_kem[].class` (since 2.25.0) | `traditional`, `pq`, `pq_t_hybrid`, `pre_standard_hybrid`, `reserved`, `unregistered`, `unsupported_version`, `invalid` | PQ-2 |
+| evidence `pqc.crypto[].src` (since 2.25.0) | `probe_chain`, `ct` | PQ-2 |
+| evidence `pqc.crypto[].spki` (since 2.25.0) | `rsa`, `rsassa_pss`, `ec`, `eddsa`, `ml_dsa`, `slh_dsa`, `composite_ml_dsa`, `other` | public key algorithm by OID (pipeline `docs/PQC_SPECS.md` section 6.4): rsaEncryption; id-RSASSA-PSS; id-ecPublicKey; id-Ed25519, id-Ed448; id-ml-dsa-44 to -87; id-slh-dsa-*; composite ML-DSA (1.3.6.1.5.5.7.6.37 to .54); any other |
+| evidence `pqc.crypto[].sig` (since 2.25.0) | `rsassa_pss`, `rsa_pkcs1`, `ecdsa`, `eddsa`, `ml_dsa`, `slh_dsa`, `composite_ml_dsa`, `other` | signature algorithm by OID: id-RSASSA-PSS; sha256/384/512WithRSAEncryption; ecdsa-with-SHA256/384/512; EdDSA; ML-DSA; SLH-DSA; composite ML-DSA; any other |
 | evidence `product.method` (since 2.7.0) | `https-get` | section «Product identification», PI-1 |
 | `mail.detail[].mx[].method` (since 2.7.0) | `smtp-greeting` | section «Product identification», PI-1 |
 | evidence `product.withheld[]` (since 2.7.0) | `server`, `x_powered_by` | section «Product identification», PI-3 |
@@ -1749,6 +2170,13 @@ emitted (they are identifiers, not text).
 | `country_origin` of `providers.json` `groups` (since 2.9.0) | `gleif`, `null` | section «Origin of country values», OC-1 |
 | `ca_group.complements[].level` of `providers.json` rows and `providers/<id>.json` (since 2.11.0) | `owner` (the legal entity of the CA owner), `direct` (direct parent), `intermediate` (a parent between direct and the top of the chain), `top_of_register_chain` (the last company of a register chain, with the register's statement on its controller), `group` (a parent, directly or indirectly; level not stated by the source) | entry `providers.json`, `ca_group` |
 | `ca_group.complements[].source_type` (since 2.11.0) | `commercial_register_psc` (UK Companies House register of persons with significant control), `sec_filing` (US SEC EDGAR filing), `company_publication` (the company's own publication), `ca_cps` (the CA's certificate policy or practice statement), `enactment` (a legal enactment), `secondary` (secondary source; never sole substantiation) | entry `providers.json`, `ca_group` |
+| `fallbacks[].source` (`meta.json`, since 2.26.0; `simap` and `staatskalender` since 2.27.0) | `ccadb`, `ct_discovery`, `ct_history`, `exchange`, `gleif`, `mutations`, `registrar_lookups`, `registrar_store`, `registrars`, `rvov`, `simap`, `staatskalender`, `start_pages`, `swiyu`, `tsl`, `uid_lookups`, `uid_search`, `uiddetails` | section «Fallbacks», FB-1 |
+| `fallbacks[].outcome` (`meta.json`, since 2.26.0) | `stale`, `not_assessed` | section «Fallbacks», FB-1 |
+| `type` of `awards[]` of `awards/<level>-<id>.json` and `provider_awards/<id>.json` (since 2.27.0) | `award`, `direct_award` | AW-1 |
+| `process` of `awards[]` (since 2.27.0) | `open`, `selective`, `invitation`, `direct`, `null` | AW-1; OpenAPI of simap.ch, schema `PubProcessType` |
+| `authority.entities[].match` of `awards[]` (since 2.27.0) | `curated`, `name`, `institution` | AW-4 |
+| `vendors[].provider_match` of `awards[]` (since 2.27.0) | `curated`, `uid`, `name`, `null` | AW-5 |
+| `status` of award files and of `meta.json` `awards` (since 2.27.0) | `ok`, `not_assessed` | AW-6 |
 | `algorithm` of `manifest.json` (since 2.17.0) | `sha-256` | SHA-256 of FIPS 180-4; section «Provenance manifest», MF-1 |
 | evidence `chk[3]` (method) of `sov.registrar` (since 2.9.0) | `rdap-address`, `registrar-table`, `registrar-table-assessment`, `unrecorded` (country known); `rdap` (status `n/a`) | section «Origin of country values», OC-3 |
 
@@ -2040,7 +2468,7 @@ Count fields: `entities`: `posture.checks.*.*`, `posture.resources`,
 `ct_truncated[].pages`, `ct_truncated[].rows` (since 2.13.0; `null` where not recorded), `observations[].attempts` (since 2.19.0; ≥ 1, `null` where not recorded);
 `history`: `hosts`, `knockouts`; `overview.json`: `entities`, `rated`,
 `objects`, `lights.*`; `benchmarks.json`: `group`, `n`; `meta.json`:
-`counts.*`; `manifest.json`: `files[].size` (number of octets of the file;
+`counts.*`, `fallbacks[].count` (since 2.26.0; ≥ 1, `null` for a whole store); `manifest.json`: `files[].size` (number of octets of the file;
 since 2.17.0); `providers.json` and `providers/<id>.json`: `counts.*.*`,
 `hosts.*.*`, `counts_all.*`, `groups[].counts.*.*`,
 `groups[].counts_all.*`; `infrastructure.json`: `hosts`, `host_roles.*`, `checks.*.*`,
@@ -2082,8 +2510,8 @@ classes below. A date of class C or L shall not be read as an instant.
 | Class | Meaning | Fields |
 | --- | --- | --- |
 | I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0); since 2.21.0 (section «swiyu statement validity»): `infrastructure.json` register `fetched_at`, `non_compliance` and `protected_issuance` `issued_at`, `valid_from`, `expires_at` (`iat`, `nbf`, `exp`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to UTC) and `actors[].flagged_at` (RFC 3339 value of the registry converted to UTC, fractional seconds truncated); `swiyu_dids.json` and `swiyu/<id>.json` `fetched_at`; `swiyu/<id>.json` `statements[].issued_at`, `valid_from`, `expires_at`, `log.created`, `log.updated` (`versionTime` asserted by the DID controller, converted to UTC); since 2.22.0 `swiyu_list/<env>-<list>.json` `fetched_at`, `statements[].issued_at`, `valid_from`, `expires_at` (as in `swiyu/<id>.json`) and `entries[].flagged_at` (as `actors[].flagged_at`); strings inside `statements[].header` and `statements[].payload` are values as received and are not date fields (SX-2) |
-| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0) |
-| C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0) |
+| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0); since 2.26.0 (section «Fallbacks»): `meta.json` `fallbacks[].data_as_of`, the `stale` members of FB-2 (`identity.stale`, `office.via.stale`, `parts[].office.via.stale`, `operator.stale`, `ca_group.stale`, register and `usage` `stale`, `uid/<digits>.json` `stale`, the values of evidence `stale`); award files and `meta.json` `awards`: `fetched` (UTC date of the read of simap.ch, since 2.27.0) |
+| C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0); `awards/<level>-<id>.json` and `provider_awards/<id>.json`: `awards[].date` and `awards[].decided` (`publicationDate` and `awardDecisionDate` of simap.ch, dates in Europe/Zurich, the time zone of all time fields of its API; since 2.27.0) |
 | L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
 
 `uid/<digits>.json` `roles[].services[].since` has the class of the
@@ -2311,6 +2739,16 @@ identified within its file by `jti` (Trust Protocol 2.0, «JWT Format»);
 by the producer, and a consumer that addresses a row by `jti` shall treat a
 `jti` that occurs more than once as addressing the first such row.
 
+**ID-25 (simap.ch notice and project numbers; award file paths).** Fields:
+`awards[].ref` and `awards[].project` of `awards/<level>-<id>.json` and
+`provider_awards/<id>.json` (since 2.27.0): the `publicationNumber` (pattern
+`^[0-9]+-[0-9]+$`, project number, `-`, sequence of the publication) and
+`projectNumber` (pattern `^[0-9]+$`) of simap.ch, published as received;
+issued by simap.ch and stable as long as the notice exists there. Paths:
+`awards/` with the file stem of the entity key (ID-10) and `.json`;
+`provider_awards/` with the provider id (ID-12) and `.json`. The same notice
+can occur in several files (one per entity and per linked provider).
+
 **ID-14 (vLEI SAID).** Field: `identity.vlei.said` in `entities/*.json`.
 Published as received from GLEIF's vLEI index (https://vlei.gleif.org/api/v1);
 the specification that defines the form was not read (open item); no pattern
@@ -2385,7 +2823,7 @@ octets of a file (MF-2, MF-4); computed by the producer, not received.
 digest identifies content, not a file; it changes with every change of the
 file's octets, and files of equal content have equal digests.
 
-Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13 and ID-20 to ID-23 wherever the
+Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13, ID-20 to ID-23 and ID-25 wherever the
 field occurs; `tools/check_repo.py` (`check_schemas`) validates the output;
 `tests/test_identifiers.py` checks ID-2 normalisation and marking, ID-10 and
 ID-11 on the output and `file_stem`.
@@ -2525,3 +2963,6 @@ designates the schemas of one version only. Conformity: `tools/check_repo.py`
 | 2026-12-17 | «Files» (`swiyu_dids.json`; `swiyu_list/<env>-<list>.json` new); «swiyu list files» (new, SX-1 to SX-5); «Classification of published fields»; «Closed enumerations»; «Numbers»; «Dates and times» DT-2; «Identifiers» ID-24 (new) | swiyu views after the presentation of the open-source «Swiyu Trust Registry Explorer» (decision of Daniel Saeuberli, 17.12.2026): one file per environment and list (four statement kinds, two trust lists) with every statement as received (JWS Compact Serialization), the time window class and the status class apart (status evaluated also outside the time window), and the combined class of SV-3; JWS and name claims of identity trust statements that are not valid withheld (R-OOR-3); index `swiyu_dids.json` with name, lists and DID log summary per environment. The producer's stored registry data (`data/swiyu/trust_registry.json`) keep every statement as received; the daily reissue of a trust list (new JWS) is no change of the registry data. Register `swiyu` of `infrastructure.json` unchanged. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.22.0 |
 | 2026-12-21 | «Versioning and consumers» (new, CV-1 to CV-5); «Files» (`schema/<version>/<name>.schema.json` new); `meta.json`; «Classification of published fields»; MV-2; «Closed enumerations» | Versioning and forward compatibility for every consumer and every file type (decision of Daniel Saeuberli, 21.12.2026, option A; issue #345, RES-INTEROP gap G-05): intended consumers (`app/` primarily, third parties with this document as reference, bulk exports on request); consumers read `meta.json` first and verify further files against `manifest.json`, no version member is added to the other files; the schemas are closed for the conformity of the producer, consumers ignore unknown members and do not reject a later MINOR or PATCH for them; adding a value to a closed enumeration is MINOR and a consumer treats an unknown value as unknown (before: «a contract violation», consumer behaviour not stated); the JSON Schemas are published under `/v2/data/schema/<version>/` with absolute `$id` (before: relative `$id`, not served) | normative (addition) | 2.23.0 |
 | 2026-12-21 | `entities` (`parts[].office.via`, `office.via` of level `office`); «Closed enumerations» | Office named by its website domain in the Staatskalender der Schweizerischen Eidgenossenschaft (decision of Daniel Saeuberli, 14.12.2026, pipeline issue #314): new form of `via` `{"source": "staatskalender", "url", "checked", "stale"}` with attribution; department domains can include office website domains supplied only by the Staatskalender. Annex 1 RVOV stays the source of the office names. Concurrent contract changes on other branches may take the same number; renumber at merge | normative (addition) | 2.24.0 |
+| 2026-12-21 | «Files» (`evidence`, `entities` `mail.detail[].mx[]`, `meta.json` `batches.*.probe`); «Post-quantum information» (new, PQ-1 to PQ-7); «Missing and unknown values» MV-2; «Closed enumerations» | Post-quantum measurements of pipeline `docs/PQC_SPECS.md`, proposals (1) to (5), published as information without effect on any value (decisions of Daniel Saeuberli of 14.12.2026 and 21.12.2026; issues #207 to #215): evidence host member `pqc` (acceptance of four hybrid and post-quantum groups per address, HelloRetryRequest, large ClientHello, HPKE identifiers of the Encrypted Client Hello configurations including `kdf_id` and `aead_id`, certificate cryptography inventory by OID); mail server member `pq`; batch member `pqc_caps`. Text of `docs/PQC_SPECS.md` section 9 (DC-1 to DC-5, DC-7) with these differences: each value object carries `alert` and `reason` (why a value is `untested`, among them `not_scheduled` for the quarterly test of three groups, OP-PQC-07); `large_hello` carries `tries`; `ech_kem` entries carry `suites` (OP-PQC-10); `quic` and `h3` (DC-6, HTTP/3, issue #217) are not added. Every snapshot before the first measured with this version has `pqc` and `pq` `null`. A consumer that accepts only the members up to 2.24.0 ignores them (unknown members are ignored, pipeline docs/adr/ADR-024.md). Written as 2.23.0 and renumbered at the merge after 2.24.0 | normative (addition) | 2.25.0 |
+| 2026-12-21 | «Files» (`meta.json` `fallbacks`); «Fallbacks» (new, FB-1 to FB-4); `entities` (`identity.stale`, `office.via.stale`, `parts[].office.via.stale`); `providers.json`, `providers/<id>.json` (`operator.stale`, `ca_group.stale`); `infrastructure.json` (register `stale`, `usage.stale`); `uid/<digits>.json` (`stale`); `cthistory/<level>-<id>.json` (`queries[].stale`); `evidence` (host `stale`); «Closed enumerations»; «Numbers» NUM-3; «Dates and times» DT-2; JSON Schemas | Failure fallbacks disclosed and marked (decision of Daniel Saeuberli on pipeline issue #163, 14.12.2026, rules R1 to R4; pipeline docs/EXTERNAL_SERVICES.md section 9, DF-01 to DF-05, DF-08, DF-10, DF-12 to DF-16): `meta.json` lists every fallback of the snapshot with source, outcome, number of items and date of the data (the producer disclosed fallbacks in its private run record only, and that record was written after the public data); values taken from stored data after a failed request carry the date of those data; a value already taken from stored data in the preceding snapshot is not used again (the producer reused stored lists, registrar entries and Certificate Transparency results of any age). Values of the snapshot of 14.12.2026 unchanged; every new member `null`, `false` or absent there except `meta.json` `fallbacks` (two Certificate Transparency queries from the last snapshot). FB-3 states exception PX-11 (decision of Daniel Saeuberli, 22.12.2026: without a CCADB index the CA attribution continues from the curated registry). Written as 2.23.0 and renumbered at the merge after 2.24.0 and 2.25.0 | normative (addition) | 2.26.0 |
+| 2026-12-21 | «Files» (`awards/<level>-<id>.json` and `provider_awards/<id>.json` new; `entities` member `awards`; `providers/<id>.json` member `awards`; `meta.json` member `awards`); «Award notices of simap.ch» (new, AW-1 to AW-7); «Closed enumerations»; «Dates and times» DT-2; «Identifiers» ID-25 (new) | Award notices of simap.ch (decision of Daniel Saeuberli, 14.12.2026, option B; pipeline issue #316): per entity the award notices of its procurement offices with an ICT main CPV code, per provider of the directory the notices naming it as winning vendor; organisation-level members only (awarding authority, winning vendor with UID, CPV code, dates, notice reference); notice of the API terms Ziff. 5 to be shown with every display; disclosure from 08:00 of the publication day; coverage limited to notices published under BöB Art. 48; no effect on ratings. A consumer that accepts only the members up to 2.26.0 ignores the new members (unknown members are ignored, pipeline docs/adr/ADR-024.md). «Closed enumerations»: `fallbacks[].source` gains `simap` and `staatskalender`, whose fallbacks the producer recorded but did not publish (sources added by 2.24.0 and by this version after the list of 2.26.0 was fixed). Written as 2.23.0 and renumbered at the merge after 2.24.0 to 2.26.0 | normative (addition) | 2.27.0 |

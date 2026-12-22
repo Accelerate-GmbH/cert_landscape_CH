@@ -4,8 +4,8 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.6.0 |
-| Date | 17.12.2026 |
+| Version | 1.7.0 |
+| Date | 21.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
 | Decision references | ADR-009 (D-TERM, terms T1 to T8), ADR-023 (D-TERM-2, resolution of the open items of ADR-009); conventions: ADR-022 (D-NORM-2), ADR-017 (D-LANG) |
@@ -50,6 +50,7 @@
 | RFC 9162 | Certificate Transparency Version 2.0 | Experimental | Abstract |
 | RFC 9460 | Service Binding and Parameter Specification via the DNS (SVCB and HTTPS Resource Records) | Proposed Standard | Abstract |
 | RFC 9499 | DNS Terminology | Best Current Practice (BCP 219) | 2 («Host name»), 9 («Registrar»), 10 («Validation») |
+| RFC 9846 | The Transport Layer Security (TLS) Protocol Version 1.3 | Proposed Standard (July 2026), obsoletes RFC 8446; status as recorded in `docs/PQC_SPECS.md` section 10 (retrieved 14.12.2026), not re-verified for this glossary | 4.2.1, 4.2.4, 4.3.7, 4.3.8 (as cited in `docs/PQC_SPECS.md`) |
 | RFC 9849 | TLS Encrypted Client Hello | Proposed Standard (March 2026) | Abstract, 4 |
 | OASIS SAML 2.0 Core | Assertions and Protocols for the OASIS Security Assertion Markup Language (SAML) V2.0 (saml-core-2.0-os), https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf | OASIS Standard, 15.03.2005 (`config/references.toml`); retrieved 14.12.2026 | Abstract |
 | OpenID Connect Core 1.0 | OpenID Connect Core 1.0 incorporating errata set 2, https://openid.net/specs/openid-connect-core-1_0.html | Final, 15.12.2023, OpenID Foundation (`config/references.toml`); retrieved 14.12.2026 | Abstract |
@@ -169,7 +170,7 @@
 | Deprecated synonyms | None. |
 | Machine-readable names kept | File `endpoints.csv`; field `endpoints`. |
 | Decision | ADR-023 section 3, item 1. |
-| Notes | `docs/RATING.md:19` defines an endpoint without the port; see section 8, C-04. |
+| Notes | `docs/RATING.md:19` defines an endpoint without the port; see section 8, C-04. The post-quantum measurements (section 3.9; `docs/PQC_SPECS.md` section 1.3) use this definition with the transport (TCP; UDP for HTTP/3): evidence member `pqc.endpoints`. |
 
 #### service
 
@@ -946,6 +947,108 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Deprecated synonyms | – |
 | Machine-readable names kept | None. |
 | Notes | Verification by a machine or a person establishes authenticity and integrity of data and the authority of the actor as stated; it does not establish factual accuracy (EDITORIAL ED-15). |
+### 3.9 Post-quantum measurements
+
+Terms of the information measurements of `docs/PQC_SPECS.md` (proposals (1) to (6) of ADR-019; data contract «Post-quantum information»). The values they describe are not rated (REQ-F-057). The term «endpoint» is that of section 3.2.
+
+#### base handshake
+
+| | |
+|---|---|
+| Definition | The TLS handshake of the existing endpoint probe (`probe._handshake` with certificate verification) or of the existing STARTTLS probe (`mail.MailCheck._starttls`), performed with the default client context of the measuring interpreter. |
+| Source | Project definition, `docs/PQC_SPECS.md` section 1.3 (version 1.1). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | None. |
+| Decision | Decision of Daniel Saeuberli, 21.12.2026 (`docs/PQC_SPECS.md` approved; OP-PQC-23). |
+| Notes | The post-quantum tests run after it and depend on its outcome (`not_applicable` where it did not complete). |
+
+#### supported group
+
+| | |
+|---|---|
+| Definition | A value of the IANA registry «TLS Supported Groups» offered in the `supported_groups` extension of a ClientHello. |
+| Source | Project definition, `docs/PQC_SPECS.md` section 1.3 (version 1.1); RFC 9846 (Proposed Standard, July 2026) section 4.3.7. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Members of `groups` (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM768`); `pqc_caps.groups`. |
+| Decision | Decision of Daniel Saeuberli, 21.12.2026 (`docs/PQC_SPECS.md` approved; OP-PQC-23). |
+| Notes | Group names are those of the registry; MLKEM768 is defined by an Internet-Draft (draft-ietf-tls-mlkem-11), not by an RFC. |
+
+#### key share
+
+| | |
+|---|---|
+| Definition | A `KeyShareEntry` in the `key_share` extension of a ClientHello. |
+| Source | Project definition, `docs/PQC_SPECS.md` section 1.3 (version 1.1); RFC 9846 section 4.3.8. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | `pqc_caps.base_hello.key_shares`. |
+| Decision | Decision of Daniel Saeuberli, 21.12.2026 (`docs/PQC_SPECS.md` approved; OP-PQC-23). |
+| Notes | A client can list a group in `supported_groups` without sending a key share for it. |
+
+#### accepted (key exchange)
+
+| | |
+|---|---|
+| Definition | Outcome of a handshake in which the client offered exactly one supported group with a key share for it and the handshake completed with that group (`ssl.SSLSocket.group()` returns its name). |
+| Source | Project definition, `docs/PQC_SPECS.md` section 1.3 (version 1.1). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Value `accepted` of `groups`. |
+| Decision | Decision of Daniel Saeuberli, 21.12.2026 (`docs/PQC_SPECS.md` approved; OP-PQC-23). |
+| Notes | Distinct from «selected». Acceptance of a group does not establish the security of the connection and is not post-quantum authentication. |
+
+#### selected (key exchange)
+
+| | |
+|---|---|
+| Definition | Outcome of a handshake in which the client offered several key shares and the handshake completed with the named group. |
+| Source | Project definition, `docs/PQC_SPECS.md` section 1.3 (version 1.1). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Values `preferred`, `enabled` (mail `pq`; `sec.pqc`). |
+| Decision | Decision of Daniel Saeuberli, 21.12.2026 (`docs/PQC_SPECS.md` approved; OP-PQC-23). |
+| Notes | Used for the server preference tests (M-B of the mail measurement; preference test of `sec.pqc`). |
+
+#### HelloRetryRequest
+
+| | |
+|---|---|
+| Definition | The ServerHello with the special Random value by which the server requests a key share for a group the client listed in `supported_groups` without a key share. |
+| Source | Project definition, `docs/PQC_SPECS.md` section 1.3 (version 1.1), after RFC 9846 sections 4.2.1 and 4.2.4 as cited there. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Member `hrr`, values `hrr_pq`, `no_hrr`. |
+| Decision | Decision of Daniel Saeuberli, 21.12.2026 (`docs/PQC_SPECS.md` approved; OP-PQC-23). |
+| Notes | The `ssl` module gives no indication of a HelloRetryRequest; it is inferred from completion with X25519MLKEM768 after a ClientHello with a key share for X25519 only (RFC 9846 section 4.2.1). Abbreviation HRR. |
+
+#### large ClientHello
+
+| | |
+|---|---|
+| Definition | A ClientHello that carries a key share for a group containing ML-KEM. |
+| Source | Project definition, `docs/PQC_SPECS.md` section 1.3 (version 1.1); group list of `docs/PQC_SPECS.md` section 2.3. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Member `large_hello`, `tries[].hello` value `large`; client group string G-LARGE. |
+| Decision | Decision of Daniel Saeuberli, 21.12.2026 (`docs/PQC_SPECS.md` approved; OP-PQC-23). |
+| Notes | Informative: such a ClientHello has 1 384 to 1 865 bytes with TLS 1.3 only, and can exceed one TCP segment (1 460 bytes on a path with an MTU of 1 500 bytes and IPv4 without options). A ClientHello without such a key share is «small» (`tries[].hello` `small`). |
+
+#### failure class
+
+| | |
+|---|---|
+| Definition | The closed classification of a handshake or session that did not complete: `connect_timeout`, `refused`, `unreachable`, `alert`, `handshake_timeout`, `reset`, `eof`, `local`, `smtp`, `other`. |
+| Source | Project definition, `docs/PQC_SPECS.md` section 1.3 (version 1.1); section 2.5 (REQ-F-060). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Member `fail` of a post-quantum value object; `tries[].fail`; `pqc_load.*.fail`. |
+| Decision | Decision of Daniel Saeuberli, 21.12.2026 (`docs/PQC_SPECS.md` approved; OP-PQC-23). |
+| Notes | Distinct from the error classes of the endpoint probe (`observations[].error_class`, ADR-043), which use other names for overlapping conditions. |
+
+#### measurement origin
+
+| | |
+|---|---|
+| Definition | The network from which the probe runs: a GitHub-hosted runner. |
+| Source | Project definition, `docs/PQC_SPECS.md` section 1.3 (version 1.1); `config/sources.toml`; ADR-019 E7. |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | None. |
+| Decision | Decision of Daniel Saeuberli, 21.12.2026 (`docs/PQC_SPECS.md` approved; OP-PQC-23). |
+| Notes | Values such as `intolerant`, `rejected` and `undetermined` are observations from the measurement origin; they do not identify whether the server, a middlebox or the path caused them. |
 
 ## 4 Abbreviations
 
@@ -986,6 +1089,7 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | FOITT | Federal Office of Information Technology, Systems and Telecommunication (BIT) | section 5 |
 | GEVER | elektronische Geschäftsverwaltung (electronic records and process management) | entry «GEVER» |
 | GLEIF | Global Legal Entity Identifier Foundation | – |
+| HRR | HelloRetryRequest | RFC 9846; entry «HelloRetryRequest» |
 | gTLD | generic top-level domain | – |
 | HSTS | HTTP Strict Transport Security | RFC 6797, Abstract |
 | I14Y | interoperability platform operated by the FSO under EMBAG Art. 14 | `config/governance.toml` (law `embag`) |
@@ -1156,3 +1260,4 @@ The following deviations of existing artefacts from the decided terms were found
 | 1.4.1 | 14.12.2026 | Entry «publication gate»: definition and notes follow the amendment of ADR-020 (section 10, data-only branch `published`, issue #170); the condition itself is unchanged. | clarification |
 | 1.5.0 | 15.12.2026 | Entry «deployment status»: status **unreachable** added and the definition of **ct_only** stated by the TCP connection; machine-readable names and notes (d) to (f) added (ADR-043; data contract 2.19.0). | normative (addition) |
 | 1.6.0 | 17.12.2026 | Terms «trust statement (swiyu)», «statement validity», «status list», «non-compliance trust list», «protected issuance trust list» and «DID log» added (section 3.7); sources RFC 7519, Trust Protocol 2.0, Swiss Profile VC 1.0, draft-ietf-oauth-status-list-20, did:webvh 1.0 and did:tdw 0.3 added (section 2); data contract 2.21.0, decision of Daniel Saeuberli, 17.12.2026. | normative (addition) |
+| 1.7.0 | 21.12.2026 | Section 3.9 «Post-quantum measurements» added with the terms of `docs/PQC_SPECS.md` section 1.3: «base handshake», «supported group», «key share», «accepted (key exchange)», «selected (key exchange)», «HelloRetryRequest», «large ClientHello», «failure class», «measurement origin»; the term «endpoint» of that section is the existing entry (section 3.2), whose notes name the use (OP-PQC-23; specification approved by Daniel Saeuberli, 21.12.2026; data contract 2.25.0). | normative (addition) |

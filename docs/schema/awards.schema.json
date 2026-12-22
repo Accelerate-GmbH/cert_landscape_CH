@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "awards.schema.json",
+  "title": "awards/<level>-<id>.json and provider_awards/<id>.json",
+  "description": "docs/DATA_CONTRACT.md (schema 2), section «Files», entries `awards/<level>-<id>.json` and `provider_awards/<id>.json`, and section «Award notices of simap.ch» (since 2.27.0, AW-1 to AW-7; issue #316): the award notices of simap.ch of one entity or naming one provider.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "key": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provider": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/providerId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "const": "simap.ch"
+        },
+        "url": {
+          "const": "https://www.simap.ch"
+        }
+      },
+      "required": [
+        "title",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "notice": {
+      "type": "object",
+      "properties": {
+        "de": {
+          "const": "Dies ist keine amtliche Veröffentlichung. Massgebend sind die auf der Plattform www.simap.ch veröffentlichten Daten."
+        },
+        "fr": {
+          "const": "Ceci n'est pas une publication officielle. Les données publiées sur la plateforme www.simap.ch font foi."
+        },
+        "it": {
+          "const": "La presente pubblicazione non è ufficiale, fanno fede i dati pubblicati sulla piattaforma www.simap.ch."
+        },
+        "en": {
+          "const": "This is not an official publication. The data published on the www.simap.ch platform are authoritative."
+        }
+      },
+      "required": [
+        "de",
+        "fr",
+        "it",
+        "en"
+      ],
+      "additionalProperties": false,
+      "description": "AW-2: the notice required by the AGB der Nutzung des API von simap.ch, Ziff. 5, in the four language versions of the terms (German authoritative). A consumer that shows any value of this file shall show the notice of its language. R1."
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "law": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "const": "BöB (SR 172.056.1) Art. 48 Abs. 1"
+            },
+            "url": {
+              "const": "https://www.fedlex.admin.ch/eli/cc/2020/126/de#art_48"
+            }
+          },
+          "required": [
+            "title",
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "cpv": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[0-9]{8}(-[0-9])?$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "code",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "law",
+        "cpv"
+      ],
+      "additionalProperties": false,
+      "description": "AW-3: coverage limitation to be stated with the awards. R1."
+    },
+    "fetched": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "not_assessed"
+      ]
+    },
+    "awards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^[0-9]+-[0-9]+$",
+            "description": "Publication number of the award notice on simap.ch (ID-25). R1."
+          },
+          "project": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Project number on simap.ch (ID-25). R1."
+          },
+          "lot": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://www\\.simap\\.ch/de/project-detail/[0-9a-f-]{36}(\\?lot-id=[0-9a-f-]{36})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "$ref": "common.schema.json#/$defs/date",
+            "description": "Publication date of the award notice (Europe/Zurich, DT-2). R1."
+          },
+          "decided": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "enum": [
+              "award",
+              "direct_award"
+            ]
+          },
+          "process": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "selective",
+                  "invitation",
+                  "direct"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "corrected": {
+            "type": "boolean"
+          },
+          "cpv": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[0-9]{8}(-[0-9])?$"
+              },
+              "label": {
+                "type": "object",
+                "properties": {
+                  "de": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fr": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "it": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "de",
+                  "fr",
+                  "it",
+                  "en"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "code",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "authority": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Name of the procurement office as published by simap.ch, unchanged (API terms Ziff. 5). R1."
+              },
+              "entities": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "$ref": "common.schema.json#/$defs/key"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "match": {
+                      "enum": [
+                        "curated",
+                        "name",
+                        "institution"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "name",
+                    "match"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "name",
+              "entities"
+            ],
+            "additionalProperties": false
+          },
+          "vendors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uid": {
+                  "$ref": "common.schema.json#/$defs/uidOrNull"
+                },
+                "withheld": {
+                  "type": "boolean"
+                },
+                "provider": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/providerId"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "provider_match": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "curated",
+                        "uid",
+                        "name"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "uid",
+                "withheld",
+                "provider",
+                "provider_match"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "ref",
+          "project",
+          "lot",
+          "url",
+          "date",
+          "decided",
+          "type",
+          "process",
+          "corrected",
+          "cpv",
+          "authority",
+          "vendors"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "key",
+    "provider",
+    "source",
+    "notice",
+    "coverage",
+    "fetched",
+    "stale",
+    "status",
+    "awards"
+  ],
+  "additionalProperties": false
+}

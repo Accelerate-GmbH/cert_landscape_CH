@@ -16,10 +16,23 @@
           "$ref": "common.schema.json#/$defs/key"
         }
       }
+    },
+    "awards": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^provider_awards/[^/]+\\.json$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Since 2.27.0: path of the award notices of simap.ch that name the provider as winning vendor (`provider_awards/<id>.json`, AW-1), null where none is published. R1."
     }
   },
   "required": [
-    "entities"
+    "entities",
+    "awards"
   ],
   "unevaluatedProperties": false
 }

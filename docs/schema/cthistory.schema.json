@@ -52,6 +52,10 @@
           "complete": {
             "type": "boolean"
           },
+          "stale": {
+            "description": "Since 2.26.0 (section «Fallbacks», FB-2): true where ctlogs.dev did not answer the query in this snapshot and its history is the one of the last snapshot (with its `fetched`).",
+            "type": "boolean"
+          },
           "url": {
             "type": "string",
             "pattern": "^https://ctlogs\\.dev/\\?q=[^\\s]+$"
@@ -60,6 +64,7 @@
         "required": [
           "name",
           "complete",
+          "stale",
           "url"
         ],
         "additionalProperties": false

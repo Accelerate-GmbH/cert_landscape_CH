@@ -240,6 +240,17 @@
           }
         ]
       }
+    },
+    "stale": {
+      "description": "Since 2.26.0 (section «Fallbacks», FB-2): `checked` where the latest look-up of the UID in the UID register failed and the entry of `checked` is published, else null.",
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -253,7 +264,8 @@
     "checked",
     "src",
     "measured",
-    "roles"
+    "roles",
+    "stale"
   ],
   "additionalProperties": false
 }

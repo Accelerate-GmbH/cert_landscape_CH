@@ -359,6 +359,58 @@
                     "protocol": {
                       "const": "smtp-starttls",
                       "description": "Since 2.14.0 (issue #403): SMTP with STARTTLS. R1."
+                    },
+                    "pq": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "v": {
+                              "enum": [
+                                "preferred",
+                                "enabled",
+                                "enabled_unconfirmed",
+                                "no",
+                                "tls12_only",
+                                "failed",
+                                "not_applicable",
+                                "untested"
+                              ]
+                            },
+                            "fail": {
+                              "$ref": "common.schema.json#/$defs/pqcFail"
+                            },
+                            "alert": {
+                              "$ref": "common.schema.json#/$defs/pqcAlert"
+                            },
+                            "reason": {
+                              "$ref": "common.schema.json#/$defs/pqcReason"
+                            },
+                            "at": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/dateTime"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "v",
+                            "fail",
+                            "alert",
+                            "reason",
+                            "at"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Since 2.25.0 (docs/DATA_CONTRACT.md «Post-quantum information», PQ-3): post-quantum key exchange of the mail server, not rated; null where not recorded. R1."
                     }
                   },
                   "required": [
@@ -369,7 +421,8 @@
                     "ip",
                     "at",
                     "port",
-                    "protocol"
+                    "protocol",
+                    "pq"
                   ],
                   "additionalProperties": false,
                   "allOf": [
@@ -866,6 +919,18 @@
         }
       ],
       "description": "Since 2.13.0: path of the entity's hostname history file (`cthistory/<level>-<id>.json`, HH-1), null where none is published. R1."
+    },
+    "awards": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^awards/[^/]+\\.json$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Since 2.27.0: path of the entity's award notices of simap.ch (`awards/<level>-<id>.json`, AW-1), null where none is published. R1."
     },
     "carried_from": {
       "anyOf": [
@@ -1583,6 +1648,17 @@
                   "type": "null"
                 }
               ]
+            },
+            "stale": {
+              "description": "Since 2.26.0 (section «Fallbacks», FB-2): the UTC date of the stored data where GLEIF did not answer in this snapshot and the value was taken from them, else null.",
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -1593,7 +1669,8 @@
             "next_renewal",
             "src",
             "fetched",
-            "vlei"
+            "vlei",
+            "stale"
           ],
           "additionalProperties": false
         },
@@ -1676,6 +1753,7 @@
     "shared_web",
     "ct_stale",
     "ct_history",
+    "awards",
     "carried_from",
     "hosts",
     "plan",

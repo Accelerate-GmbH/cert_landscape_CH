@@ -550,11 +550,89 @@
                       "not_run",
                       null
                     ]
+                  },
+                  "pqc_caps": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "python": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "openssl": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "groups": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^([A-Za-z0-9]{2,32}|0x[0-9a-f]{4})$"
+                            }
+                          },
+                          "base_hello": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "bytes": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "key_shares": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "^([A-Za-z0-9]{2,32}|0x[0-9a-f]{4})$"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "bytes",
+                                  "key_shares"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "python",
+                          "openssl",
+                          "groups",
+                          "base_hello"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.25.0 (docs/DATA_CONTRACT.md «Post-quantum information», PQ-4): capabilities of the post-quantum information tests of the batch; null where not recorded. R1."
                   }
                 },
                 "required": [
                   "ran",
-                  "canary"
+                  "canary",
+                  "pqc_caps"
                 ],
                 "additionalProperties": false
               }
@@ -629,6 +707,69 @@
       ],
       "additionalProperties": false
     },
+    "awards": {
+      "description": "Since 2.27.0: state of the award notices of simap.ch of this build (AW-6; failure rule R1 to R4 of the pipeline, docs/EXTERNAL_SERVICES.md section 9.2).",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "const": "simap.ch"
+            },
+            "url": {
+              "const": "https://www.simap.ch"
+            }
+          },
+          "required": [
+            "title",
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "fetched": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "not_assessed"
+          ]
+        },
+        "notices": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entities": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "providers": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "source",
+        "fetched",
+        "stale",
+        "status",
+        "notices",
+        "entities",
+        "providers"
+      ],
+      "additionalProperties": false
+    },
     "manifest": {
       "description": "docs/DATA_CONTRACT.md 2.17.0, entry `meta.json`, `manifest`, and MF-4: path and SHA-256 of the provenance manifest of this build (docs/adr/ADR-042.md; BL-045, issue #165).",
       "type": "object",
@@ -646,6 +787,72 @@
         "sha256"
       ],
       "additionalProperties": false
+    },
+    "fallbacks": {
+      "description": "docs/DATA_CONTRACT.md 2.26.0, entry `meta.json`, `fallbacks`, and section «Fallbacks» FB-1 to FB-4: every fallback of the snapshot after a failed request to a source, one entry per source and outcome, sorted by source and outcome; [] when no source fell back (pipeline docs/EXTERNAL_SERVICES.md section 9.2, R4).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "ccadb",
+              "ct_discovery",
+              "ct_history",
+              "exchange",
+              "gleif",
+              "mutations",
+              "registrar_lookups",
+              "registrar_store",
+              "registrars",
+              "rvov",
+              "simap",
+              "staatskalender",
+              "start_pages",
+              "swiyu",
+              "tsl",
+              "uid_lookups",
+              "uid_search",
+              "uiddetails"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "stale",
+              "not_assessed"
+            ]
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data_as_of": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "outcome",
+          "count",
+          "data_as_of"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -664,7 +871,9 @@
     "provisional",
     "batches",
     "producer",
-    "manifest"
+    "awards",
+    "manifest",
+    "fallbacks"
   ],
   "additionalProperties": false
 }
