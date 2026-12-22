@@ -625,6 +625,17 @@
                     },
                     "map_assessment": {
                       "type": "boolean"
+                    },
+                    "stale": {
+                      "description": "Since 2.26.0 (section «Fallbacks», FB-2): the UTC date of the stored data where the source of the usage (sedex, I14Y, GLEIF) did not answer in this snapshot and the value was taken from them, else null.",
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -635,7 +646,8 @@
                     "unit",
                     "tiles",
                     "map_keys",
-                    "map_assessment"
+                    "map_assessment",
+                    "stale"
                   ],
                   "additionalProperties": false
                 },
@@ -1687,6 +1699,17 @@
                     "fetched_at": {
                       "$ref": "common.schema.json#/$defs/dateTime",
                       "description": "swiyu (since 2.21.0): time of fetching, the time at which validity was evaluated (SV-2)."
+                    },
+                    "stale": {
+                      "description": "Since 2.26.0 (section «Fallbacks», FB-2): the UTC date of the stored data where the source of the register (kinds `zertes`, `vlei`, `swiyu`; null for registers kept by hand) did not answer in this snapshot and the value was taken from them, else null.",
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/date"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -1696,7 +1719,8 @@
                     "issued",
                     "sequence",
                     "next_update",
-                    "providers"
+                    "providers",
+                    "stale"
                   ],
                   "additionalProperties": false,
                   "allOf": [
@@ -2817,6 +2841,17 @@
               "fetched_at": {
                 "$ref": "common.schema.json#/$defs/dateTime",
                 "description": "swiyu (since 2.21.0): time of fetching, the time at which validity was evaluated (SV-2)."
+              },
+              "stale": {
+                "description": "Since 2.26.0 (section «Fallbacks», FB-2): the UTC date of the stored data where the source of the register (kinds `zertes`, `vlei`, `swiyu`; null for registers kept by hand) did not answer in this snapshot and the value was taken from them, else null.",
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -2826,7 +2861,8 @@
               "issued",
               "sequence",
               "next_update",
-              "providers"
+              "providers",
+              "stale"
             ],
             "additionalProperties": false,
             "allOf": [

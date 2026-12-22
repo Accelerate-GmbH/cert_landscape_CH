@@ -1187,6 +1187,17 @@
               }
             ],
             "description": "Since 2.25.0 (docs/DATA_CONTRACT.md «Post-quantum information», PQ-2): post-quantum information of the host, not rated; null where the snapshot did not record it. R1."
+          },
+          "stale": {
+            "description": "Since 2.26.0 (section «Fallbacks», FB-2), only where present: per check whose value was taken from stored data after a failed lookup of this snapshot (`sov.registrar` from the stored registrar of the domain), the UTC date of the stored data.",
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/checkId"
+            },
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/date"
+            },
+            "minProperties": 1
           }
         },
         "required": [

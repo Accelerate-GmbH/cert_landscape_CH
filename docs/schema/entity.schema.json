@@ -1636,6 +1636,17 @@
                   "type": "null"
                 }
               ]
+            },
+            "stale": {
+              "description": "Since 2.26.0 (section «Fallbacks», FB-2): the UTC date of the stored data where GLEIF did not answer in this snapshot and the value was taken from them, else null.",
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -1646,7 +1657,8 @@
             "next_renewal",
             "src",
             "fetched",
-            "vlei"
+            "vlei",
+            "stale"
           ],
           "additionalProperties": false
         },

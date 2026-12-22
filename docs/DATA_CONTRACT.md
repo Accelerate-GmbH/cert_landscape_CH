@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.25.0)
+# Public data for the web app (schema 2, version 2.26.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -98,6 +98,9 @@ results, CSV and Excel exports stay in the pipeline repository.
   published. The toolchain is published under ADR-013 R-RT-2 (decision of
   07.12.2026); it describes the producer's measuring jobs, not a measured
   service.
+  `fallbacks` (since 2.26.0; section «Fallbacks», FB-1): every fallback of the
+  snapshot after a failed request to a source, `[{"source", "outcome",
+  "count", "data_as_of"}]`, `[]` where no source fell back.
   `producer` (since 2.8.0; BL-050, issue #170): the GitHub Actions run that
   wrote this `meta.json` and the commit it ran from, `{"run_id",
   "run_attempt", "workflow", "source_commit"}` (identifier syntax: ID-20).
@@ -1538,6 +1541,100 @@ pipeline tests the three further groups of `groups` only every third monthly
 snapshot until the operating limits of the measurement are decided (pipeline
 ADR-010, issue #130); in the other snapshots they are `untested` with reason
 `not_scheduled`.
+## Fallbacks
+
+This section is normative (since 2.26.0; decision of Daniel Saeuberli on
+issue #163 of the pipeline repository, 14.12.2026, recorded as rules R1 to R4
+in pipeline `docs/EXTERNAL_SERVICES.md` section 9.2; the identifiers R1 to R4
+of that section are not the classes R1 and R2 of «Classification of published
+fields»). It states how a published value is marked where its source did not
+answer in the snapshot.
+
+**FB-1 (disclosure).** `meta.json` `fallbacks` lists every fallback of the
+snapshot, one entry per `source` and `outcome`, sorted by `source` and then
+`outcome`; `[]` where no source fell back. `source` (closed enumeration) names
+the source or the stored data:
+
+| `source` | Source | `count` counts |
+| --- | --- | --- |
+| `ct_discovery` | Certificate Transparency search (all sources of the query failed) | queries |
+| `ct_history` | ctlogs.dev hostname history | queries |
+| `ccadb` | CCADB All Certificate Records | `null` (one index) |
+| `registrar_store` | RDAP lookup of the run, filled from the stored registrar of the domain | checks `sov.registrar` |
+| `registrar_lookups` | RDAP lookups of the register refresh | domains |
+| `registrars` | RDAP register refresh as a whole | `null` |
+| `mutations` | BFS register of municipalities, mutations | `null` |
+| `tsl` | Swiss Trusted List | `null` |
+| `gleif` | GLEIF API (LEI records, companies, CA group parents, vLEI) | `null` |
+| `swiyu` | swiyu Trust Registry | `null` |
+| `rvov` | Fedlex, RVOV annex 1 | `null` |
+| `start_pages` | start pages of federal office domains (unit named in the title) | domains |
+| `exchange` | sedex directories and I14Y | `null` |
+| `uiddetails` | UID register, register entries, as a whole | `null` |
+| `uid_lookups` | UID register, look-up of single UIDs | UIDs |
+| `uid_search` | UID register, search of the UID of an administration | entities |
+
+`outcome` (closed enumeration): `stale`, the value of the last snapshot was
+used and is published marked as in FB-2; `not_assessed`, no earlier value was
+at most one snapshot old, and the value is not published (FB-3). `count` is
+the number of items concerned (integer ≥ 1), `null` where the stored data of
+the source were used or withheld as a whole. `data_as_of` is the UTC date of
+the oldest data used (for `not_assessed` of the data withheld), `null` where
+the producer did not record it.
+
+**FB-2 (marker).** A value taken from stored data after a failed request
+carries the marker of its file, the UTC date of the stored data, so that a
+consumer can show the value as of that date:
+
+* `entities`: `identity.stale` (GLEIF); `parts[].office.via.stale` and
+  `office.via.stale` of the form `{"title", "url", "checked", "stale"}`
+  (`checked` of a mapping kept after its start page did not answer, else
+  `null`); the form with `source` `staatskalender` keeps its own `stale`
+  (present only as `true`, since 2.24.0);
+* `providers.json`, `providers/<id>.json`: `operator.stale`,
+  `ca_group.stale` (GLEIF);
+* `infrastructure.json`: register `stale` (kinds `zertes`, `vlei`, `swiyu`;
+  `null` for registers kept by hand) and `usage.stale` (kinds `sedex`, `i14y`,
+  `vlei`);
+* `uid/<digits>.json`: `stale` (`checked` of an entry published after its
+  look-up failed);
+* `cthistory/<level>-<id>.json`: `queries[].stale` (boolean; the history of
+  the query is the last snapshot's, and `fetched` is its date);
+* `evidence`: host member `stale` `{check: date}`, present only where the
+  value of a check comes from stored data (`sov.registrar` from the stored
+  registrar of the domain).
+
+Each of these members is `null` (`false`, absent for `evidence`) where the
+value was obtained from its source in this snapshot. Certificates of a query
+taken from the last snapshot are marked by the entity member `ct_stale` and
+dated by `cert.fetched` of the evidence (since 2.14.0).
+
+**FB-3 (age limit).** A value is used at most one snapshot after it was last
+obtained from its source: a value that was itself taken from stored data in
+the preceding snapshot is not used again, and the item is not assessed: the
+value is absent (register, usage, identity, UID page, mapping) or the check is
+`n/a` (MV-5). Exceptions decided with the rule (pipeline
+`docs/EXTERNAL_SERVICES.md` section 9.6): measurements of third-party
+endpoints have no fallback (PX-01); the Swiss Trusted List is used while its
+`next_update` has not passed (PX-05); RVOV annex 1 is used without the
+snapshot limit, identified by its consolidated version date `version` (PX-06);
+the details of a certificate are reused by its identifier without age limit
+(PX-04); without a CCADB index the CA attribution continues from the curated
+registry of the pipeline (`config/ca_registry.toml`), not «not assessed», and
+the missing index is disclosed in `fallbacks` (source `ccadb`) where a cached
+index was not used (PX-11, decision of Daniel Saeuberli, 22.12.2026).
+
+**FB-4 (publication).** A fallback does not stop the publication; the
+publication fails only where the share of failed Certificate Transparency
+queries exceeds the producer's threshold (pipeline `config/settings.toml`
+`[sources] max_ct_error_share`). Consumer behaviour (informative): a consumer
+should show a value with `stale` as a value of its date, not of the snapshot.
+
+Conformity: `tests/test_fallback_rules.py` of the pipeline repository (stale,
+withheld and disclosed values per source); the JSON Schemas
+`meta.schema.json`, `entity.schema.json`, `common.schema.json`,
+`infrastructure.schema.json`, `uid.schema.json`, `cthistory.schema.json`,
+`evidence.schema.json`.
 
 ## Classification of published fields
 
@@ -1928,6 +2025,8 @@ emitted (they are identifiers, not text).
 | `country_origin` of `providers.json` `groups` (since 2.9.0) | `gleif`, `null` | section «Origin of country values», OC-1 |
 | `ca_group.complements[].level` of `providers.json` rows and `providers/<id>.json` (since 2.11.0) | `owner` (the legal entity of the CA owner), `direct` (direct parent), `intermediate` (a parent between direct and the top of the chain), `top_of_register_chain` (the last company of a register chain, with the register's statement on its controller), `group` (a parent, directly or indirectly; level not stated by the source) | entry `providers.json`, `ca_group` |
 | `ca_group.complements[].source_type` (since 2.11.0) | `commercial_register_psc` (UK Companies House register of persons with significant control), `sec_filing` (US SEC EDGAR filing), `company_publication` (the company's own publication), `ca_cps` (the CA's certificate policy or practice statement), `enactment` (a legal enactment), `secondary` (secondary source; never sole substantiation) | entry `providers.json`, `ca_group` |
+| `fallbacks[].source` (`meta.json`, since 2.26.0) | `ccadb`, `ct_discovery`, `ct_history`, `exchange`, `gleif`, `mutations`, `registrar_lookups`, `registrar_store`, `registrars`, `rvov`, `start_pages`, `swiyu`, `tsl`, `uid_lookups`, `uid_search`, `uiddetails` | section «Fallbacks», FB-1 |
+| `fallbacks[].outcome` (`meta.json`, since 2.26.0) | `stale`, `not_assessed` | section «Fallbacks», FB-1 |
 | `algorithm` of `manifest.json` (since 2.17.0) | `sha-256` | SHA-256 of FIPS 180-4; section «Provenance manifest», MF-1 |
 | evidence `chk[3]` (method) of `sov.registrar` (since 2.9.0) | `rdap-address`, `registrar-table`, `registrar-table-assessment`, `unrecorded` (country known); `rdap` (status `n/a`) | section «Origin of country values», OC-3 |
 
@@ -2219,7 +2318,7 @@ Count fields: `entities`: `posture.checks.*.*`, `posture.resources`,
 `ct_truncated[].pages`, `ct_truncated[].rows` (since 2.13.0; `null` where not recorded), `observations[].attempts` (since 2.19.0; ≥ 1, `null` where not recorded);
 `history`: `hosts`, `knockouts`; `overview.json`: `entities`, `rated`,
 `objects`, `lights.*`; `benchmarks.json`: `group`, `n`; `meta.json`:
-`counts.*`; `manifest.json`: `files[].size` (number of octets of the file;
+`counts.*`, `fallbacks[].count` (since 2.26.0; ≥ 1, `null` for a whole store); `manifest.json`: `files[].size` (number of octets of the file;
 since 2.17.0); `providers.json` and `providers/<id>.json`: `counts.*.*`,
 `hosts.*.*`, `counts_all.*`, `groups[].counts.*.*`,
 `groups[].counts_all.*`; `infrastructure.json`: `hosts`, `host_roles.*`, `checks.*.*`,
@@ -2261,7 +2360,7 @@ classes below. A date of class C or L shall not be read as an instant.
 | Class | Meaning | Fields |
 | --- | --- | --- |
 | I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0); since 2.21.0 (section «swiyu statement validity»): `infrastructure.json` register `fetched_at`, `non_compliance` and `protected_issuance` `issued_at`, `valid_from`, `expires_at` (`iat`, `nbf`, `exp`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to UTC) and `actors[].flagged_at` (RFC 3339 value of the registry converted to UTC, fractional seconds truncated); `swiyu_dids.json` and `swiyu/<id>.json` `fetched_at`; `swiyu/<id>.json` `statements[].issued_at`, `valid_from`, `expires_at`, `log.created`, `log.updated` (`versionTime` asserted by the DID controller, converted to UTC); since 2.22.0 `swiyu_list/<env>-<list>.json` `fetched_at`, `statements[].issued_at`, `valid_from`, `expires_at` (as in `swiyu/<id>.json`) and `entries[].flagged_at` (as `actors[].flagged_at`); strings inside `statements[].header` and `statements[].payload` are values as received and are not date fields (SX-2) |
-| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0) |
+| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0); since 2.26.0 (section «Fallbacks»): `meta.json` `fallbacks[].data_as_of`, the `stale` members of FB-2 (`identity.stale`, `office.via.stale`, `parts[].office.via.stale`, `operator.stale`, `ca_group.stale`, register and `usage` `stale`, `uid/<digits>.json` `stale`, the values of evidence `stale`) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0) |
 | L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
 
@@ -2704,4 +2803,5 @@ designates the schemas of one version only. Conformity: `tools/check_repo.py`
 | 2026-12-17 | «Files» (`swiyu_dids.json`; `swiyu_list/<env>-<list>.json` new); «swiyu list files» (new, SX-1 to SX-5); «Classification of published fields»; «Closed enumerations»; «Numbers»; «Dates and times» DT-2; «Identifiers» ID-24 (new) | swiyu views after the presentation of the open-source «Swiyu Trust Registry Explorer» (decision of Daniel Saeuberli, 17.12.2026): one file per environment and list (four statement kinds, two trust lists) with every statement as received (JWS Compact Serialization), the time window class and the status class apart (status evaluated also outside the time window), and the combined class of SV-3; JWS and name claims of identity trust statements that are not valid withheld (R-OOR-3); index `swiyu_dids.json` with name, lists and DID log summary per environment. The producer's stored registry data (`data/swiyu/trust_registry.json`) keep every statement as received; the daily reissue of a trust list (new JWS) is no change of the registry data. Register `swiyu` of `infrastructure.json` unchanged. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.22.0 |
 | 2026-12-21 | «Versioning and consumers» (new, CV-1 to CV-5); «Files» (`schema/<version>/<name>.schema.json` new); `meta.json`; «Classification of published fields»; MV-2; «Closed enumerations» | Versioning and forward compatibility for every consumer and every file type (decision of Daniel Saeuberli, 21.12.2026, option A; issue #345, RES-INTEROP gap G-05): intended consumers (`app/` primarily, third parties with this document as reference, bulk exports on request); consumers read `meta.json` first and verify further files against `manifest.json`, no version member is added to the other files; the schemas are closed for the conformity of the producer, consumers ignore unknown members and do not reject a later MINOR or PATCH for them; adding a value to a closed enumeration is MINOR and a consumer treats an unknown value as unknown (before: «a contract violation», consumer behaviour not stated); the JSON Schemas are published under `/v2/data/schema/<version>/` with absolute `$id` (before: relative `$id`, not served) | normative (addition) | 2.23.0 |
 | 2026-12-21 | `entities` (`parts[].office.via`, `office.via` of level `office`); «Closed enumerations» | Office named by its website domain in the Staatskalender der Schweizerischen Eidgenossenschaft (decision of Daniel Saeuberli, 14.12.2026, pipeline issue #314): new form of `via` `{"source": "staatskalender", "url", "checked", "stale"}` with attribution; department domains can include office website domains supplied only by the Staatskalender. Annex 1 RVOV stays the source of the office names. Concurrent contract changes on other branches may take the same number; renumber at merge | normative (addition) | 2.24.0 |
-| 2026-12-21 | «Files» (`evidence`, `entities` `mail.detail[].mx[]`, `meta.json` `batches.*.probe`); «Post-quantum information» (new, PQ-1 to PQ-7); «Missing and unknown values» MV-2; «Closed enumerations» | Post-quantum measurements of pipeline `docs/PQC_SPECS.md`, proposals (1) to (5), published as information without effect on any value (decisions of Daniel Saeuberli of 14.12.2026 and 21.12.2026; issues #207 to #215): evidence host member `pqc` (acceptance of four hybrid and post-quantum groups per address, HelloRetryRequest, large ClientHello, HPKE identifiers of the Encrypted Client Hello configurations including `kdf_id` and `aead_id`, certificate cryptography inventory by OID); mail server member `pq`; batch member `pqc_caps`. Text of `docs/PQC_SPECS.md` section 9 (DC-1 to DC-5, DC-7) with these differences: each value object carries `alert` and `reason` (why a value is `untested`, among them `not_scheduled` for the quarterly test of three groups, OP-PQC-07); `large_hello` carries `tries`; `ech_kem` entries carry `suites` (OP-PQC-10); `quic` and `h3` (DC-6, HTTP/3, issue #217) are not added. Every snapshot before the first measured with this version has `pqc` and `pq` `null`. A consumer that accepts only the members up to 2.24.0 ignores them (unknown members are ignored, pipeline docs/adr/ADR-024.md). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.25.0 |
+| 2026-12-21 | «Files» (`evidence`, `entities` `mail.detail[].mx[]`, `meta.json` `batches.*.probe`); «Post-quantum information» (new, PQ-1 to PQ-7); «Missing and unknown values» MV-2; «Closed enumerations» | Post-quantum measurements of pipeline `docs/PQC_SPECS.md`, proposals (1) to (5), published as information without effect on any value (decisions of Daniel Saeuberli of 14.12.2026 and 21.12.2026; issues #207 to #215): evidence host member `pqc` (acceptance of four hybrid and post-quantum groups per address, HelloRetryRequest, large ClientHello, HPKE identifiers of the Encrypted Client Hello configurations including `kdf_id` and `aead_id`, certificate cryptography inventory by OID); mail server member `pq`; batch member `pqc_caps`. Text of `docs/PQC_SPECS.md` section 9 (DC-1 to DC-5, DC-7) with these differences: each value object carries `alert` and `reason` (why a value is `untested`, among them `not_scheduled` for the quarterly test of three groups, OP-PQC-07); `large_hello` carries `tries`; `ech_kem` entries carry `suites` (OP-PQC-10); `quic` and `h3` (DC-6, HTTP/3, issue #217) are not added. Every snapshot before the first measured with this version has `pqc` and `pq` `null`. A consumer that accepts only the members up to 2.24.0 ignores them (unknown members are ignored, pipeline docs/adr/ADR-024.md). Written as 2.23.0 and renumbered at the merge after 2.24.0 | normative (addition) | 2.25.0 |
+| 2026-12-21 | «Files» (`meta.json` `fallbacks`); «Fallbacks» (new, FB-1 to FB-4); `entities` (`identity.stale`, `office.via.stale`, `parts[].office.via.stale`); `providers.json`, `providers/<id>.json` (`operator.stale`, `ca_group.stale`); `infrastructure.json` (register `stale`, `usage.stale`); `uid/<digits>.json` (`stale`); `cthistory/<level>-<id>.json` (`queries[].stale`); `evidence` (host `stale`); «Closed enumerations»; «Numbers» NUM-3; «Dates and times» DT-2; JSON Schemas | Failure fallbacks disclosed and marked (decision of Daniel Saeuberli on pipeline issue #163, 14.12.2026, rules R1 to R4; pipeline docs/EXTERNAL_SERVICES.md section 9, DF-01 to DF-05, DF-08, DF-10, DF-12 to DF-16): `meta.json` lists every fallback of the snapshot with source, outcome, number of items and date of the data (the producer disclosed fallbacks in its private run record only, and that record was written after the public data); values taken from stored data after a failed request carry the date of those data; a value already taken from stored data in the preceding snapshot is not used again (the producer reused stored lists, registrar entries and Certificate Transparency results of any age). Values of the snapshot of 14.12.2026 unchanged; every new member `null`, `false` or absent there except `meta.json` `fallbacks` (two Certificate Transparency queries from the last snapshot). FB-3 states exception PX-11 (decision of Daniel Saeuberli, 22.12.2026: without a CCADB index the CA attribution continues from the curated registry). Written as 2.23.0 and renumbered at the merge after 2.24.0 and 2.25.0 | normative (addition) | 2.26.0 |

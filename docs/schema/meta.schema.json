@@ -724,6 +724,70 @@
         "sha256"
       ],
       "additionalProperties": false
+    },
+    "fallbacks": {
+      "description": "docs/DATA_CONTRACT.md 2.26.0, entry `meta.json`, `fallbacks`, and section «Fallbacks» FB-1 to FB-4: every fallback of the snapshot after a failed request to a source, one entry per source and outcome, sorted by source and outcome; [] when no source fell back (pipeline docs/EXTERNAL_SERVICES.md section 9.2, R4).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "enum": [
+              "ccadb",
+              "ct_discovery",
+              "ct_history",
+              "exchange",
+              "gleif",
+              "mutations",
+              "registrar_lookups",
+              "registrar_store",
+              "registrars",
+              "rvov",
+              "start_pages",
+              "swiyu",
+              "tsl",
+              "uid_lookups",
+              "uid_search",
+              "uiddetails"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "stale",
+              "not_assessed"
+            ]
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data_as_of": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "outcome",
+          "count",
+          "data_as_of"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -742,7 +806,8 @@
     "provisional",
     "batches",
     "producer",
-    "manifest"
+    "manifest",
+    "fallbacks"
   ],
   "additionalProperties": false
 }

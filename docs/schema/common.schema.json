@@ -461,12 +461,24 @@
                 },
                 "checked": {
                   "$ref": "#/$defs/date"
+                },
+                "stale": {
+                  "description": "Since 2.26.0 (section «Fallbacks», FB-2): `checked` where the start page did not answer at the latest refresh and the mapping of `checked` was kept, else null.",
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
                 "title",
                 "url",
-                "checked"
+                "checked",
+                "stale"
               ],
               "additionalProperties": false
             },
@@ -619,6 +631,17 @@
                 },
                 "fetched": {
                   "$ref": "#/$defs/date"
+                },
+                "stale": {
+                  "description": "Since 2.26.0 (section «Fallbacks», FB-2): the UTC date of the stored data where GLEIF did not answer in this snapshot and the value was taken from them, else null.",
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -628,7 +651,8 @@
                 "src",
                 "parent",
                 "parent_reason",
-                "fetched"
+                "fetched",
+                "stale"
               ],
               "additionalProperties": false
             },
@@ -1035,6 +1059,17 @@
             ],
             "additionalProperties": false
           }
+        },
+        "stale": {
+          "description": "Since 2.26.0 (section «Fallbacks», FB-2): the UTC date of the stored data where GLEIF did not answer in this snapshot and the value was taken from them, else null.",
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -1046,7 +1081,8 @@
         "ultimate",
         "fetched",
         "lei_checked",
-        "complements"
+        "complements",
+        "stale"
       ],
       "additionalProperties": false
     },
