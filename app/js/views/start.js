@@ -3,7 +3,7 @@
 import * as data from "../data.js";
 import { LAYERS, BLOCKS, BLOCK_WHAT, LEVELS, LEVEL_ONE, LEVEL_MANY, GROUPS, CONTROL, t } from "../text.js";
 import { esc, fmt, light, dot, store, HOME_KEY } from "../ui.js";
-import { statusWord, lawText } from "./gov.js";
+import { statusWord, lawText, isInstrument } from "./gov.js";
 
 const ORDER = ["apps", "dpi", "ext", "trust", "cloud", "net"];
 const date = (d) => (d || "").slice(0, 10).split("-").reverse().map(Number).join(".");
@@ -82,7 +82,7 @@ export async function render(el, params) {
       <div class="ch" title="${esc(CONTROL.hint)}">${esc(CONTROL.name)}</div>
       <div class="cg">${esc(t("gov_name"))}</div>
       <p class="muted small">${esc(t("gov_box_hint"))}</p>
-      <ul>${gov.laws.filter((l) => l.level !== "canton").map((l) => `<li><a href="#/governance/${encodeURIComponent(l.id)}" data-blocks="${esc(l.blocks.join(" "))}" title="${esc(lawText(l, "name"))}">
+      <ul>${gov.laws.filter((l) => l.level !== "canton" && !isInstrument(l)).map((l) => `<li><a href="#/governance/${encodeURIComponent(l.id)}" data-blocks="${esc(l.blocks.join(" "))}" title="${esc(lawText(l, "name"))}">
         <b>${esc(lawText(l, "abbr"))}</b> <span class="badge ${l.status === "in_force" ? "ok" : "wait"}">${esc(statusWord(l))}</span></a></li>`).join("")}</ul>
       ${(() => { const c = [...new Set(gov.laws.filter((l) => l.level === "canton").map((l) => l.canton))].sort();
         return c.length ? `<p class="small">${esc(t("gov_cantonal_n", { n: c.length }))}</p>` : ""; })()}

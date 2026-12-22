@@ -3,7 +3,7 @@
 // and per provision the article (link to Fedlex), a summary and the building
 // blocks it concerns. Filtered by a block, it shows what applies to that block.
 import * as data from "../data.js";
-import { BLOCKS, LANG, t } from "../text.js";
+import { BLOCKS, LANG, t, tEnum } from "../text.js";
 import { esc } from "../ui.js";
 
 const date = (d) => (d || "").split("-").reverse().map(Number).join(".");
@@ -43,7 +43,21 @@ const refLabel = (r) => (REF[LANG] || []).reduce((s, [re, x]) => s.replace(re, x
 // cantonal abbreviations that already start with the canton (TG DSG) lose it next to the canton badge
 const ktAbbr = (l) => { const a = lawText(l, "abbr") || ""; return l.canton && a.startsWith(l.canton + " ") ? a.slice(l.canton.length + 1) : a; };
 
-export const statusWord = (law) => t(law.status === "in_force" ? "gov_in_force" : "gov_adopted");
+export const statusWord = (law) => t(law.status === "in_force" ? "gov_in_force" : law.status === "issued" ? "gov_issued" : "gov_adopted");
+
+// binding type (docs/DATA_CONTRACT.md 2.25.0; private issue #412, decision 7, option A): the kind of the item
+// and for whom it is binding or a recommendation, each rule with its source; nothing where not recorded
+const INSTRUMENT = ["agreement", "standard", "recommendation"];
+export const isInstrument = (law) => INSTRUMENT.includes(law.kind);
+const kindBadge = (law) => (law.kind ? ` <span class="badge kind" data-gov-kind-of="${esc(law.kind)}">${esc(tEnum("gov_kind_", law.kind))}</span>` : "");
+export function bindingRows(law) {
+  const rules = law.binding || [];
+  if (!rules.length) return "";
+  const forText = (r) => (r.for === null ? t("gov_for_scope") : ((r.i18n || {})[LANG] || {}).for || r.for);
+  return `<div class="binding" data-gov-binding><b>${esc(t("gov_binding"))}</b><ul>${rules.map((r) =>
+    `<li data-effect="${esc(r.effect)}"><span class="badge eff-${esc(r.effect)}">${esc(tEnum("gov_eff_", r.effect))}</span> ${esc(t("gov_for"))} ${esc(forText(r))}
+      <span class="muted small">· ${esc(t("sources"))}: ${r.basis.map((b) => link(b)).join(" · ")}</span></li>`).join("")}</ul></div>`;
+}
 
 // a block name that leads to the laws concerning it
 export const blockChip = (key, on) =>
@@ -51,7 +65,7 @@ export const blockChip = (key, on) =>
 
 export function provisionRows(law, only) {
   return law.provisions.filter((p) => !only || p.blocks.includes(only)).map((p) =>
-    `<tr><th><a href="${esc(fedlex(p.url))}" rel="noopener">${esc(artLabel(p.art))}</a></th><td>${esc(provText(p, law))}
+    `<tr><th><a href="${esc(fedlex(p.url))}" rel="noopener">${esc(isInstrument(law) ? p.art : artLabel(p.art))}</a></th><td>${esc(provText(p, law))}
       <div class="chips">${p.blocks.map((b) => blockChip(b, b === only)).join("")}</div></td></tr>`).join("");
 }
 
@@ -66,18 +80,20 @@ export async function render(el, params) {
   // tasks: the building blocks named by at least one provision, in the order of the text file
   const named = new Set(g.laws.flatMap((l) => l.provisions.flatMap((p) => p.blocks)));
   const tasks = Object.keys(BLOCKS).filter((b) => named.has(b));
-  const fed = laws.filter((l) => l.level !== "canton"), can = laws.filter((l) => l.level === "canton");
+  // federal acts; agreements, standards and recommendations apart, so that none reads as law
+  const fed = laws.filter((l) => l.level !== "canton" && !isInstrument(l)), can = laws.filter((l) => l.level === "canton");
+  const inst = laws.filter((l) => l.level !== "canton" && isInstrument(l));
   const qs = (o) => "#/governance?" + new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
   const one = (l) => `<section class="law" id="law-${esc(l.id)}">
-      <h2>${l.canton ? `<span class="kt">${esc(l.canton)}</span> ` : ""}${esc(ktAbbr(l))} <span class="badge ${l.status === "in_force" ? "ok" : "wait"}">${esc(statusWord(l))}</span></h2>
+      <h2>${l.canton ? `<span class="kt">${esc(l.canton)}</span> ` : ""}${esc(ktAbbr(l))} <span class="badge ${l.status === "in_force" ? "ok" : "wait"}">${esc(statusWord(l))}</span>${kindBadge(l)}</h2>
       <p class="sub"><a href="${esc(fedlex(l.url))}" rel="noopener">${esc(lawText(l, "name"))}</a> · ${esc(refLabel(l.ref))}</p>${actLang(l)}
       <p class="small">${esc(lawText(l, "status_text"))} <span class="muted">${esc(t("sources"))}: ${(l.status_sources || []).map((s, i) => link({ ...s, title: (lawText(l, "status_sources") || [])[i] || s.title })).join(" · ")}</span></p>
-      <p><b>${esc(t("gov_scope"))}:</b> ${esc(lawText(l, "scope"))}</p>
+      <p><b>${esc(t("gov_scope"))}:</b> ${esc(lawText(l, "scope"))}</p>${bindingRows(l)}
       <table class="deps gov"><thead><tr><th>${esc(t("gov_art"))}</th><td>${esc(t("gov_provision"))}</td></tr></thead>
         <tbody>${provisionRows(l, only)}</tbody></table></section>`;
   // the three levels of the Swiss state and the law recorded for each (own graphic, no third-party image)
   const ALL = ["ZH", "BE", "LU", "UR", "SZ", "OW", "NW", "GL", "ZG", "FR", "SO", "BS", "BL", "SH", "AR", "AI", "SG", "GR", "AG", "TG", "TI", "VD", "VS", "NE", "GE", "JU"];
-  const fedAll = g.laws.filter((l) => l.level !== "canton");
+  const fedAll = g.laws.filter((l) => l.level !== "canton" && !isInstrument(l));
   const missing = ALL.filter((c) => !cantons.includes(c));
   const levels = only || kt || fedOnly ? "" : `<figure class="levels" aria-label="${esc(t("lvl_title"))}">
     <div class="lv"><div class="lvh">${esc(t("lvl_bund"))}</div>
@@ -98,9 +114,11 @@ export async function render(el, params) {
       <label>${esc(t("gov_jur"))} <select id="govjur"><option value="">${esc(t("gov_jur_all"))}</option><option value="federal"${fedOnly ? " selected" : ""}>${esc(t("gov_jur_fed"))}</option>
         ${cantons.map((c) => `<option value="${esc(c)}"${c === kt ? " selected" : ""}>${esc(t("gov_jur_kt", { c }))}</option>`).join("")}</select></label></div>
       <p class="muted small" data-gov-kind>${esc(t("gov_kind_note"))}</p>
+      <p class="small"><a href="#/beschaffung" data-pr-link>${esc(t("pr_title"))} ›</a> <span class="muted">${esc(t("pr_link_note"))}</span></p>
       <p class="muted small">${esc(t("checked_on", { d: date(g.checked) }))} · ${esc(t("gov_de_only"))}</p></section>
     ${levels}
     ${fed.length ? `<h2 class="lvl">${esc(t("gov_federal"))}</h2>${fed.map(one).join("")}` : ""}
+    ${inst.length ? `<h2 class="lvl" data-gov-instruments>${esc(t("gov_instruments"))}</h2><p class="sub">${esc(t("gov_instruments_note"))}</p>${inst.map(one).join("")}` : ""}
     ${can.length ? `<h2 class="lvl">${esc(t("gov_cantonal"))}</h2><p class="sub">${esc(t("gov_cantonal_note"))}</p>${kt || only
       ? can.map(one).join("")
       // without a chosen canton: one collapsed section per canton

@@ -69,6 +69,14 @@ Data sources used at run time
   only the designation of a unit and its website domain are used, shown with
   this attribution and a link to the unit's page. Reproduction is subject to
   https://www.admin.ch/gov/de/start/rechtliches.html (consent request pending).
+  Requirement texts of public buyers: notices published on simap.ch (Verein
+  simap.ch), through its API; shown unchanged with the notice «Dies ist keine
+  amtliche Veröffentlichung. Massgebend sind die auf der Plattform
+  www.simap.ch veröffentlichten Daten.» and a link to the publication
+  (https://www.simap.ch/de/about/legal, API terms Ziff. 4 and 5).
+  Standard terms of providers: links to the documents on the providers' sites
+  with retrieval date, SHA-256 of the retrieved text and section numbers;
+  no text of the documents is reproduced.
 
 Libraries
   cryptography (Apache-2.0 or BSD-3-Clause), openpyxl (MIT).

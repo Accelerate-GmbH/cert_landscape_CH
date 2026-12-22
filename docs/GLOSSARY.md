@@ -4,8 +4,8 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.6.0 |
-| Date | 17.12.2026 |
+| Version | 1.7.0 |
+| Date | 22.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
 | Decision references | ADR-009 (D-TERM, terms T1 to T8), ADR-023 (D-TERM-2, resolution of the open items of ADR-009); conventions: ADR-022 (D-NORM-2), ADR-017 (D-LANG) |
@@ -903,6 +903,39 @@ The candidate standard sources of ADR-023 section 4 (ISO/IEC 24760-1, ISO/IEC 27
 | Decision | Decision of 14.12.2026 (AQ-162, issue #197). |
 | Notes | (a) Examples given by the decision: the qualified electronic signature under ZertES and verifiable credentials that establish who acted. The ZertES defines the qualified electronic signature as «eine geregelte elektronische Signatur, die auf einem qualifizierten Zertifikat beruht» ([ZertES Art. 2 Bst. e](https://www.fedlex.admin.ch/eli/cc/2016/752/de#art_2)); the Obligationenrecht equates the qualified electronic signature combined with a qualified time stamp under the ZertES with the handwritten signature, subject to deviating statutory or contractual rules ([OR Art. 14 Abs. 2bis](https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_14)). (b) Legal compliance is a separate property; it is covered by the legal bases of the governance view (`config/governance.toml`; «legal-basis register» in the decision). (c) The radar does not assess whether a transaction is legally valid and enforceable; the term describes the purpose of the trust infrastructure in `docs/PRODUCT.md` §3 and §5. |
 
+#### standard terms
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (decision 6 on issue #412). |
+| Definition | The contract terms a provider publishes for all customers (agreement or general terms, service terms, data processing terms, service level agreement). The contract of an organisation can deviate from them through an order form, an enterprise or framework agreement or a public buyer's own general terms. |
+| Source | Project definition (decision of 22.12.2026, #412); research note RES-CONTRACT-TERMS section 3; VöB Art. 11 ([SR 172.056.11](https://www.fedlex.admin.ch/eli/cc/2020/127/de#art_11)) for the general terms of federal contracting authorities. |
+| Deprecated synonyms | «contract terms» of a provider where the standard terms are meant. |
+| Machine-readable names kept | `config/terms.toml`; `terms` of `providers.json` and `providers/<id>.json` (data contract 2.25.0). |
+| Notes | (a) Published as references only: URL, retrieval date, SHA-256 of the retrieved text and the section of a clause per category of «switch costs»; no clause text. (b) Every view states that the organisation's own contract may differ. |
+
+#### binding type
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (decision 7 on issue #412, option A). |
+| Definition | For an item of the governance list: its kind (enactment, agreement, standard, recommendation) and, per addressee, whether it is binding, a recommendation, or binding once a competent authority declares it binding, each with the source that states it. |
+| Source | Project definition (decision of 22.12.2026, #412). Sources of the rules: PublG Art. 8 and 11 ([SR 170.512](https://www.fedlex.admin.ch/eli/cc/2004/745/de#art_8)); framework agreement on the Digitale Verwaltung Schweiz Ziff. 2 Abs. 3 (BBl 2021 3030); EMBAG Art. 12 Abs. 1 ([SR 172.019](https://www.fedlex.admin.ch/eli/cc/2023/682/de#art_12)); eCH, «Verbindlichkeit von eCH-Standards»; BACS, «IKT-Minimalstandards». |
+| Deprecated synonyms | «legal status» for a standard or a recommendation. |
+| Machine-readable names kept | `kind`, `binding` of `governance.json` and `config/governance.toml` (data contract 2.25.0); effects `binding`, `recommendation`, `binding_if_declared`. |
+| Notes | (a) The same document can be binding for one addressee and a recommendation for another (IKT-Minimalstandard by sector; eCH standards and EMBAG Art. 12). (b) Not set where no source is recorded. |
+
+#### observed requirement (procurement)
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (decisions 1 to 5 on issue #407). |
+| Definition | A requirement text that a public buyer states in a notice of public procurement, quoted as the complete field or criterion of the publication with its exact source. It is the buyer's requirement, not a requirement or a recommendation of the radar. Classes: mandatory (eligibility criterion, participation condition or requirement on the subject that a compliant offer must meet), award criterion, mentioned only; «not mentioned» is stated only by a recorded search. |
+| Source | Project definition (decisions of 22.12.2026, #407); BöB Art. 27, 29, 30 and 35 ([SR 172.056.1](https://www.fedlex.admin.ch/eli/cc/2020/126/de#art_27)); research note RES-SIMAP-REQUIREMENTS section 6. |
+| Deprecated synonyms | «procurement requirement» for an entry of the radar's good-practice catalogue (`config/practice.toml`). |
+| Machine-readable names kept | `config/procurement.toml`; `procurement.json` (data contract 2.25.0); class values `mandatory`, `award_criterion`, `mentioned_only`, `not_mentioned`. |
+| Notes | (a) Published only after approval and with the notice of the simap.ch API terms on every view. (b) Tender documents are not used. |
+
 #### replaceability
 
 | | |
@@ -1156,3 +1189,4 @@ The following deviations of existing artefacts from the decided terms were found
 | 1.4.1 | 14.12.2026 | Entry «publication gate»: definition and notes follow the amendment of ADR-020 (section 10, data-only branch `published`, issue #170); the condition itself is unchanged. | clarification |
 | 1.5.0 | 15.12.2026 | Entry «deployment status»: status **unreachable** added and the definition of **ct_only** stated by the TCP connection; machine-readable names and notes (d) to (f) added (ADR-043; data contract 2.19.0). | normative (addition) |
 | 1.6.0 | 17.12.2026 | Terms «trust statement (swiyu)», «statement validity», «status list», «non-compliance trust list», «protected issuance trust list» and «DID log» added (section 3.7); sources RFC 7519, Trust Protocol 2.0, Swiss Profile VC 1.0, draft-ietf-oauth-status-list-20, did:webvh 1.0 and did:tdw 0.3 added (section 2); data contract 2.21.0, decision of Daniel Saeuberli, 17.12.2026. | normative (addition) |
+| 1.7.0 | 22.12.2026 | Terms «standard terms», «binding type» and «observed requirement (procurement)» added (section 3.8; decisions of 22.12.2026 on issues #407 and #412; data contract 2.25.0). | normative (addition) |

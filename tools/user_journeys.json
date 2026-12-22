@@ -2755,6 +2755,243 @@
     }
    ],
    "persona": "kritisch"
+  },
+  {
+   "id": "PR1",
+   "stories": [],
+   "refs": [
+    "data contract 2.25.0, procurement.json PR-1 to PR-7",
+    "private #407, decisions of Daniel Saeuberli, 22.12.2026",
+    "private REQ-F-084"
+   ],
+   "story": "I want to read the requirements public buyers set in calls for tender on sovereign capabilities and on public components, in the wording of the notice, with its exact source and the notice of simap.ch.",
+   "steps": [
+    {
+     "go": "#/beschaffung"
+    },
+    {
+     "expect": "[data-pr-list]"
+    },
+    {
+     "outcome": "[data-simap-notice]",
+     "match": "^Dies ist keine amtliche Veröffentlichung\\. Massgebend sind die auf der Plattform www\\.simap\\.ch veröffentlichten Daten\\.$"
+    },
+    {
+     "outcome": "[data-pr-item]",
+     "count": 5
+    },
+    {
+     "outcome": "[data-pr-item='gvz_iam_agov'] [data-simap-quote]",
+     "match": "Die Unterstützung von AGOV und SwissID als externe Identitätsprovider muss gewährleistet sein\\."
+    },
+    {
+     "outcome": "[data-pr-item='gvz_iam_agov'] [data-pr-source]",
+     "match": "Publikation 7145-03 \\(Ausschreibung\\) vom 11\\.2\\.2025, Feld «Gegenstand und Umfang des Auftrags».*abgerufen am"
+    },
+    {
+     "outcome": "[data-pr-item='gvz_iam_agov'] [data-pr-buyer]",
+     "match": "^Beobachtete Anforderung von Gebäudeversicherung Kanton Zürich \\(GVZ\\)"
+    },
+    {
+     "outcome": "[data-pr-item='bedag_backup_zkf3_exit']",
+     "match": "Zuschlagskriterium[\\s\\S]*Gewichtung 15 %"
+    },
+    {
+     "outcome": "[data-pr-scope]",
+     "match": "Ausschreibungsunterlagen werden nicht verwendet"
+    }
+   ],
+   "persona": "beschaffung"
+  },
+  {
+   "id": "PR2",
+   "stories": [],
+   "refs": [
+    "data contract 2.25.0, procurement.json PR-4",
+    "private #407",
+    "private REQ-F-084"
+   ],
+   "story": "I want to see on the page of my canton which requirements it set in calls for tender, with the notice of simap.ch.",
+   "steps": [
+    {
+     "go": "#/org/canton%3A17"
+    },
+    {
+     "expect": "[data-pr-section]"
+    },
+    {
+     "outcome": "[data-pr-section] [data-simap-notice]",
+     "match": "^Dies ist keine amtliche Veröffentlichung\\. Massgebend sind die auf der Plattform www\\.simap\\.ch veröffentlichten Daten\\.$"
+    },
+    {
+     "outcome": "[data-pr-section] [data-pr-item]",
+     "count": 2
+    },
+    {
+     "outcome": "[data-pr-section] [data-pr-buyer]",
+     "match": "Sicherheits- und Justizdepartement / Generalsekretariat"
+    },
+    {
+     "outcome": "[data-pr-section] [data-pr-item='sg_ngv_ek09_data_location'] [data-simap-quote]",
+     "match": "Jeglicher Zugriff vom Ausland auf die Daten ist zu verhindern\\."
+    }
+   ],
+   "persona": "kanton"
+  },
+  {
+   "id": "PR3",
+   "stories": [],
+   "refs": [
+    "data contract 2.25.0, procurement.json PR-5",
+    "private #407",
+    "private REQ-F-084"
+   ],
+   "story": "I want to see on the page of a public component which calls for tender require its use.",
+   "steps": [
+    {
+     "go": "#/dienst/agov"
+    },
+    {
+     "expect": "[data-pr-section]"
+    },
+    {
+     "outcome": "[data-pr-section] [data-pr-item='gvz_iam_agov'] .badge",
+     "match": "Muss-Anforderung"
+    },
+    {
+     "outcome": "[data-pr-section] [data-simap-notice]",
+     "match": "^Dies ist keine amtliche Veröffentlichung\\. Massgebend sind die auf der Plattform www\\.simap\\.ch veröffentlichten Daten\\.$"
+    },
+    {
+     "go": "#/beschaffung?thema=key_custody"
+    },
+    {
+     "outcome": "[data-pr-none]"
+    },
+    {
+     "outcome": "[data-pr-item]",
+     "absent": true
+    }
+   ],
+   "persona": "beschaffung"
+  },
+  {
+   "id": "PR4",
+   "stories": [],
+   "refs": [
+    "data contract 2.25.0, procurement.json",
+    "private #407"
+   ],
+   "story": "Je veux lire les exigences observées dans les appels d'offres dans ma langue, avec le texte original et l'avis de simap.ch.",
+   "steps": [
+    {
+     "go": "#/beschaffung"
+    },
+    {
+     "expect": "[data-pr-list]"
+    },
+    {
+     "outcome": "h1",
+     "match": "^Exigences observées dans les appels d'offres$"
+    },
+    {
+     "outcome": "[data-pr-item='gvz_iam_agov'] .badge",
+     "match": "Exigence obligatoire"
+    },
+    {
+     "outcome": "[data-simap-notice]",
+     "match": "^Dies ist keine amtliche Veröffentlichung\\. Massgebend sind die auf der Plattform www\\.simap\\.ch veröffentlichten Daten\\.$"
+    }
+   ],
+   "persona": "fach"
+  },
+  {
+   "id": "TM1",
+   "stories": [],
+   "refs": [
+    "data contract 2.25.0, providers.json terms, TM-1, TM-2",
+    "private #412, decision 6 of Daniel Saeuberli, 22.12.2026",
+    "private REQ-F-085"
+   ],
+   "story": "I want to find the published standard terms of a provider, with the clause on notice periods, knowing that my own contract may differ.",
+   "steps": [
+    {
+     "go": "#/anbieter/google"
+    },
+    {
+     "expect": "[data-provider-terms]"
+    },
+    {
+     "outcome": "[data-tm-scope]",
+     "match": "^Standardbedingungen; der Vertrag der Organisation kann abweichen"
+    },
+    {
+     "outcome": "[data-provider-terms] [data-tm-doc='terms'] [data-tm-clauses]",
+     "match": "Kündigungsfristen und Mindestlaufzeiten: §8\\.2"
+    },
+    {
+     "outcome": "[data-provider-terms] [data-tm-doc='terms']",
+     "match": "SHA-256 [0-9a-f]{12}…"
+    },
+    {
+     "go": "#/anbieter/x-no-such-provider"
+    },
+    {
+     "outcome": "[data-provider-terms]",
+     "absent": true
+    }
+   ],
+   "persona": "beschaffung"
+  },
+  {
+   "id": "GOV2",
+   "stories": [],
+   "refs": [
+    "data contract 2.25.0, governance.json kind and binding",
+    "private #412, decision 7 of Daniel Saeuberli, 22.12.2026 (option A)",
+    "private REQ-F-086"
+   ],
+   "story": "I want to know for whom an item of the legal bases is binding and for whom it is a recommendation, with the source.",
+   "steps": [
+    {
+     "go": "#/governance/ikt_minimalstandard"
+    },
+    {
+     "expect": "[data-gov-instruments]"
+    },
+    {
+     "outcome": "#law-ikt_minimalstandard [data-gov-binding] li[data-effect='binding']",
+     "match": "^verbindlich für Strombranche \\(seit 1\\. Juli 2024\\)"
+    },
+    {
+     "outcome": "#law-ikt_minimalstandard [data-gov-binding] li[data-effect='recommendation']",
+     "match": "^Empfehlung für alle anderen Branchen"
+    },
+    {
+     "outcome": "#law-ech [data-gov-binding] li",
+     "count": 3
+    },
+    {
+     "outcome": "#law-ech [data-gov-binding] li[data-effect='binding_if_declared']",
+     "match": "EMBAG Art\\. 12 Abs\\. 1"
+    },
+    {
+     "outcome": "#law-embag [data-gov-binding]",
+     "match": "verbindlich für die unter «Gilt für» genannten Adressaten"
+    },
+    {
+     "outcome": "#law-embag h2 [data-gov-kind-of]",
+     "match": "^Erlass$"
+    },
+    {
+     "go": "#/governance?canton=ZH"
+    },
+    {
+     "outcome": "#law-zh_idg [data-gov-binding]",
+     "absent": true
+    }
+   ],
+   "persona": "kanton"
   }
  ]
 }
