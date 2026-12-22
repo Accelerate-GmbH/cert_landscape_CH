@@ -19,6 +19,7 @@ import { usageView } from "./usage.js";
 import { summary as swiyuSummary } from "./swiyuexp.js";
 import { bindHelp } from "./swiyu.js";
 import * as evid from "./evidence.js";
+import { providerSection } from "./dc.js";
 
 // the implementations of a service across blocks: id equal, or recognised through the provider key
 function services(inf, id) {
@@ -158,6 +159,7 @@ export async function render(el, params, kind) {
   el.innerHTML = `<section class="lead org">${from}<div class="kind">${esc(svcs.length ? t("svc_kind") : t("kind_" + p.kind) || p.kind)}</div>
       <h1>${esc(title)} ${p ? cc(p.country) : ""}</h1>${svcs.length ? "" : country}${op}<p>${back}</p>${swyReg ? "" : envTabs}</section>
     ${svcs.length ? `<section data-service><h2>${esc(t("svc_about"))}</h2>${desc}</section>` : ""}
+    ${p ? providerSection(p.democratic_control, uids) : ""}
     ${svcs.length ? "" : cust ? cust.html : ""}
     <section data-provider-posture>${svcs.length ? "" : `<h2>${esc(t("prov_posture"))}</h2><p class="muted small">${esc(t("prov_posture_d"))}</p>`}${post}</section>
     ${svcs.length ? `<section data-service-use><h2>${esc(t("svc_use"))}</h2>${bare ? "" : `<p class="muted small">${esc(t("svc_use_d"))}</p>`}

@@ -2755,6 +2755,168 @@
     }
    ],
    "persona": "kritisch"
+  },
+  {
+   "id": "DC1",
+   "stories": [],
+   "refs": [
+    "data contract 2.25.0, «Sovereign democratic control» DC-1, DC-2",
+    "private repository docs/DEMOCRATIC_CONTROL.md, decisions of Daniel Saeuberli of 22.12.2026 (issue #411)",
+    "private REQ-F-094 to REQ-F-097"
+   ],
+   "story": "On the page of my canton I want to see per building block whether governance and technology are under democratic control, with the operators, the scope of the measurement and the sources, marked as information that is not rated; from the operator of a public body I open its classification with the enactment.",
+   "steps": [
+    {
+     "go": "#/org/canton:14"
+    },
+    {
+     "expect": "#dcsec"
+    },
+    {
+     "outcome": "#dcsec [data-dc-info]",
+     "match": "^Information, nicht bewertet$"
+    },
+    {
+     "outcome": "[data-dc-block='ext.mail'] [data-dc-v]",
+     "match": "^Governance und Technik unter demokratischer Kontrolle$"
+    },
+    {
+     "outcome": "[data-dc-block='ext.mail'] [data-dc-t]",
+     "match": "^Netzbetrieb \\(Mailserver \\(MX\\)\\)$"
+    },
+    {
+     "outcome": "[data-dc-block='net.registrar'] [data-dc-v]",
+     "match": "^nicht ermittelt$"
+    },
+    {
+     "outcome": "#dcsec [data-dc-src='x-informatik-schaffhausen-itsh']",
+     "match": "Erlass: Gesetz über die Informatik Schaffhausen"
+    },
+    {
+     "scroll": "[data-dc-block='ext.mail'] [data-dc-op] a"
+    },
+    {
+     "click": "[data-dc-block='ext.mail'] [data-dc-op] a"
+    },
+    {
+     "route": "^#/anbieter/x-informatik-schaffhausen-itsh\\?(.*&)?org=canton:14(&|$)"
+    },
+    {
+     "outcome": "[data-dc-provider] [data-dc-g]",
+     "match": "^Öffentliche Körperschaft oder Anstalt$"
+    },
+    {
+     "outcome": "[data-dc-provider]",
+     "match": "Kriterium\\s+G-1"
+    },
+    {
+     "outcome": "[data-dc-provider]",
+     "match": "geprüft am 21\\.12\\.2026, erneut fällig am 21\\.12\\.2027"
+    },
+    {
+     "outcome": "[data-dc-provider] a[href='https://rechtsbuch.sh.ch/api/de/texts_of_law/172.700/show_as_json']"
+    }
+   ],
+   "persona": "kanton"
+  },
+  {
+   "id": "DC2",
+   "stories": [],
+   "refs": [
+    "data contract 2.25.0, «Sovereign democratic control» DC-1, DC-2",
+    "private repository docs/DEMOCRATIC_CONTROL.md, decisions of Daniel Saeuberli of 22.12.2026 (issue #411)",
+    "private REQ-F-094 to REQ-F-097"
+   ],
+   "story": "In the provider directory I want to list the operators held by a majority of one public body and see for one of them the control chain with the share, its basis and the publication it rests on, marked as information that is not rated.",
+   "steps": [
+    {
+     "go": "#/abhaengigkeiten?level=organisation&dc=public_majority"
+    },
+    {
+     "expect": "table.prov"
+    },
+    {
+     "outcome": "table.prov [data-dc='not_established']",
+     "absent": true
+    },
+    {
+     "outcome": "table.prov [data-dc='public_majority']",
+     "match": "^Governance: Mehrheit einer öffentlichen Körperschaft$"
+    },
+    {
+     "click": "table.prov a[href^='#/anbieter/bedag']"
+    },
+    {
+     "route": "^#/anbieter/bedag(\\?|$)"
+    },
+    {
+     "outcome": "[data-dc-provider] [data-dc-info]",
+     "match": "^Information, nicht bewertet$"
+    },
+    {
+     "outcome": "[data-dc-provider] [data-dc-g]",
+     "match": "^Mehrheit einer öffentlichen Körperschaft$"
+    },
+    {
+     "outcome": "[data-dc-link]",
+     "match": "^Bedag Informatik AG → Kanton Bern · 100 % · Stimmenmehrheit"
+    },
+    {
+     "outcome": "[data-dc-link]",
+     "match": "Publikation des Unternehmens: Bedag Informatik AG, Geschäftsbericht 2025"
+    },
+    {
+     "outcome": "[data-dc-provider]",
+     "match": "Internet-Registry \\(RIR\\): RIPEstat AS overview AS34578"
+    }
+   ],
+   "persona": "beschaffung"
+  },
+  {
+   "id": "DC3",
+   "stories": [],
+   "refs": [
+    "data contract 2.25.0, «Sovereign democratic control» DC-1, DC-2",
+    "private repository docs/DEMOCRATIC_CONTROL.md, decisions of Daniel Saeuberli of 22.12.2026 (issue #411)",
+    "private REQ-F-094 to REQ-F-097"
+   ],
+   "story": "For an operator whose classification is not established I want to read «nicht ermittelt» with the reason and the sources that were read, never «nein», and see the same label in the directory.",
+   "steps": [
+    {
+     "go": "#/anbieter/x-ckw-fiber-services-ag"
+    },
+    {
+     "expect": "[data-dc-provider]"
+    },
+    {
+     "outcome": "[data-dc-provider] [data-dc-g='not_established']",
+     "match": "^nicht ermittelt$"
+    },
+    {
+     "outcome": "[data-dc-provider] [data-dc-reason='register']",
+     "match": "^Registeränderung$"
+    },
+    {
+     "outcome": "[data-dc-provider]",
+     "match": "Handelsregister: Zefix \\(Swiss commercial register\\): CKW Fiber Services AG"
+    },
+    {
+     "outcome": "[data-dc-provider] [data-dc-link]",
+     "absent": true
+    },
+    {
+     "go": "#/abhaengigkeiten?level=municipality&dc=not_established"
+    },
+    {
+     "outcome": "table.prov [data-dc]",
+     "match": "^Governance: nicht ermittelt$"
+    },
+    {
+     "outcome": "table.prov [data-dc='public_body']",
+     "absent": true
+    }
+   ],
+   "persona": "kritisch"
   }
  ]
 }

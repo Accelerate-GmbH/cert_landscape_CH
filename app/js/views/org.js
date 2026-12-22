@@ -6,6 +6,7 @@ import { esc, fmt, light, dot, statusDot, bar, cc, uidRef, store, HOME_KEY, LIGH
 import * as trend from "./trend.js";
 import * as evid from "./evidence.js";
 import * as exp from "../export.js";
+import { orgSection } from "./dc.js";
 
 const ORDER = ["apps", "dpi", "ext", "trust", "cloud", "net"];
 const share = (k) => {
@@ -375,6 +376,7 @@ export async function render(el, params, role) {
      <section><h2>${esc(t("mx_title"))}</h2><p class="sub">${esc(t("mx_sub"))}</p>${matrix}</section>
      <div class="two"><section><h2>${esc(t("next_steps"))}</h2>${steps}</section>
      <section><h2>${esc(t("areas"))}</h2>${cats || "<p>–</p>"}${calc}<h2 id="depsec">${esc(t("deps_title"))}</h2>${deps}${usesTbl}</section></div>
+     ${orgSection(d, dir, (id) => provHref(id, ""), uidSet)}
      ${mailTbl}${partsTbl}
      <section id="hostsec"><h2>${esc(t("weakest"))}</h2><p id="hostnote" class="small" hidden></p>${hostList}</section>
      ${d.ct_history ? `<section id="ctsec"><h2>${esc(t("ct_hist_title"))}</h2><p class="sub">${esc(t("ct_hist_sub"))}</p>
