@@ -2130,7 +2130,7 @@ emitted (they are identifiers, not text).
 | `m` in `overview.json` cells | `share`, `count`, `none` | `share`: object-weighted share 0–100; `count`: number of objects, `v` `null`; `none`: not measured, `v` `null` |
 | `m` in `entities/*.json` `layers` | `checks`, `mail`, `ch_share`, `count`, `none` | `checks`: share of the assessed check results (host × check) of the block's checks that are met, pass 1, partial ½ (section «Measures per building block»); `mail`: mail value of the entity; `ch_share`: share of Swiss providers among the dependencies found; `count`: number of applications, `v` `null`; `none`: not measured, `v` `null`, `n` `0` |
 | `part` in `dependencies.via` | `mail`, `send`, `saas`, `idp`, `idp_hint` | section «Dependencies» |
-| `office.via.source`, `parts[].office.via.source` (since 2.23.0) | `staatskalender`; absent for a unit named by the page title | entry `entities` (`parts`) |
+| `office.via.source`, `parts[].office.via.source` (since 2.24.0) | `staatskalender`; absent for a unit named by the page title | entry `entities` (`parts`) |
 | `kind` of a proof in `dependencies.via[].ev` | `mx`, `spf`, `txt`, `dkim`, `cname`, `redirect`, `path`, `csp` | section «Dependencies» |
 | evidence `cert.src` | `ctlogs` (since 2.13.0), `crtsh`, `certspotter`, `""` | `""`: no certificate of the host in Certificate Transparency |
 | evidence `deployment`; `entities` `hosts[].deployment` (since 2.14.0) | `served`, `ct_only`, `unreachable` (since 2.19.0), `not_probed`; `hosts[].deployment` also `null` | entry `evidence`; `null`: no evidence entry for the host |
