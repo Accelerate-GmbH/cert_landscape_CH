@@ -448,25 +448,54 @@
           "$ref": "#/$defs/date"
         },
         "via": {
-          "type": "object",
-          "properties": {
-            "title": {
-              "type": "string"
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^https?://"
+                },
+                "checked": {
+                  "$ref": "#/$defs/date"
+                }
+              },
+              "required": [
+                "title",
+                "url",
+                "checked"
+              ],
+              "additionalProperties": false
             },
-            "url": {
-              "type": "string",
-              "pattern": "^https?://"
-            },
-            "checked": {
-              "$ref": "#/$defs/date"
+            {
+              "description": "Website domain from the Staatskalender (since 2.23.0): url is the unit's page there, checked the retrieval date, stale true when the last refresh failed and the stored file was used (R1 of issue #163).",
+              "type": "object",
+              "properties": {
+                "source": {
+                  "const": "staatskalender"
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://www\\.staatskalender\\.admin\\.ch/"
+                },
+                "checked": {
+                  "$ref": "#/$defs/date"
+                },
+                "stale": {
+                  "const": true
+                }
+              },
+              "required": [
+                "source",
+                "url",
+                "checked"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "title",
-            "url",
-            "checked"
-          ],
-          "additionalProperties": false
+          ]
         }
       },
       "required": [
