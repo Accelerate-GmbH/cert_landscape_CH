@@ -69,6 +69,15 @@ Data sources used at run time
   only the designation of a unit and its website domain are used, shown with
   this attribution and a link to the unit's page. Reproduction is subject to
   https://www.admin.ch/gov/de/start/rechtliches.html (consent request pending).
+  Award notices: simap.ch (Verein simap.ch), public API
+  https://www.simap.ch/api/specifications/simap.yaml, used under the «AGB der
+  Nutzung des Application Programming Interfaces (API) von simap.ch»,
+  https://www.simap.ch/de/about/legal, Ziff. 4 and 5; organisation-level data
+  only (procurement office, winning vendor and UID, CPV code, dates, notice
+  number). Every display carries the notice required by Ziff. 5: «Dies ist
+  keine amtliche Veröffentlichung. Massgebend sind die auf der Plattform
+  www.simap.ch veröffentlichten Daten.» No notice is shown before 08:00
+  (Europe/Zurich) of its publication day.
 
 Libraries
   cryptography (Apache-2.0 or BSD-3-Clause), openpyxl (MIT).

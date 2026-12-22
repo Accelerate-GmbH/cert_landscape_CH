@@ -3020,6 +3020,114 @@
     }
    ],
    "persona": "kritisch"
+  },
+  {
+   "id": "AW1",
+   "stories": [
+    "US-029"
+   ],
+   "refs": [
+    "data contract 2.27.0, award notices of simap.ch AW-1 to AW-7",
+    "decision of Daniel Saeuberli, 14.12.2026, option B (private issue #316)",
+    "private REQ-F-098"
+   ],
+   "story": "I want to see which providers an organisation chose for what in its contract awards (simap.ch), with the notice of simap.ch and the limits of the coverage.",
+   "steps": [
+    {
+     "go": "#/org/canton%3A2"
+    },
+    {
+     "expect": "[data-awards] [data-aw-table]"
+    },
+    {
+     "outcome": "[data-awards] h2",
+     "match": "^Zuschläge auf simap\\.ch$"
+    },
+    {
+     "outcome": "[data-awards] [data-aw-notice]",
+     "match": "^Dies ist keine amtliche Veröffentlichung\\. Massgebend sind die auf der Plattform www\\.simap\\.ch veröffentlichten Daten\\.$"
+    },
+    {
+     "outcome": "[data-awards] [data-aw-coverage]",
+     "match": "Zuschläge unter den Schwellenwerten fehlen meist"
+    },
+    {
+     "outcome": "[data-awards] [data-aw-source]",
+     "match": "abgerufen am \\d{1,2}\\.\\d{1,2}\\.\\d{4}"
+    },
+    {
+     "outcome": "[data-awards] [data-aw-row] td:nth-child(2) a[href^='https://www.simap.ch/de/project-detail/']",
+     "match": "^\\d+-\\d+$"
+    }
+   ],
+   "persona": "beschaffung"
+  },
+  {
+   "id": "AW2",
+   "stories": [
+    "US-026",
+    "US-029"
+   ],
+   "refs": [
+    "data contract 2.27.0, award notices of simap.ch AW-1 to AW-7",
+    "decision of Daniel Saeuberli, 14.12.2026, option B (private issue #316)",
+    "private REQ-F-098"
+   ],
+   "story": "I want to see which organisations awarded contracts to a provider of the directory (simap.ch).",
+   "steps": [
+    {
+     "go": "#/anbieter/abraxas"
+    },
+    {
+     "expect": "[data-awards] [data-aw-table]"
+    },
+    {
+     "outcome": "[data-awards] h2",
+     "match": "^Zuschläge an diesen Anbieter auf simap\\.ch$"
+    },
+    {
+     "outcome": "[data-awards] [data-aw-notice]",
+     "match": "^Dies ist keine amtliche Veröffentlichung\\."
+    },
+    {
+     "outcome": "[data-awards] a[href='#/org/canton%3A23']",
+     "match": "^Kanton Wallis$"
+    }
+   ],
+   "persona": "beschaffung"
+  },
+  {
+   "id": "AW3",
+   "stories": [
+    "US-029"
+   ],
+   "refs": [
+    "data contract 2.27.0, award notices of simap.ch AW-1 to AW-7",
+    "decision of Daniel Saeuberli, 14.12.2026, option B (private issue #316)",
+    "private REQ-F-098"
+   ],
+   "story": "I want to read the notice of simap.ch and the coverage of the awards in my language.",
+   "steps": [
+    {
+     "go": "#/org/canton%3A25"
+    },
+    {
+     "expect": "[data-awards] [data-aw-table]"
+    },
+    {
+     "outcome": "[data-awards] h2",
+     "match": "^Adjudications sur simap\\.ch$"
+    },
+    {
+     "outcome": "[data-awards] [data-aw-notice]",
+     "match": "^Ceci n'est pas une publication officielle\\. Les données publiées sur la plateforme www\\.simap\\.ch font foi\\.$"
+    },
+    {
+     "outcome": "[data-awards] [data-aw-coverage]",
+     "match": "valeurs seuils"
+    }
+   ],
+   "persona": "fach"
   }
  ]
 }

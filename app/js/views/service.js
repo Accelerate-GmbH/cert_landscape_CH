@@ -19,6 +19,7 @@ import { usageView } from "./usage.js";
 import { summary as swiyuSummary } from "./swiyuexp.js";
 import { bindHelp } from "./swiyu.js";
 import * as evid from "./evidence.js";
+import * as aw from "./awards.js";
 
 // the implementations of a service across blocks: id equal, or recognised through the provider key
 function services(inf, id) {
@@ -155,10 +156,12 @@ export async function render(el, params, kind) {
     : `<a href="${hash("abhaengigkeiten", { level: cust ? cust.level : "municipality" })}">← ${esc(t("deps_title"))}</a>`;
   const from = params.org && names[params.org] ? `<nav class="crumbs" data-crumbs aria-label="${esc(t("crumbs_label"))}"><a href="#/org/${encodeURIComponent(params.org)}">${esc(names[params.org][0])}</a>
       › <span aria-current="page">${esc(title)}</span></nav>` : "";
+  // award notices of simap.ch that name the provider as winning vendor (docs/DATA_CONTRACT.md 2.27.0, AW-1, AW-5)
+  const awardsHtml = p ? await aw.providerSection(p.awards, uids) : "";
   el.innerHTML = `<section class="lead org">${from}<div class="kind">${esc(svcs.length ? t("svc_kind") : t("kind_" + p.kind) || p.kind)}</div>
       <h1>${esc(title)} ${p ? cc(p.country) : ""}</h1>${svcs.length ? "" : country}${op}<p>${back}</p>${swyReg ? "" : envTabs}</section>
     ${svcs.length ? `<section data-service><h2>${esc(t("svc_about"))}</h2>${desc}</section>` : ""}
-    ${svcs.length ? "" : cust ? cust.html : ""}
+    ${svcs.length ? "" : cust ? cust.html : ""}${awardsHtml}
     <section data-provider-posture>${svcs.length ? "" : `<h2>${esc(t("prov_posture"))}</h2><p class="muted small">${esc(t("prov_posture_d"))}</p>`}${post}</section>
     ${svcs.length ? `<section data-service-use><h2>${esc(t("svc_use"))}</h2>${bare ? "" : `<p class="muted small">${esc(t("svc_use_d"))}</p>`}
       ${svcs.map((s) => useSrc(s, inf, true) ? `<p class="muted small" data-use-src ${wrap(s)}>${esc(useSrc(s, inf, true))}</p>` : "").join("")}${usage ? usage.html : svcMap.html}

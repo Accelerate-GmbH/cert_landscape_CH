@@ -403,3 +403,8 @@ table.reg[data-regtable] td:nth-child(8) { min-width: 180px; }
 .lead dl.defs dt { font-weight: 600; }
 .lead dl.defs dd { margin: 0; }
 @media (max-width: 600px) { .lead dl.defs { grid-template-columns: 1fr; } .lead dl.defs dd { margin-bottom: .5em; } }
+/* award notices of simap.ch (docs/DATA_CONTRACT.md 2.27.0, AW-2): the data of simap.ch set apart from the radar's
+   texts, with the notice of the API terms */
+.aw-notice { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: .5em .8em; margin: 8px 0; font-size: 13px; }
+table.aw { border-left: 4px solid var(--accent); }
+table.aw .aw-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }

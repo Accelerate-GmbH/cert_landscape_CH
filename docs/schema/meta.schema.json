@@ -707,6 +707,69 @@
       ],
       "additionalProperties": false
     },
+    "awards": {
+      "description": "Since 2.27.0: state of the award notices of simap.ch of this build (AW-6; failure rule R1 to R4 of the pipeline, docs/EXTERNAL_SERVICES.md section 9.2).",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "const": "simap.ch"
+            },
+            "url": {
+              "const": "https://www.simap.ch"
+            }
+          },
+          "required": [
+            "title",
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "fetched": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "not_assessed"
+          ]
+        },
+        "notices": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entities": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "providers": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "source",
+        "fetched",
+        "stale",
+        "status",
+        "notices",
+        "entities",
+        "providers"
+      ],
+      "additionalProperties": false
+    },
     "manifest": {
       "description": "docs/DATA_CONTRACT.md 2.17.0, entry `meta.json`, `manifest`, and MF-4: path and SHA-256 of the provenance manifest of this build (docs/adr/ADR-042.md; BL-045, issue #165).",
       "type": "object",
@@ -743,6 +806,8 @@
               "registrar_store",
               "registrars",
               "rvov",
+              "simap",
+              "staatskalender",
               "start_pages",
               "swiyu",
               "tsl",
@@ -806,6 +871,7 @@
     "provisional",
     "batches",
     "producer",
+    "awards",
     "manifest",
     "fallbacks"
   ],

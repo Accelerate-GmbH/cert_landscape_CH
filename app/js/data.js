@@ -59,3 +59,6 @@ export const swiyuDid = (path) => (/^swiyu\/[0-9a-f]{32}\.json$/.test(path || ""
 // hostname history of an entity (docs/DATA_CONTRACT.md 2.13.0, entry cthistory/<level>-<id>.json): the path
 // named by the entity's member ct_history, loaded only when the history is opened
 export const cthistory = (path) => (/^cthistory\/[^/]+\.json$/.test(path || "") ? get(path) : Promise.reject(new Error("no history")));
+// award notices of simap.ch of an entity or a provider (docs/DATA_CONTRACT.md 2.27.0, AW-1, ID-25): the path named
+// by the member `awards` of the entity or provider file
+export const awards = (path) => (/^(awards|provider_awards)\/[^/]+\.json$/.test(path || "") ? get(path) : Promise.reject(new Error("no award file")));

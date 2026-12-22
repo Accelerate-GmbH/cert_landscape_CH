@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.26.0)
+# Public data for the web app (schema 2, version 2.27.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -139,6 +139,14 @@ results, CSV and Excel exports stay in the pipeline repository.
   stay unpublished (entry `batches` above). A `meta.json` written before
   2.8.0 has no `producer`; the consumer shall treat run and commit as
   unknown.
+  `awards` (since 2.27.0; pipeline issue #316): the state of the award
+  notices of simap.ch of this build, `{"source", "fetched", "stale",
+  "status", "notices", "entities", "providers"}`: `source` the constant
+  `{"title": "simap.ch", "url": "https://www.simap.ch"}`, `fetched`,
+  `stale` and `status` as in the award files (AW-6), `notices` the number of
+  distinct award notices published, `entities` and `providers` the number of
+  files `awards/<level>-<id>.json` and `provider_awards/<id>.json` (section
+  «Award notices of simap.ch»).
   `manifest` (since 2.17.0; BL-045, issue #165; docs/adr/ADR-042.md): the
   provenance manifest of this build, `{"path", "sha256"}`: `path` the path
   of the manifest relative to this folder, the constant `manifest.json`;
@@ -401,7 +409,17 @@ results, CSV and Excel exports stay in the pipeline repository.
 
 `providers/<id>.json`
 : one provider: the row above plus `"entities": {function: [key, …]}`, the
-  entities of all levels that depend on it for that function.
+  entities of all levels that depend on it for that function, and (since
+  2.27.0) `awards`, the path of the award notices of simap.ch that name the
+  provider as a winning vendor (`provider_awards/<id>.json`, AW-1), `null`
+  where none is written. Award notices do not change `counts`, `counts_all`,
+  `hosts` or any rating (AW-5).
+
+`awards/<level>-<id>.json`, `provider_awards/<id>.json`
+: (since 2.27.0; pipeline issue #316) the award notices of simap.ch of one
+  entity (as awarding authority) or naming one provider of the directory (as
+  winning vendor); members, rules and the notice a consumer shall show:
+  section «Award notices of simap.ch» (AW-1 to AW-7).
 
 `infrastructure.json`
 : the digital public infrastructure (layers with `"group": "dpi"` in `model`:
@@ -1058,6 +1076,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   DNS, network and live checks are current);
   `ct_history` (since 2.13.0): the path of the entity's hostname history file
   (`cthistory/<level>-<id>.json`, HH-1), `null` where none is written;
+  `awards` (since 2.27.0): the path of the entity's award notices of simap.ch
+  (`awards/<level>-<id>.json`, AW-1), `null` where none is written;
   `carried_from` (`YYYY-MM-DD` or `null`: set only when the snapshot was
   merged with the override of docs/adr/ADR-020.md and this entity's batch
   was missing; all values of the entity are those of the snapshot of that
@@ -1636,6 +1656,131 @@ withheld and disclosed values per source); the JSON Schemas
 `infrastructure.schema.json`, `uid.schema.json`, `cthistory.schema.json`,
 `evidence.schema.json`.
 
+## Award notices of simap.ch
+
+This section is normative (since 2.27.0; decision of Daniel Saeuberli,
+14.12.2026, option B; pipeline issue #316, docs/EXTERNAL_SERVICES.md EXT-46).
+Source: the public API of simap.ch, the common procurement platform of the
+Confederation and the cantons (OpenAPI definition
+https://www.simap.ch/api/specifications/simap.yaml), read without
+authentication by `tlsmap simap`. Terms: «AGB der Nutzung des Application
+Programming Interfaces (API) von simap.ch» (https://www.simap.ch/de/about/legal,
+tab «AGB», version history up to «13.11.2023»), Ziff. 4 and 5.
+
+**AW-1 (files).** `awards/<level>-<id>.json` holds the award notices whose
+procurement office belongs to the entity (AW-4); `provider_awards/<id>.json`
+those that name the provider `<id>` of `providers.json` as a winning vendor.
+A file is written only where it holds at least one notice; the entity member
+`awards` and the provider member `awards` name the path or are `null`. The
+file name follows ID-10 (`file_stem` of the key) and ID-12. Members:
+`schema`; `key` (the entity key, `null` in a provider file); `provider` (the
+provider id, `null` in an entity file); `source` (the constant
+`{"title": "simap.ch", "url": "https://www.simap.ch"}`); `notice` (AW-2);
+`coverage` (AW-3); `fetched`, `stale`, `status` (AW-6); `awards`, newest
+first (by `date`, then `ref`), each `{"ref", "project", "lot", "url",
+"date", "decided", "type", "process", "corrected", "cpv", "authority",
+"vendors"}`: `ref` the publication number of the award notice and `project`
+the project number (ID-25); `lot` the lot number (integer ≥ 1) or `null`
+for a notice without lots; `url` the page of the project on simap.ch
+(`https://www.simap.ch/de/project-detail/<project id>`, with
+`?lot-id=<lot id>` for a lot; a consumer may replace the language segment
+`de` by `fr`, `it` or `en`), `null` where the project id is missing; `date`
+the publication date of the notice and `decided` the date of the award
+decision (`null` where not published); `type` `award` (award after an open,
+selective or invitation procedure) or `direct_award` (direct award);
+`process` the procedure (`open`, `selective`, `invitation`, `direct`; `null`
+where not published); `corrected` whether simap.ch marks the notice as
+corrected; `cpv` the main CPV code of the notice with its label per
+language as published by simap.ch (`{"code", "label": {"de", "fr", "it",
+"en"}}`, a label `null` where simap.ch publishes none); `authority`
+`{"name", "entities"}`: `name` the name of the procurement office as
+published, `entities` the radar entities it belongs to, `[{"key", "name",
+"match"}]` (AW-4); `vendors` the winning vendors in the order published,
+each `{"name", "uid", "withheld", "provider", "provider_match"}`: `name` and
+`uid` (ID-2) as simap.ch publishes them for the vendor (`uid` `null` where
+none is published), both `null` where `withheld` is `true` (AW-7);
+`provider` the id of the provider of the directory (ID-12) where the vendor
+is linked to one (AW-5), else `null`, and `provider_match` how
+(`curated`, `uid`, `name`), else `null`.
+
+**AW-2 (notice).** The terms of the API (Ziff. 5) require: «Die simap-Daten
+dürfen inhaltlich nicht verändert werden und müssen so dargestellt werden,
+dass sie sich optisch deutlich von Kommentaren oder ähnlichen Zusätzen
+unterscheiden. Sie sind mit folgendem Hinweis zu versehen: «Dies ist keine
+amtliche Veröffentlichung. Massgebend sind die auf der Plattform
+www.simap.ch veröffentlichten Daten.»». `notice` carries this notice in the
+four language versions of the terms, `{"de", "fr", "it", "en"}` (the German
+version is authoritative, Ziff. 13). A consumer that shows any value of an
+award file shall show, with it and visibly set apart from its own texts, the
+notice in the language of the page and a link to `source.url`, and shall not
+change the values published by simap.ch (names, numbers, dates, CPV labels).
+
+**AW-3 (coverage).** `coverage` is `{"law", "cpv"}`: `law` the constant
+link to Art. 48 of the Federal Act on Public Procurement (BöB, SR 172.056.1;
+https://www.fedlex.admin.ch/eli/cc/2020/126/de#art_48), `cpv` the CPV codes
+under which a notice's main CPV code must lie to be published
+(`[{"code", "label"}]`, pipeline `config/simap.toml`; Common Procurement
+Vocabulary, Regulation (EC) No 213/2008): 48000000, 72000000 and the groups
+64200000, 30200000, 32400000, 32500000. Only award notices published on
+simap.ch are covered: under BöB Art. 48 para. 1 and the corresponding
+cantonal law, awards in open and selective procedures and direct awards from
+the threshold values; awards below the thresholds (invitation procedure,
+direct awards below the threshold) need not be published and are mostly
+absent. A consumer that shows awards shall state this limitation; the
+absence of an award notice does not mean that no procurement took place.
+
+**AW-4 (awarding authority).** A procurement office of simap.ch belongs to a
+radar entity by one of these rules (pipeline `src/tlsmap/simap.py`,
+`match_offices`), stated in `match`: `curated` (assignment in
+`config/simap.toml`); `name` (the office name, or its part before the first
+separator, without a parenthesised part or trailing abbreviation, equals
+the name or UID-register name of exactly one entity of level
+`organisation`, `education` or `office`; for an office of type «communal»,
+the name without «Gemeinde», «Stadt», «Commune de», … equals the name of
+exactly one municipality of its canton); `institution` (the institution
+tree of simap.ch: an office of the central federal administration belongs to
+its department and, where the radar has one, to the office entity of its
+unit; an office of type «cantonal» under «Kanton» belongs to the canton
+unless the rule `name` matched it to another entity; an office under «Stadt
+/ Gemeinde» belongs to the municipality named by that institution).
+simap.ch publishes no UID of procurement offices; the matching is an
+assignment by the radar, not a statement of simap.ch.
+
+**AW-5 (providers).** A vendor is linked to a provider of the directory where
+its UID is the UID of the operating company named in the provider's sources
+in the pipeline's `config/stack.toml` or registered with the provider's LEI
+in the UID register (`uid`), else where its name without legal form equals
+the provider's name or the name of its operating company (`name`), or by
+an assignment in `config/simap.toml` (`curated`), and only where the
+provider has a file `providers/<id>.json`. Award notices are informative:
+they change no rating, no dependency and no count of the directory.
+
+**AW-6 (time of disclosure, reading and failure).** The terms (Ziff. 5)
+permit disclosure of simap data to third parties «ab 8:00 Uhr des
+Erscheinungstages»: a notice is published only when 08:00 Europe/Zurich of
+its `date` lies before the build (`meta.json` `built`); the producer also
+stores only notices released at the time of reading. `fetched` is the UTC
+date of the read whose notices are published (`null` without a read).
+`status` is `ok`, or `not_assessed` where there is no read or the read is
+more than 45 days older than the snapshot (`meta.json` `data_generated`):
+then no notice is published (pipeline failure rule R2) and only `meta.json`
+`awards` states it. `stale` is `true` where the read is more than 2 days
+older than the snapshot, i.e. the snapshot's own read failed and the stored
+read is used (rule R1); a consumer shall then show `fetched`.
+
+**AW-7 (organisation-level data only).** Only the members of AW-1 are
+published. Names, e-mail addresses and telephone numbers of contact persons,
+vendor contacts, prices, justifications and other free texts of the notices
+are neither stored nor published. A vendor whose published name contains no
+legal form or designation of an organisation (e.g. AG, SA, GmbH, Sàrl,
+Genossenschaft, Stiftung, Verein, Kanton, Gemeinde, Universität; pipeline
+`src/tlsmap/simap.py`, `ORG_WORDS`) may be a natural person (sole
+proprietorship): its `name` and `uid` are `null` and `withheld` is `true`.
+
+Conformity: `tests/test_simap.py` (records, matching, the 08:00 rule,
+withholding, failure states, provider links); the JSON Schema
+`awards.schema.json`; journeys AW1 and AW2 of the public repository.
+
 ## Classification of published fields
 
 Basis: `docs/adr/ADR-005.md` (R1 to R3) and `docs/adr/ADR-026.md`, section 4.
@@ -2025,8 +2170,13 @@ emitted (they are identifiers, not text).
 | `country_origin` of `providers.json` `groups` (since 2.9.0) | `gleif`, `null` | section «Origin of country values», OC-1 |
 | `ca_group.complements[].level` of `providers.json` rows and `providers/<id>.json` (since 2.11.0) | `owner` (the legal entity of the CA owner), `direct` (direct parent), `intermediate` (a parent between direct and the top of the chain), `top_of_register_chain` (the last company of a register chain, with the register's statement on its controller), `group` (a parent, directly or indirectly; level not stated by the source) | entry `providers.json`, `ca_group` |
 | `ca_group.complements[].source_type` (since 2.11.0) | `commercial_register_psc` (UK Companies House register of persons with significant control), `sec_filing` (US SEC EDGAR filing), `company_publication` (the company's own publication), `ca_cps` (the CA's certificate policy or practice statement), `enactment` (a legal enactment), `secondary` (secondary source; never sole substantiation) | entry `providers.json`, `ca_group` |
-| `fallbacks[].source` (`meta.json`, since 2.26.0) | `ccadb`, `ct_discovery`, `ct_history`, `exchange`, `gleif`, `mutations`, `registrar_lookups`, `registrar_store`, `registrars`, `rvov`, `start_pages`, `swiyu`, `tsl`, `uid_lookups`, `uid_search`, `uiddetails` | section «Fallbacks», FB-1 |
+| `fallbacks[].source` (`meta.json`, since 2.26.0; `simap` and `staatskalender` since 2.27.0) | `ccadb`, `ct_discovery`, `ct_history`, `exchange`, `gleif`, `mutations`, `registrar_lookups`, `registrar_store`, `registrars`, `rvov`, `simap`, `staatskalender`, `start_pages`, `swiyu`, `tsl`, `uid_lookups`, `uid_search`, `uiddetails` | section «Fallbacks», FB-1 |
 | `fallbacks[].outcome` (`meta.json`, since 2.26.0) | `stale`, `not_assessed` | section «Fallbacks», FB-1 |
+| `type` of `awards[]` of `awards/<level>-<id>.json` and `provider_awards/<id>.json` (since 2.27.0) | `award`, `direct_award` | AW-1 |
+| `process` of `awards[]` (since 2.27.0) | `open`, `selective`, `invitation`, `direct`, `null` | AW-1; OpenAPI of simap.ch, schema `PubProcessType` |
+| `authority.entities[].match` of `awards[]` (since 2.27.0) | `curated`, `name`, `institution` | AW-4 |
+| `vendors[].provider_match` of `awards[]` (since 2.27.0) | `curated`, `uid`, `name`, `null` | AW-5 |
+| `status` of award files and of `meta.json` `awards` (since 2.27.0) | `ok`, `not_assessed` | AW-6 |
 | `algorithm` of `manifest.json` (since 2.17.0) | `sha-256` | SHA-256 of FIPS 180-4; section «Provenance manifest», MF-1 |
 | evidence `chk[3]` (method) of `sov.registrar` (since 2.9.0) | `rdap-address`, `registrar-table`, `registrar-table-assessment`, `unrecorded` (country known); `rdap` (status `n/a`) | section «Origin of country values», OC-3 |
 
@@ -2360,8 +2510,8 @@ classes below. A date of class C or L shall not be read as an instant.
 | Class | Meaning | Fields |
 | --- | --- | --- |
 | I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0); since 2.21.0 (section «swiyu statement validity»): `infrastructure.json` register `fetched_at`, `non_compliance` and `protected_issuance` `issued_at`, `valid_from`, `expires_at` (`iat`, `nbf`, `exp`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to UTC) and `actors[].flagged_at` (RFC 3339 value of the registry converted to UTC, fractional seconds truncated); `swiyu_dids.json` and `swiyu/<id>.json` `fetched_at`; `swiyu/<id>.json` `statements[].issued_at`, `valid_from`, `expires_at`, `log.created`, `log.updated` (`versionTime` asserted by the DID controller, converted to UTC); since 2.22.0 `swiyu_list/<env>-<list>.json` `fetched_at`, `statements[].issued_at`, `valid_from`, `expires_at` (as in `swiyu/<id>.json`) and `entries[].flagged_at` (as `actors[].flagged_at`); strings inside `statements[].header` and `statements[].payload` are values as received and are not date fields (SX-2) |
-| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0); since 2.26.0 (section «Fallbacks»): `meta.json` `fallbacks[].data_as_of`, the `stale` members of FB-2 (`identity.stale`, `office.via.stale`, `parts[].office.via.stale`, `operator.stale`, `ca_group.stale`, register and `usage` `stale`, `uid/<digits>.json` `stale`, the values of evidence `stale`) |
-| C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0) |
+| U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0); since 2.26.0 (section «Fallbacks»): `meta.json` `fallbacks[].data_as_of`, the `stale` members of FB-2 (`identity.stale`, `office.via.stale`, `parts[].office.via.stale`, `operator.stale`, `ca_group.stale`, register and `usage` `stale`, `uid/<digits>.json` `stale`, the values of evidence `stale`); award files and `meta.json` `awards`: `fetched` (UTC date of the read of simap.ch, since 2.27.0) |
+| C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0); `awards/<level>-<id>.json` and `provider_awards/<id>.json`: `awards[].date` and `awards[].decided` (`publicationDate` and `awardDecisionDate` of simap.ch, dates in Europe/Zurich, the time zone of all time fields of its API; since 2.27.0) |
 | L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
 
 `uid/<digits>.json` `roles[].services[].since` has the class of the
@@ -2589,6 +2739,16 @@ identified within its file by `jti` (Trust Protocol 2.0, «JWT Format»);
 by the producer, and a consumer that addresses a row by `jti` shall treat a
 `jti` that occurs more than once as addressing the first such row.
 
+**ID-25 (simap.ch notice and project numbers; award file paths).** Fields:
+`awards[].ref` and `awards[].project` of `awards/<level>-<id>.json` and
+`provider_awards/<id>.json` (since 2.27.0): the `publicationNumber` (pattern
+`^[0-9]+-[0-9]+$`, project number, `-`, sequence of the publication) and
+`projectNumber` (pattern `^[0-9]+$`) of simap.ch, published as received;
+issued by simap.ch and stable as long as the notice exists there. Paths:
+`awards/` with the file stem of the entity key (ID-10) and `.json`;
+`provider_awards/` with the provider id (ID-12) and `.json`. The same notice
+can occur in several files (one per entity and per linked provider).
+
 **ID-14 (vLEI SAID).** Field: `identity.vlei.said` in `entities/*.json`.
 Published as received from GLEIF's vLEI index (https://vlei.gleif.org/api/v1);
 the specification that defines the form was not read (open item); no pattern
@@ -2663,7 +2823,7 @@ octets of a file (MF-2, MF-4); computed by the producer, not received.
 digest identifies content, not a file; it changes with every change of the
 file's octets, and files of equal content have equal digests.
 
-Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13 and ID-20 to ID-23 wherever the
+Conformity: the JSON Schemas carry the patterns of ID-2 to ID-13, ID-20 to ID-23 and ID-25 wherever the
 field occurs; `tools/check_repo.py` (`check_schemas`) validates the output;
 `tests/test_identifiers.py` checks ID-2 normalisation and marking, ID-10 and
 ID-11 on the output and `file_stem`.
@@ -2805,3 +2965,4 @@ designates the schemas of one version only. Conformity: `tools/check_repo.py`
 | 2026-12-21 | `entities` (`parts[].office.via`, `office.via` of level `office`); «Closed enumerations» | Office named by its website domain in the Staatskalender der Schweizerischen Eidgenossenschaft (decision of Daniel Saeuberli, 14.12.2026, pipeline issue #314): new form of `via` `{"source": "staatskalender", "url", "checked", "stale"}` with attribution; department domains can include office website domains supplied only by the Staatskalender. Annex 1 RVOV stays the source of the office names. Concurrent contract changes on other branches may take the same number; renumber at merge | normative (addition) | 2.24.0 |
 | 2026-12-21 | «Files» (`evidence`, `entities` `mail.detail[].mx[]`, `meta.json` `batches.*.probe`); «Post-quantum information» (new, PQ-1 to PQ-7); «Missing and unknown values» MV-2; «Closed enumerations» | Post-quantum measurements of pipeline `docs/PQC_SPECS.md`, proposals (1) to (5), published as information without effect on any value (decisions of Daniel Saeuberli of 14.12.2026 and 21.12.2026; issues #207 to #215): evidence host member `pqc` (acceptance of four hybrid and post-quantum groups per address, HelloRetryRequest, large ClientHello, HPKE identifiers of the Encrypted Client Hello configurations including `kdf_id` and `aead_id`, certificate cryptography inventory by OID); mail server member `pq`; batch member `pqc_caps`. Text of `docs/PQC_SPECS.md` section 9 (DC-1 to DC-5, DC-7) with these differences: each value object carries `alert` and `reason` (why a value is `untested`, among them `not_scheduled` for the quarterly test of three groups, OP-PQC-07); `large_hello` carries `tries`; `ech_kem` entries carry `suites` (OP-PQC-10); `quic` and `h3` (DC-6, HTTP/3, issue #217) are not added. Every snapshot before the first measured with this version has `pqc` and `pq` `null`. A consumer that accepts only the members up to 2.24.0 ignores them (unknown members are ignored, pipeline docs/adr/ADR-024.md). Written as 2.23.0 and renumbered at the merge after 2.24.0 | normative (addition) | 2.25.0 |
 | 2026-12-21 | «Files» (`meta.json` `fallbacks`); «Fallbacks» (new, FB-1 to FB-4); `entities` (`identity.stale`, `office.via.stale`, `parts[].office.via.stale`); `providers.json`, `providers/<id>.json` (`operator.stale`, `ca_group.stale`); `infrastructure.json` (register `stale`, `usage.stale`); `uid/<digits>.json` (`stale`); `cthistory/<level>-<id>.json` (`queries[].stale`); `evidence` (host `stale`); «Closed enumerations»; «Numbers» NUM-3; «Dates and times» DT-2; JSON Schemas | Failure fallbacks disclosed and marked (decision of Daniel Saeuberli on pipeline issue #163, 14.12.2026, rules R1 to R4; pipeline docs/EXTERNAL_SERVICES.md section 9, DF-01 to DF-05, DF-08, DF-10, DF-12 to DF-16): `meta.json` lists every fallback of the snapshot with source, outcome, number of items and date of the data (the producer disclosed fallbacks in its private run record only, and that record was written after the public data); values taken from stored data after a failed request carry the date of those data; a value already taken from stored data in the preceding snapshot is not used again (the producer reused stored lists, registrar entries and Certificate Transparency results of any age). Values of the snapshot of 14.12.2026 unchanged; every new member `null`, `false` or absent there except `meta.json` `fallbacks` (two Certificate Transparency queries from the last snapshot). FB-3 states exception PX-11 (decision of Daniel Saeuberli, 22.12.2026: without a CCADB index the CA attribution continues from the curated registry). Written as 2.23.0 and renumbered at the merge after 2.24.0 and 2.25.0 | normative (addition) | 2.26.0 |
+| 2026-12-21 | «Files» (`awards/<level>-<id>.json` and `provider_awards/<id>.json` new; `entities` member `awards`; `providers/<id>.json` member `awards`; `meta.json` member `awards`); «Award notices of simap.ch» (new, AW-1 to AW-7); «Closed enumerations»; «Dates and times» DT-2; «Identifiers» ID-25 (new) | Award notices of simap.ch (decision of Daniel Saeuberli, 14.12.2026, option B; pipeline issue #316): per entity the award notices of its procurement offices with an ICT main CPV code, per provider of the directory the notices naming it as winning vendor; organisation-level members only (awarding authority, winning vendor with UID, CPV code, dates, notice reference); notice of the API terms Ziff. 5 to be shown with every display; disclosure from 08:00 of the publication day; coverage limited to notices published under BöB Art. 48; no effect on ratings. A consumer that accepts only the members up to 2.26.0 ignores the new members (unknown members are ignored, pipeline docs/adr/ADR-024.md). «Closed enumerations»: `fallbacks[].source` gains `simap` and `staatskalender`, whose fallbacks the producer recorded but did not publish (sources added by 2.24.0 and by this version after the list of 2.26.0 was fixed). Written as 2.23.0 and renumbered at the merge after 2.24.0 to 2.26.0 | normative (addition) | 2.27.0 |

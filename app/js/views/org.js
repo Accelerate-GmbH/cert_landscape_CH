@@ -7,6 +7,7 @@ import * as trend from "./trend.js";
 import * as pqc from "./pqc.js";
 import * as evid from "./evidence.js";
 import * as exp from "../export.js";
+import * as aw from "./awards.js";
 
 const ORDER = ["apps", "dpi", "ext", "trust", "cloud", "net"];
 const share = (k) => {
@@ -371,6 +372,8 @@ export async function render(el, params, role) {
         · <button class="link" data-export="svg" title="${esc(t("blk_export_title"))}">${esc(t("blk_export"))}</button> · <button class="link" data-export="png" title="${esc(t("blk_export_title"))}">${esc(t("blk_export_png"))}</button></p>`;
   };
 
+  // award notices of simap.ch (docs/DATA_CONTRACT.md 2.27.0, AW-1 to AW-7)
+  const awardsHtml = await aw.entitySection(d.awards, meta, uidSet, d.key);
   el.innerHTML = head + verdict + trend.render(hist, cfg) +
     `<section><h2>${esc(t("blocks_h"))}</h2><p class="sub">${esc(t("blocks_sub"))}</p><div class="model compact">${layers}</div></section>
      <section id="blkdetail" class="blkdetail" hidden></section>
@@ -380,7 +383,8 @@ export async function render(el, params, role) {
      ${mailTbl}${partsTbl}
      <section id="hostsec"><h2>${esc(t("weakest"))}</h2><p id="hostnote" class="small" hidden></p>${hostList}</section>
      ${d.ct_history ? `<section id="ctsec"><h2>${esc(t("ct_hist_title"))}</h2><p class="sub">${esc(t("ct_hist_sub"))}</p>
-       <p><button class="link" id="ctload" aria-expanded="false">${esc(t("ct_hist_load"))}</button> · ${evid.ctAttr()}</p><div id="ctbody"></div></section>` : ""}`;
+       <p><button class="link" id="ctload" aria-expanded="false">${esc(t("ct_hist_load"))}</button> · ${evid.ctAttr()}</p><div id="ctbody"></div></section>` : ""}
+     ${awardsHtml}`;
 
   evid.wire(el, d.key, kos, counted);
   // hostname history (cthistory/<level>-<id>.json, data contract 2.13.0): loaded on request
@@ -422,7 +426,7 @@ export async function render(el, params, role) {
     reveal(await showFailing(ids));
   }));
   // sections of this page reached from a cell or a step (mail values per domain)
-  const SECTIONS = ["mailsrc", "depsec", "hostsec", "ctsec"];
+  const SECTIONS = ["mailsrc", "depsec", "hostsec", "ctsec", "awardsec"];
   el.querySelectorAll("[data-jump]").forEach((a) => a.addEventListener("click", (ev) => {
     ev.preventDefault();
     const sec = el.querySelector("#" + a.dataset.jump);
