@@ -4,8 +4,8 @@
 |---|---|
 | Title | Glossary |
 | Project | Trust & Sovereignty Posture Radar |
-| Version | 1.6.0 |
-| Date | 17.12.2026 |
+| Version | 1.7.0 |
+| Date | 22.12.2026 |
 | Owner | Daniel Saeuberli |
 | Status | Issued (version 1.0 of ADR-023 section 9, V1). Terms decided by ADR-009 and ADR-023 are binding. Entries marked «source to be verified» and the terms of section 6 («Open terms») are not resolved. Owner review of this version: pending. |
 | Decision references | ADR-009 (D-TERM, terms T1 to T8), ADR-023 (D-TERM-2, resolution of the open items of ADR-009); conventions: ADR-022 (D-NORM-2), ADR-017 (D-LANG) |
@@ -471,6 +471,94 @@
 | Deprecated synonyms | «Hebel». |
 | Machine-readable names kept | None. |
 | Notes | The levers per building block are drafts (`approved = false`) under review in #63. |
+
+#### sovereign democratic control
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (#411, decision 14: specification `docs/DEMOCRATIC_CONTROL.md` approved with its decisions); proposed 21.12.2026 (`docs/DEMOCRATIC_CONTROL.md` section 1.3). |
+| Definition | Property of a building block of an organisation: every operator and network that serves it is under governance control, and its technical operation is under technical control. |
+| Source | Project definition (decision of 14.12.2026, #123, recorded in #411; `docs/DEMOCRATIC_CONTROL.md` sections 1.3 and 5). |
+| Deprecated synonyms | «souverän» as a label of an operator or a block; «demokratisch kontrolliert» for an operator without the technical dimension. |
+| Machine-readable names kept | Member `democratic_control` of `providers.json`, `providers/<id>.json` and `entities/<level>-<id>.json` (docs/DATA_CONTRACT.md 2.25.0, DC-1, DC-2); result values `both`, `governance_only`, `technical_only`, `neither`, `mixed`, `not_established`. |
+| Notes | Information only: it enters no check, weight, value, traffic light or benchmark until review #45 decides otherwise (decision 13 of 22.12.2026). A block can have Swiss control without sovereign democratic control (a private Swiss host) and the reverse. A missing value is «not established», never «no». |
+
+#### Swiss public body
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (#411, decision 14: specification `docs/DEMOCRATIC_CONTROL.md` approved with its decisions); proposed 21.12.2026 (`docs/DEMOCRATIC_CONTROL.md` section 1.3). |
+| Definition | The Confederation, a canton, a district, a political municipality, an inter-municipal association of political municipalities, or a public-law institution or corporation established by an enactment of one of them. |
+| Source | Project definition (`docs/DEMOCRATIC_CONTROL.md` section 3.1; decision 4 of 22.12.2026). UID legal forms 0220 to 0224 and 0230 to 0234 (eCH-0097 5.2.0, section 2.7); legal form 0117 with the legal basis named in the commercial register entry (HRegV Art. 107 Bst. d). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | Value `public_body` of `democratic_control.g`. |
+| Notes | Recognised churches and parishes, Bürgergemeinden and Korporationen are outside this term until decided (decision 4 of 22.12.2026). Liechtenstein public bodies are foreign public bodies (decision 5). The legal form 0117 alone does not establish which body controls an entity. |
+
+#### governance control
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (#411, decision 14: specification `docs/DEMOCRATIC_CONTROL.md` approved with its decisions); proposed 21.12.2026 (`docs/DEMOCRATIC_CONTROL.md` section 1.3). |
+| Definition | Property of an operator: it is a Swiss public body, or one or more Swiss public bodies control it directly or indirectly by more than 50 % of the voting rights, by the right to appoint or remove the majority of its board, or by dominant influence under an enactment, its statutes or a comparable instrument, substantiated by a sourced entry. |
+| Source | Project definition (`docs/DEMOCRATIC_CONTROL.md` sections 3.2 and 3.3, criteria G-1 to G-4, decision table DT-G); OR Art. 963 Abs. 2 as the reference for the notion of control (decision 1 of 22.12.2026). |
+| Deprecated synonyms | «public» or «staatlich» for an operator with a public minority stake. |
+| Machine-readable names kept | Values `public_body`, `public_majority`, `public_collective` of `democratic_control.g`. |
+| Notes | Several Swiss public bodies that hold more than 50 % together establish governance control, labelled «collective majority» (decision 2). An owner strategy alone does not suffice (decision 3). Exactly 50 % is no majority. Governance control states who can control the operator by law, statutes or votes; it does not state that the controlling body steers its operations. |
+
+#### technical control
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (#411, decision 14: specification `docs/DEMOCRATIC_CONTROL.md` approved with its decisions); proposed 21.12.2026 (`docs/DEMOCRATIC_CONTROL.md` section 1.3). |
+| Definition | Property of the operation of a building block of an organisation: the organisation itself or a body under governance control operates the serving system, or holds the levers of the block, substantiated by measured evidence or a sourced statement. |
+| Source | Project definition (`docs/DEMOCRATIC_CONTROL.md` sections 4.1 to 4.3, criteria T-1 and T-2, decision table DT-T). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | `democratic_control.*.ops[].t` with `operates`, `operates_network`, `levers_held`, `levers_partial`, `third_party`, `not_established`; `scope` `network`, `mx`. |
+| Notes | Measured network operation (`operates_network`) counts as technical evidence only for `net.dns`, `net.hosting` and the MX of `ext.mail`, with that scope stated on every result (decision 7 of 22.12.2026). It does not establish who administers the system or holds its keys. Every other building block needs a lever statement (decision 8: lever set specific to each block). |
+
+#### control chain
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (#411, decision 14: specification `docs/DEMOCRATIC_CONTROL.md` approved with its decisions); proposed 21.12.2026 (`docs/DEMOCRATIC_CONTROL.md` section 1.3). |
+| Definition | The ordered list of legal entities from an operator to the Swiss public body that controls it, each link with its basis and source. |
+| Source | Project definition (`docs/DEMOCRATIC_CONTROL.md` section 3.4). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | `democratic_control.chain[]` with `basis` `voting_majority`, `board_appointment`, `statute`, `enactment`, `consolidation`; `gap`. |
+| Notes | Control is transitive along links that are each control; stakes are not multiplied. A GLEIF consolidation is accepted as a link, and a missing intermediate link is shown as a gap (decision 9 of 22.12.2026). A chain whose link from the operator upwards is missing is not established. |
+
+#### public stake
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (#411, decision 14: specification `docs/DEMOCRATIC_CONTROL.md` approved with its decisions); proposed 21.12.2026 (`docs/DEMOCRATIC_CONTROL.md` section 1.3). |
+| Definition | The share of voting rights in an operator held by Swiss public bodies and by entities under their governance control. |
+| Source | Project definition (`docs/DEMOCRATIC_CONTROL.md` section 3.5). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | `democratic_control.stake` (`value`, `statement`); value `public_minority` of `democratic_control.g`. |
+| Notes | Shares of foreign public bodies, international organisations and private holders are not added. A stake of 50 % or less is shown as information (public minority stake), not as governance control. |
+
+#### foreign public body
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (#411, decision 14: specification `docs/DEMOCRATIC_CONTROL.md` approved with its decisions); proposed 21.12.2026 (`docs/DEMOCRATIC_CONTROL.md` section 1.3). |
+| Definition | A state other than Switzerland, its subdivisions and their public-law entities, and an international organisation. |
+| Source | Project definition (`docs/DEMOCRATIC_CONTROL.md` section 3.6; decision 5 of 22.12.2026). UID legal forms 0327, 0328, 0329 (eCH-0097 5.2.0, section 2.7). |
+| Deprecated synonyms | «öffentliche Hand» without naming the state. |
+| Machine-readable names kept | Value `foreign_public` of `democratic_control.g`; body level `foreign`. |
+| Notes | Control by a foreign public body does not establish Swiss democratic control. Liechtenstein is foreign under this term, consistent with «local». |
+
+#### lever statement
+
+| | |
+|---|---|
+| Status | **Approved** by Daniel Saeuberli 22.12.2026 (#411, decision 14: specification `docs/DEMOCRATIC_CONTROL.md` approved with its decisions); proposed 21.12.2026 (`docs/DEMOCRATIC_CONTROL.md` section 1.3). |
+| Definition | A sourced statement, per organisation, building block and lever, of who holds the lever. |
+| Source | Project definition (`docs/DEMOCRATIC_CONTROL.md` section 4.2, REQ-F-091). |
+| Deprecated synonyms | None. |
+| Machine-readable names kept | `[[lever]]` of `config/democratic_control.toml`; `democratic_control.*.ops[].levers[]` with `lever` `keys`, `admin`, `location`, `exit` and `holder` `organisation`, `operator`, `third_party`. |
+| Notes | Published only with sources, a check date and approval. No lever statement is approved on 22.12.2026. |
 
 ### 3.5 Identity, verification and assessment
 
@@ -1156,3 +1244,4 @@ The following deviations of existing artefacts from the decided terms were found
 | 1.4.1 | 14.12.2026 | Entry «publication gate»: definition and notes follow the amendment of ADR-020 (section 10, data-only branch `published`, issue #170); the condition itself is unchanged. | clarification |
 | 1.5.0 | 15.12.2026 | Entry «deployment status»: status **unreachable** added and the definition of **ct_only** stated by the TCP connection; machine-readable names and notes (d) to (f) added (ADR-043; data contract 2.19.0). | normative (addition) |
 | 1.6.0 | 17.12.2026 | Terms «trust statement (swiyu)», «statement validity», «status list», «non-compliance trust list», «protected issuance trust list» and «DID log» added (section 3.7); sources RFC 7519, Trust Protocol 2.0, Swiss Profile VC 1.0, draft-ietf-oauth-status-list-20, did:webvh 1.0 and did:tdw 0.3 added (section 2); data contract 2.21.0, decision of Daniel Saeuberli, 17.12.2026. | normative (addition) |
+| 1.7.0 | 22.12.2026 | Terms «sovereign democratic control», «Swiss public body», «governance control», «technical control», «control chain», «public stake», «foreign public body» and «lever statement» added (section 3.4), from `docs/DEMOCRATIC_CONTROL.md` section 1.3 as approved with the decisions of Daniel Saeuberli of 22.12.2026 (issue #411; OP-DC-17); data contract 2.25.0. | normative (addition) |
