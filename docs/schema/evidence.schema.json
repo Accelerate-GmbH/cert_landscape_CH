@@ -652,6 +652,541 @@
               ]
             },
             "description": "Since 2.14.0 (issue #403): one entry per address the live probe connected to (TLS, port 443, SNI = host). R1."
+          },
+          "pqc": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "anyOf": [
+                      {
+                        "$ref": "common.schema.json#/$defs/dateTime"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "endpoints": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "ip": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "groups": {
+                          "type": "object",
+                          "properties": {
+                            "X25519MLKEM768": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "v": {
+                                      "enum": [
+                                        "accepted",
+                                        "no",
+                                        "no_or_failed",
+                                        "failed",
+                                        "not_applicable",
+                                        "untested"
+                                      ]
+                                    },
+                                    "fail": {
+                                      "$ref": "common.schema.json#/$defs/pqcFail"
+                                    },
+                                    "alert": {
+                                      "$ref": "common.schema.json#/$defs/pqcAlert"
+                                    },
+                                    "reason": {
+                                      "$ref": "common.schema.json#/$defs/pqcReason"
+                                    }
+                                  },
+                                  "required": [
+                                    "v",
+                                    "fail",
+                                    "alert",
+                                    "reason"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "SecP256r1MLKEM768": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "v": {
+                                      "enum": [
+                                        "accepted",
+                                        "no",
+                                        "failed",
+                                        "not_applicable",
+                                        "untested"
+                                      ]
+                                    },
+                                    "fail": {
+                                      "$ref": "common.schema.json#/$defs/pqcFail"
+                                    },
+                                    "alert": {
+                                      "$ref": "common.schema.json#/$defs/pqcAlert"
+                                    },
+                                    "reason": {
+                                      "$ref": "common.schema.json#/$defs/pqcReason"
+                                    }
+                                  },
+                                  "required": [
+                                    "v",
+                                    "fail",
+                                    "alert",
+                                    "reason"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "SecP384r1MLKEM1024": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "v": {
+                                      "enum": [
+                                        "accepted",
+                                        "no",
+                                        "failed",
+                                        "not_applicable",
+                                        "untested"
+                                      ]
+                                    },
+                                    "fail": {
+                                      "$ref": "common.schema.json#/$defs/pqcFail"
+                                    },
+                                    "alert": {
+                                      "$ref": "common.schema.json#/$defs/pqcAlert"
+                                    },
+                                    "reason": {
+                                      "$ref": "common.schema.json#/$defs/pqcReason"
+                                    }
+                                  },
+                                  "required": [
+                                    "v",
+                                    "fail",
+                                    "alert",
+                                    "reason"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "MLKEM768": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "v": {
+                                      "enum": [
+                                        "accepted",
+                                        "no",
+                                        "failed",
+                                        "not_applicable",
+                                        "untested"
+                                      ]
+                                    },
+                                    "fail": {
+                                      "$ref": "common.schema.json#/$defs/pqcFail"
+                                    },
+                                    "alert": {
+                                      "$ref": "common.schema.json#/$defs/pqcAlert"
+                                    },
+                                    "reason": {
+                                      "$ref": "common.schema.json#/$defs/pqcReason"
+                                    }
+                                  },
+                                  "required": [
+                                    "v",
+                                    "fail",
+                                    "alert",
+                                    "reason"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "X25519MLKEM768",
+                            "SecP256r1MLKEM768",
+                            "SecP384r1MLKEM1024",
+                            "MLKEM768"
+                          ],
+                          "additionalProperties": false,
+                          "description": "PQ-2: acceptance of each group offered alone; X25519MLKEM768 derived from the acceptance test of sec.pqc. A member is null only where its value object is malformed in the producer's input. R1."
+                        },
+                        "hrr": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "v": {
+                                  "enum": [
+                                    "hrr_pq",
+                                    "no_hrr",
+                                    "failed",
+                                    "not_applicable",
+                                    "untested"
+                                  ]
+                                },
+                                "fail": {
+                                  "$ref": "common.schema.json#/$defs/pqcFail"
+                                },
+                                "alert": {
+                                  "$ref": "common.schema.json#/$defs/pqcAlert"
+                                },
+                                "reason": {
+                                  "$ref": "common.schema.json#/$defs/pqcReason"
+                                }
+                              },
+                              "required": [
+                                "v",
+                                "fail",
+                                "alert",
+                                "reason"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "large_hello": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "v": {
+                                  "enum": [
+                                    "tolerated",
+                                    "intolerant",
+                                    "rejected",
+                                    "undetermined",
+                                    "not_applicable",
+                                    "untested"
+                                  ]
+                                },
+                                "fail": {
+                                  "$ref": "common.schema.json#/$defs/pqcFail"
+                                },
+                                "alert": {
+                                  "$ref": "common.schema.json#/$defs/pqcAlert"
+                                },
+                                "reason": {
+                                  "$ref": "common.schema.json#/$defs/pqcReason"
+                                },
+                                "tries": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "hello": {
+                                        "enum": [
+                                          "large",
+                                          "small"
+                                        ]
+                                      },
+                                      "fail": {
+                                        "$ref": "common.schema.json#/$defs/pqcFail"
+                                      }
+                                    },
+                                    "required": [
+                                      "hello",
+                                      "fail"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "v",
+                                "fail",
+                                "alert",
+                                "reason",
+                                "tries"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ip",
+                        "groups",
+                        "hrr",
+                        "large_hello"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "ech_kem": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "version": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^0x[0-9a-f]{4}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "kem_id": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^0x[0-9a-f]{4}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "class": {
+                              "enum": [
+                                "traditional",
+                                "pq",
+                                "pq_t_hybrid",
+                                "pre_standard_hybrid",
+                                "reserved",
+                                "unregistered",
+                                "unsupported_version",
+                                "invalid"
+                              ]
+                            },
+                            "suites": {
+                              "anyOf": [
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kdf_id": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "pattern": "^0x[0-9a-f]{4}$"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "aead_id": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "pattern": "^0x[0-9a-f]{4}$"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "kdf_id",
+                                      "aead_id"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "version",
+                            "kem_id",
+                            "class",
+                            "suites"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "crypto": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "sha": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "src": {
+                          "enum": [
+                            "probe_chain",
+                            "ct"
+                          ]
+                        },
+                        "pos": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "spki_oid": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[0-2](\\.(0|[1-9][0-9]{0,9})){1,30}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "spki": {
+                          "enum": [
+                            "rsa",
+                            "rsassa_pss",
+                            "ec",
+                            "eddsa",
+                            "ml_dsa",
+                            "slh_dsa",
+                            "composite_ml_dsa",
+                            "other"
+                          ]
+                        },
+                        "key_bits": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "curve_oid": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[0-2](\\.(0|[1-9][0-9]{0,9})){1,30}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sig_oid": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[0-2](\\.(0|[1-9][0-9]{0,9})){1,30}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sig": {
+                          "enum": [
+                            "rsassa_pss",
+                            "rsa_pkcs1",
+                            "ecdsa",
+                            "eddsa",
+                            "ml_dsa",
+                            "slh_dsa",
+                            "composite_ml_dsa",
+                            "other"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "sha",
+                        "src",
+                        "pos",
+                        "spki_oid",
+                        "spki",
+                        "key_bits",
+                        "curve_oid",
+                        "sig_oid",
+                        "sig"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "crypto_ct_missing": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "at",
+                  "endpoints",
+                  "ech_kem",
+                  "crypto",
+                  "crypto_ct_missing"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since 2.25.0 (docs/DATA_CONTRACT.md «Post-quantum information», PQ-2): post-quantum information of the host, not rated; null where the snapshot did not record it. R1."
           }
         },
         "required": [
@@ -663,7 +1198,8 @@
           "discovered",
           "first_seen",
           "deployment",
-          "observations"
+          "observations",
+          "pqc"
         ],
         "additionalProperties": false
       }

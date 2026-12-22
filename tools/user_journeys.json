@@ -2755,6 +2755,271 @@
     }
    ],
    "persona": "kritisch"
+  },
+  {
+   "id": "PQ0",
+   "stories": [
+    "US-049"
+   ],
+   "refs": [
+    "data contract 2.25.0, «Post-quantum information» PQ-1 to PQ-7",
+    "private docs/PQC_SPECS.md (approved 21.12.2026)",
+    "private REQ-F-057, REQ-F-059"
+   ],
+   "story": "In the evidence of a host I want to see the post-quantum section labelled as information that is not rated, also where the snapshot holds no such values.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "fill": [
+      "#hostq",
+      "abawerk.horgen.ch"
+     ]
+    },
+    {
+     "click": "#hostrows [data-ev='abawerk.horgen.ch']"
+    },
+    {
+     "expect": "tr.evrow [data-pqc-head]"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-head]",
+     "match": "Post-Quanten-Schlüsselaustausch[\\s\\S]*\\(Information, nicht bewertet\\)"
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "PQ1",
+   "stories": [
+    "US-049"
+   ],
+   "refs": [
+    "data contract 2.25.0, «Post-quantum information» PQ-1 to PQ-7",
+    "private docs/PQC_SPECS.md (approved 21.12.2026)",
+    "private REQ-F-062, REQ-F-063 (proposal 1, issue #207)"
+   ],
+   "target": true,
+   "proposal": "Values from the first snapshot measured with data contract 2.25.0 (live probe of the pipeline after 21.12.2026); until then the local harness site carries a test fixture.",
+   "story": "In the mail sources of my canton I want to see whether a mail server accepts and prefers the post-quantum key exchange after STARTTLS, marked as information that is not rated.",
+   "steps": [
+    {
+     "go": "#/org/canton%3A1"
+    },
+    {
+     "scroll": "#mailsrc"
+    },
+    {
+     "expect": "[data-mail-pq]"
+    },
+    {
+     "outcome": "[data-mail-pq='smtazh01.abxsec.com']",
+     "match": "Post-Quanten-Schlüsselaustausch \\(smtazh01\\.abxsec\\.com\\), Information, nicht bewertet[\\s\\S]*bevorzugt[\\s\\S]*IANA-Wert 4588, RFC 10024[\\s\\S]*Port 25"
+    }
+   ],
+   "persona": "kanton"
+  },
+  {
+   "id": "PQ2",
+   "stories": [
+    "US-049"
+   ],
+   "refs": [
+    "data contract 2.25.0, «Post-quantum information» PQ-1 to PQ-7",
+    "private docs/PQC_SPECS.md (approved 21.12.2026)",
+    "private REQ-F-064 to REQ-F-066 (proposal 2, issue #209)"
+   ],
+   "target": true,
+   "proposal": "Values from the first snapshot measured with data contract 2.25.0 (live probe of the pipeline after 21.12.2026); until then the local harness site carries a test fixture.",
+   "story": "In the evidence of a host I want to see which hybrid and post-quantum groups each address accepts, with the registry entry of each group and MLKEM768 marked as an Internet-Draft.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "fill": [
+      "#hostq",
+      "horgen.ch"
+     ]
+    },
+    {
+     "click": "#hostrows [data-ev='horgen.ch']"
+    },
+    {
+     "expect": "tr.evrow [data-pqc-groups]"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-info]",
+     "match": "keinen Wert, keine Ampel und keinen Vergleichswert"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-ep] [data-pqc-group='MLKEM768']",
+     "match": "^akzeptiert"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-ep] [data-pqc-group='SecP384r1MLKEM1024']",
+     "match": "nicht unterstützt[\\s\\S]*TLS-Alarm \\(handshake failure\\)"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-labels]",
+     "match": "MLKEM768: IANA-Wert 513, Recommended: N; Internet-Draft draft-ietf-tls-mlkem-11, kein RFC"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-draft]",
+     "match": "Internet-Draft"
+    }
+   ],
+   "persona": "gemeinde"
+  },
+  {
+   "id": "PQ3",
+   "stories": [
+    "US-049"
+   ],
+   "refs": [
+    "data contract 2.25.0, «Post-quantum information» PQ-1 to PQ-7",
+    "private docs/PQC_SPECS.md (approved 21.12.2026)",
+    "private REQ-F-067, REQ-F-068 (proposal 3, issue #211)"
+   ],
+   "target": true,
+   "proposal": "Values from the first snapshot measured with data contract 2.25.0 (live probe of the pipeline after 21.12.2026); until then the local harness site carries a test fixture.",
+   "story": "I want to see which HPKE key encapsulation mechanism the Encrypted Client Hello configurations of a host in DNS use, with the registry entry and its class.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "fill": [
+      "#hostq",
+      "horgen.ch"
+     ]
+    },
+    {
+     "click": "#hostrows [data-ev='horgen.ch']"
+    },
+    {
+     "expect": "tr.evrow [data-pqc-ech]"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-kem='pq_t_hybrid']",
+     "match": "0x647a X-Wing \\(Internet-Draft draft-connolly-cfrg-xwing-kem-06\\)[\\s\\S]*hybride \\(post-quantique et classique\\)"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-kem='traditional']",
+     "match": "DHKEM\\(X25519, HKDF-SHA256\\) \\(RFC 9180\\)[\\s\\S]*ChaCha20Poly1305"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc] h4 a[href^='https://support.mozilla.org/']",
+     "match": "Encrypted Client Hello"
+    }
+   ],
+   "persona": "fach"
+  },
+  {
+   "id": "PQ4",
+   "stories": [
+    "US-049",
+    "US-048"
+   ],
+   "refs": [
+    "data contract 2.25.0, «Post-quantum information» PQ-1 to PQ-7",
+    "private docs/PQC_SPECS.md (approved 21.12.2026)",
+    "private REQ-F-069 to REQ-F-071 (proposal 4, issue #213)"
+   ],
+   "target": true,
+   "proposal": "Values from the first snapshot measured with data contract 2.25.0 (live probe of the pipeline after 21.12.2026); until then the local harness site carries a test fixture.",
+   "story": "I want to see the public key and signature algorithms of the certificates a host serves, by object identifier, as information that is not rated.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "fill": [
+      "#hostq",
+      "horgen.ch"
+     ]
+    },
+    {
+     "click": "#hostrows [data-ev='horgen.ch']"
+    },
+    {
+     "expect": "tr.evrow [data-pqc-crypto]"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-cert='ec']",
+     "match": "ausgeliefert, Zertifikat des Hosts[\\s\\S]*id-ecPublicKey 1\\.2\\.840\\.10045\\.2\\.1[\\s\\S]*P-256[\\s\\S]*ecdsa-with-SHA384"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-cert='rsa']",
+     "match": "Kette Position 1[\\s\\S]*rsaEncryption[\\s\\S]*2048 Bit"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-crypto]",
+     "match": "Information, keine Prüfung"
+    }
+   ],
+   "persona": "pki"
+  },
+  {
+   "id": "PQ5",
+   "stories": [
+    "US-049"
+   ],
+   "refs": [
+    "data contract 2.25.0, «Post-quantum information» PQ-1 to PQ-7",
+    "private docs/PQC_SPECS.md (approved 21.12.2026)",
+    "private REQ-F-072 to REQ-F-074 (proposal 5, issue #215)"
+   ],
+   "target": true,
+   "proposal": "Values from the first snapshot measured with data contract 2.25.0 (live probe of the pipeline after 21.12.2026); until then the local harness site carries a test fixture.",
+   "story": "I want to see whether an address requests the post-quantum key share by HelloRetryRequest and whether it processes a large ClientHello, with the note that the measurement does not determine the cause of a failure.",
+   "steps": [
+    {
+     "go": "#/org/municipality%3A295"
+    },
+    {
+     "fill": [
+      "#hostq",
+      "horgen.ch"
+     ]
+    },
+    {
+     "click": "#hostrows [data-ev='horgen.ch']"
+    },
+    {
+     "expect": "tr.evrow [data-pqc-hrr]"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-hrr]",
+     "match": "^HelloRetryRequest für X25519MLKEM768"
+    },
+    {
+     "fill": [
+      "#hostq",
+      "abaweb.horgen.ch"
+     ]
+    },
+    {
+     "click": "#hostrows [data-ev='abaweb.horgen.ch']"
+    },
+    {
+     "expect": "tr.evrow [data-pqc-lh]"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-lh] [data-pqv='intolerant']",
+     "match": "^nicht verarbeitet$"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-lh]",
+     "match": "Versuche: gross Verbindung ohne Alarm geschlossen; gross Verbindung ohne Alarm geschlossen; klein abgeschlossen"
+    },
+    {
+     "outcome": "tr.evrow [data-pqc-cause]",
+     "match": "bestimmt die Messung nicht"
+    }
+   ],
+   "persona": "kritisch"
   }
  ]
 }

@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.24.0)
+# Public data for the web app (schema 2, version 2.25.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -90,7 +90,9 @@ results, CSV and Excel exports stay in the pipeline repository.
   probing was not requested); that former check compared issuer names, not
   pinned keys. `ran` and `canary` are both `null` where `run.json` records no
   probe status for the batch (merges before 2.6.0) or the batch records
-  neither member. The text of the guard
+  neither member. Since 2.25.0 `probe` also carries `pqc_caps`, the
+  capabilities of the post-quantum information tests of the batch (section
+  «Post-quantum information», PQ-4), `null` where not recorded. The text of the guard
   (`probe_note`), which can name the issuer of an intercepting proxy, is not
   published. Commit, workflow run and lockfile digest of `provenance` are not
   published. The toolchain is published under ADR-013 R-RT-2 (decision of
@@ -730,7 +732,7 @@ results, CSV and Excel exports stay in the pipeline repository.
 `evidence/<level>-<id>.json`
 : the evidence behind the values of one entity, loaded only when a host is
   opened: `{"schema": 2, "key", "hosts": {host: {"at", "ips", "cert",
-  "chk", "product", "discovered", "first_seen", "deployment", "observations"}}, "ct_truncated"}`, only for hosts listed in its entity file. `at` the time of the
+  "chk", "product", "discovered", "first_seen", "deployment", "observations", "pqc"}}, "ct_truncated"}`, only for hosts listed in its entity file. `at` the time of the
   first live measurement (UTC), `null` where no address of the host was
   measured live, `ips` `[[ip, asn, as_name, country], …]`,
   `cert` `{"src", "id", "iss", "org", "val", "exp", "nb", "key", "url", "sha256", "served", "logged", "log", "fetched"}` or `null`,
@@ -913,6 +915,8 @@ results, CSV and Excel exports stay in the pipeline repository.
   sorted by `domain`; `[]` when none. Rows come newest first, so a cut answer
   lacks the oldest certificates of the window (valid now or expired within the
   last 90 days); hosts named only in those can be missing.
+  `pqc` (since 2.25.0): post-quantum information of the host, not rated;
+  specified in section «Post-quantum information» (PQ-1 to PQ-7).
 
 `cthistory/<level>-<id>.json`
 : (since 2.13.0; decision of Daniel Saeuberli, 14.12.2026, «History should
@@ -1012,10 +1016,12 @@ results, CSV and Excel exports stay in the pipeline repository.
   check `{"check", "status", "value", "src"}`, `value` a string, `src` the DNS query the value
   was read from, `null` for `mail.starttls`; `mx` (since 2.7.0; ADR-036 D1,
   issue #372) the SMTP greetings of the domain's mail servers, `[{"host",
-  "method", "greeting", "withheld", "ip", "at", "port", "protocol"}]` (`port`
+  "method", "greeting", "withheld", "ip", "at", "port", "protocol", "pq"}]` (`port`
   25 and `protocol` `smtp-starttls` since 2.14.0, issue #403: the connection
   of the STARTTLS probe), `[]` where none was
-  recorded, specified in section «Product identification» (PI-1 to PI-4));
+  recorded, specified in section «Product identification» (PI-1 to PI-4);
+  `pq` (since 2.25.0) the post-quantum key exchange of the mail server, not
+  rated, section «Post-quantum information», PQ-3);
   `src` where the entity's values come from: `{"evidence"` (path of the
   evidence file of its hosts), `"checks"`, `"scores"`, `"aggregation"`,
   `"mail"}` (links to the sections of the rating rules that define the
@@ -1375,6 +1381,164 @@ revoked and expired identity trust statements, trust lists read and not
 read, index members, register without the list statement, daily reissue);
 the JSON Schemas `swiyu_list.schema.json` and `swiyu_dids.schema.json`.
 
+## Post-quantum information
+
+Since 2.25.0. Source: pipeline `docs/PQC_SPECS.md`, proposals (1) to (5)
+(issues #207 to #215), approved with the decisions of Daniel Saeuberli of
+21.12.2026; publication as information only by decision of 14.12.2026. The
+measurement of HTTP/3 (proposal (6), members `quic` and `h3` of
+`docs/PQC_SPECS.md` section 9, issue #217) is not part of this version.
+
+PQ-1 (status). The members of this section are information. No check status,
+value, weight, traffic light, knock-out or benchmark depends on them (pipeline
+REQ-F-057). A consumer that shows them MUST label them as information that is
+not rated. All members are R1 (section «Classification of published fields»)
+and carry no `x-origin`.
+
+PQ-2 (evidence `pqc`). Every host of `evidence/<level>-<id>.json` carries
+`pqc`: `null` where the snapshot did not record it (raw batches before format
+10 of the pipeline, every snapshot before the first one measured with this
+version), else `{"at", "endpoints", "ech_kem", "crypto", "crypto_ct_missing"}`.
+
+* `at`: the UTC instant of the first live measurement of an address of
+  `endpoints`, `null` where `endpoints` is `[]`.
+* `endpoints`: one object `{"ip", "groups", "hrr", "large_hello"}` per address
+  of the host measured live on port 443 (at most 6 per host, as `observations`),
+  in the order measured; `[]` where the host was not probed live (live probing
+  not requested or refused for the batch, no address, or the tests disabled
+  in the pipeline configuration).
+  * `groups` has exactly the members `X25519MLKEM768`, `SecP256r1MLKEM768`,
+    `SecP384r1MLKEM1024` and `MLKEM768`, each a value object (PQ-5). The value
+    of `X25519MLKEM768` is derived from the acceptance test of `sec.pqc` at the
+    address, without a further handshake: `accepted` (endpoint value of
+    `sec.pqc` `preferred` or `enabled`), `no` (the acceptance test ended with a
+    TLS alert `handshake_failure` or `insufficient_security`), `failed` (any
+    other failure class), `no_or_failed` (`sec.pqc` `no` with a failure class
+    not recorded), `not_applicable` (the base handshake did not complete or
+    negotiated TLS 1.2), `untested`. Each of the three other groups is offered
+    alone in one TLS 1.3 handshake: `accepted` (completed with the offered
+    group), `no` (alert `handshake_failure` or `insufficient_security`),
+    `failed` (any other failure class, or completion with another group,
+    class `local`), `not_applicable` (as above), `untested` (reason
+    `not_scheduled`: the batch was measured in a month in which the pipeline
+    does not test these groups, every third monthly snapshot; reason
+    `capability`: the measuring interpreter lacks the group).
+  * `hrr`: a value object, `null` where the test is disabled: one handshake
+    that lists X25519MLKEM768 and X25519 but sends a key share for X25519 only,
+    at an address whose `sec.pqc` value is `preferred` or `enabled`. `hrr_pq`:
+    completed with X25519MLKEM768, which requires a HelloRetryRequest of the
+    server (RFC 9846 section 4.2.1); `no_hrr`: completed with X25519;
+    `failed`: not completed (whether a HelloRetryRequest was sent is
+    unknown); `not_applicable`: `sec.pqc` value not `preferred` or `enabled`;
+    `untested`.
+  * `large_hello`: a value object with the member `tries`, `null` where the
+    test is disabled. `tolerated`: the base ClientHello of the measuring
+    interpreter already carried an X25519MLKEM768 key share (`meta.json`
+    `batches.*.probe.pqc_caps.base_hello`), the `sec.pqc` value is
+    `preferred` or `enabled`, or a handshake with a large ClientHello (key
+    shares for X25519MLKEM768 and X25519) completed; `intolerant`: two
+    attempts with a large ClientHello ended with failure class
+    `handshake_timeout`, `reset` or `eof`, and an attempt with a small
+    ClientHello (key share for X25519 only) to the same address completed, in
+    the same snapshot; `rejected`: at least one attempt with a large
+    ClientHello ended with a TLS alert (`alert` names the first) and an
+    attempt with a small ClientHello completed; `undetermined`: no attempt
+    with a small ClientHello completed, or the failure classes of the large
+    attempts fit neither `intolerant` nor `rejected`; `not_applicable`: no TCP
+    connection was established for the base handshake, or it failed with a
+    failure class other than `handshake_timeout`, `reset`, `eof` or `alert`;
+    `untested`. `tries` lists the attempts in order, `[{"hello", "fail"}]`
+    with `hello` `large` or `small` and `fail` the failure class or `null`
+    (completed), `[]` where no handshake was made; `fail` and `alert` of the
+    value object are those of the last large attempt that did not complete.
+* `ech_kem`: the HPKE identifiers of the Encrypted Client Hello
+  configurations of the host's HTTPS resource records (RFC 9848 section 3,
+  RFC 9849 section 4), from the DNS answer of the check `prv.ech` (no further
+  query): `null` where that query failed, `[]` without HTTPS record or without
+  `ech` parameter, else one object `{"version", "kem_id", "class", "suites"}`
+  per ECHConfig, in the order of the answer and of the list. `version` and
+  `kem_id` are four-digit lower-case hexadecimal strings (`0xfe0d`,
+  `0x0020`); for a version other than `0xfe0d` `kem_id` and `suites` are
+  `null` and `class` `unsupported_version`; a list whose lengths are
+  inconsistent gives one object with `version`, `kem_id` and `suites` `null`
+  and `class` `invalid`. `class` classifies `kem_id` by the IANA registry
+  «HPKE KEM Identifiers» (file of 10.11.2026): `traditional`
+  (0x0010 to 0x0016, 0x0020 to 0x0022), `pre_standard_hybrid` (0x0030), `pq`
+  (0x0040 to 0x0042), `pq_t_hybrid` (0x0050, 0x0051, 0x647a), `reserved`
+  (0x0000), `unregistered` (any other value). `suites` lists the
+  HpkeSymmetricCipherSuite entries `[{"kdf_id", "aead_id"}]` (four-digit
+  hexadecimal strings), `null` where the configuration ends before them.
+  `prv.ech` is unchanged.
+* `crypto`: the certificate cryptography inventory, one object
+  `{"sha", "src", "pos", "spki_oid", "spki", "key_bits", "curve_oid",
+  "sig_oid", "sig"}` per certificate of the chains the server sent in the
+  completed base handshakes of the live measurement (`src` `probe_chain`,
+  `pos` the position in the chain, 0 for the leaf; once per certificate and
+  position), followed by the certificate found in Certificate Transparency
+  where its DER encoding was available to the producer (`src` `ct`, `pos`
+  `null`). `sha` is the SHA-256 of the DER encoding (64 lower-case
+  hexadecimal digits); `spki_oid` and `sig_oid` the dotted OIDs of the
+  subject public key algorithm and of the signature algorithm (RFC 5280
+  sections 4.1.2.7 and 4.1.1.2), read without constructing the public key;
+  `spki` and `sig` their classes (closed enumerations); `key_bits` the
+  modulus length of an RSA key, else `null`; `curve_oid` the named-curve OID
+  of an EC key, else `null`. `[]` where no certificate was obtained.
+* `crypto_ct_missing`: `1` where the host has a certificate in Certificate
+  Transparency whose DER encoding was not available, so that it is not in
+  `crypto`; else `0`.
+
+PQ-3 (mail). Each element of `mail.detail[].mx[]` of the entity file
+carries `pq`: `null` where not recorded, else a value object (PQ-5) with the
+member `at` (UTC instant of the determination). Two SMTP sessions at most are
+added after the STARTTLS session of the mail server, each with STARTTLS on
+port 25: M-A offers X25519MLKEM768 alone, M-B (only after M-A accepted)
+offers key shares for X25519 and X25519MLKEM768, X25519 first. Values:
+`preferred` (M-A accepted, M-B selected X25519MLKEM768), `enabled` (M-A
+accepted, M-B completed with another group), `enabled_unconfirmed` (M-A
+accepted, M-B did not complete), `no` (M-A ended with alert
+`handshake_failure` or `insufficient_security`), `failed` (M-A ended with
+another failure class, among them `smtp`), `tls12_only` (the STARTTLS
+session negotiated TLS 1.2), `not_applicable` (the STARTTLS session did not
+complete), `untested`. No value per domain or entity is formed.
+
+PQ-4 (`meta.json`). `batches.*.probe.pqc_caps` is `{"python", "openssl",
+"groups", "base_hello"}` or `null` where the batch did not record it:
+`python` the version of the measuring interpreter, `openssl` its OpenSSL
+library (`ssl.OPENSSL_VERSION`), `groups` the groups of PQ-6 that the library
+implements, `base_hello` `{"bytes", "key_shares"}` the length of the first
+flight of the base handshake context and the groups it sends key shares for
+(`null` where not determined).
+
+PQ-5 (value object). `{"v", "fail", "alert", "reason"}`: `v` the value; `fail`
+the failure class of the handshake or session that determined it (closed
+enumeration), `null` where none failed; `alert` the received TLS alert as a
+lower-case name (RFC 9846 section 6, for example `handshake_failure`,
+`insufficient_security`, `protocol_version`), `null` without alert; `reason`
+for `v` `untested`: `not_probed`, `capability` or `not_scheduled`, else
+`null`. The exception text of a failure is not published (it can contain
+reply text of the server).
+
+PQ-6 (labels). The groups are those of the IANA registry «TLS Supported
+Groups» (file of 05.11.2026): X25519MLKEM768 (4588, Recommended Y),
+SecP256r1MLKEM768 (4587, Recommended N), SecP384r1MLKEM1024 (4589,
+Recommended N), all RFC 10024 (Proposed Standard); MLKEM768 (513,
+Recommended N) is defined by the Internet-Draft draft-ietf-tls-mlkem-11, not
+an RFC; X25519 (29), secp256r1 (23), secp384r1 (24). A consumer that shows a
+group or an HPKE KEM identifier MUST name its registry entry and the status
+of its defining document, and MUST label MLKEM768 «Internet-Draft
+draft-ietf-tls-mlkem-11». It MUST NOT state or imply that a post-quantum or
+hybrid key exchange provides post-quantum authentication, or that a measured
+property establishes the security of a connection. It MUST state that
+`intolerant`, `rejected` and `undetermined` are observations from the
+measuring network that do not identify the cause (server, middlebox or path).
+
+PQ-7 (completeness). The values are observations of one snapshot from the
+measuring network; they are not carried from an earlier snapshot. The
+pipeline tests the three further groups of `groups` only every third monthly
+snapshot until the operating limits of the measurement are decided (pipeline
+ADR-010, issue #130); in the other snapshots they are `untested` with reason
+`not_scheduled`.
+
 ## Classification of published fields
 
 Basis: `docs/adr/ADR-005.md` (R1 to R3) and `docs/adr/ADR-026.md`, section 4.
@@ -1651,6 +1815,9 @@ per field as follows. «–» means the kind cannot occur for the field.
 | evidence `product` (since 2.7.0) | – | `null` | `null` | `null` (request failed) |
 | `product.server`, `product.x_powered_by`, `mail.detail[].mx[].greeting` (since 2.7.0) | `null` (field absent; greeting empty) | – | – | – |
 | `mail.detail[].mx` (since 2.7.0) | `[]` | `[]` | `[]` | `[]` (no greeting received) |
+| evidence `pqc`, `mail.detail[].mx[].pq`, `batches.*.probe.pqc_caps` (since 2.25.0) | – | `null` (snapshot before 2.25.0, or not measured live) | – | – |
+| post-quantum value objects (`pqc.endpoints[].groups.*`, `hrr`, `large_hello`; `mx[].pq`; since 2.25.0) | `v` `not_applicable` | `v` `untested` with `reason` | `v` `no_or_failed` or `undetermined` | `v` `failed` with `fail` (the class, not the text of the error) |
+| evidence `pqc.ech_kem` (since 2.25.0) | `[]` (no `ech` parameter) | – | – | `null` (DNS query failed) |
 
 The text values `canton`, `uid`, `uid_name`, `sector`, `subsector` and
 `place` of `entities/*.json` and the corresponding cells of `index.json`
@@ -1742,6 +1909,18 @@ emitted (they are identifiers, not text).
 | `time` of a row of `swiyu_list/<env>-<list>.json` (since 2.22.0) | `valid`, `not_yet_valid`, `expired`, `malformed` | SX-3 |
 | `status` of a row of `swiyu_list/<env>-<list>.json` (since 2.22.0) | `valid`, `revoked`, `suspended`, `status_unknown`, `null` | SX-3 |
 | `batches.*.probe.canary` (`meta.json`, since 2.6.0) | `pass`, `fail`, `unreachable`, `not_run`, `null` | entry `meta.json`; `null`: not recorded |
+| evidence `pqc.endpoints[].groups.X25519MLKEM768.v` (since 2.25.0) | `accepted`, `no`, `no_or_failed`, `failed`, `not_applicable`, `untested` | section «Post-quantum information», PQ-2 |
+| evidence `pqc.endpoints[].groups.*.v` of `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM768` (since 2.25.0) | `accepted`, `no`, `failed`, `not_applicable`, `untested` | PQ-2 |
+| evidence `pqc.endpoints[].hrr.v` (since 2.25.0) | `hrr_pq`, `no_hrr`, `failed`, `not_applicable`, `untested` | PQ-2 |
+| evidence `pqc.endpoints[].large_hello.v` (since 2.25.0) | `tolerated`, `intolerant`, `rejected`, `undetermined`, `not_applicable`, `untested` | PQ-2 |
+| evidence `pqc.endpoints[].large_hello.tries[].hello` (since 2.25.0) | `large`, `small` | PQ-2 |
+| `mail.detail[].mx[].pq.v` (since 2.25.0) | `preferred`, `enabled`, `enabled_unconfirmed`, `no`, `tls12_only`, `failed`, `not_applicable`, `untested` | PQ-3 |
+| `fail` of a post-quantum value object, `tries[].fail` (since 2.25.0) | `connect_timeout`, `refused`, `unreachable`, `alert`, `handshake_timeout`, `reset`, `eof`, `local`, `smtp`, `other`, `null` | before the TCP connection: `connect_timeout` (no answer to the connection request within the timeout), `refused`, `unreachable` (any other error of the connection request); after it: `alert` (a TLS alert was received; `alert` names it), `handshake_timeout`, `reset`, `eof` (closed without alert), `local` (the client ended the handshake without a received alert, for example the server selected a group that was not offered), `smtp` (mail only: greeting not 220, `EHLO` refused, `STARTTLS` not offered or refused), `other`; `null`: no failure |
+| `reason` of a post-quantum value object (since 2.25.0) | `not_probed`, `capability`, `not_scheduled`, `null` | PQ-5 |
+| evidence `pqc.ech_kem[].class` (since 2.25.0) | `traditional`, `pq`, `pq_t_hybrid`, `pre_standard_hybrid`, `reserved`, `unregistered`, `unsupported_version`, `invalid` | PQ-2 |
+| evidence `pqc.crypto[].src` (since 2.25.0) | `probe_chain`, `ct` | PQ-2 |
+| evidence `pqc.crypto[].spki` (since 2.25.0) | `rsa`, `rsassa_pss`, `ec`, `eddsa`, `ml_dsa`, `slh_dsa`, `composite_ml_dsa`, `other` | public key algorithm by OID (pipeline `docs/PQC_SPECS.md` section 6.4): rsaEncryption; id-RSASSA-PSS; id-ecPublicKey; id-Ed25519, id-Ed448; id-ml-dsa-44 to -87; id-slh-dsa-*; composite ML-DSA (1.3.6.1.5.5.7.6.37 to .54); any other |
+| evidence `pqc.crypto[].sig` (since 2.25.0) | `rsassa_pss`, `rsa_pkcs1`, `ecdsa`, `eddsa`, `ml_dsa`, `slh_dsa`, `composite_ml_dsa`, `other` | signature algorithm by OID: id-RSASSA-PSS; sha256/384/512WithRSAEncryption; ecdsa-with-SHA256/384/512; EdDSA; ML-DSA; SLH-DSA; composite ML-DSA; any other |
 | evidence `product.method` (since 2.7.0) | `https-get` | section «Product identification», PI-1 |
 | `mail.detail[].mx[].method` (since 2.7.0) | `smtp-greeting` | section «Product identification», PI-1 |
 | evidence `product.withheld[]` (since 2.7.0) | `server`, `x_powered_by` | section «Product identification», PI-3 |
@@ -2525,3 +2704,4 @@ designates the schemas of one version only. Conformity: `tools/check_repo.py`
 | 2026-12-17 | «Files» (`swiyu_dids.json`; `swiyu_list/<env>-<list>.json` new); «swiyu list files» (new, SX-1 to SX-5); «Classification of published fields»; «Closed enumerations»; «Numbers»; «Dates and times» DT-2; «Identifiers» ID-24 (new) | swiyu views after the presentation of the open-source «Swiyu Trust Registry Explorer» (decision of Daniel Saeuberli, 17.12.2026): one file per environment and list (four statement kinds, two trust lists) with every statement as received (JWS Compact Serialization), the time window class and the status class apart (status evaluated also outside the time window), and the combined class of SV-3; JWS and name claims of identity trust statements that are not valid withheld (R-OOR-3); index `swiyu_dids.json` with name, lists and DID log summary per environment. The producer's stored registry data (`data/swiyu/trust_registry.json`) keep every statement as received; the daily reissue of a trust list (new JWS) is no change of the registry data. Register `swiyu` of `infrastructure.json` unchanged. Signatures remain unverified (BL-056). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.22.0 |
 | 2026-12-21 | «Versioning and consumers» (new, CV-1 to CV-5); «Files» (`schema/<version>/<name>.schema.json` new); `meta.json`; «Classification of published fields»; MV-2; «Closed enumerations» | Versioning and forward compatibility for every consumer and every file type (decision of Daniel Saeuberli, 21.12.2026, option A; issue #345, RES-INTEROP gap G-05): intended consumers (`app/` primarily, third parties with this document as reference, bulk exports on request); consumers read `meta.json` first and verify further files against `manifest.json`, no version member is added to the other files; the schemas are closed for the conformity of the producer, consumers ignore unknown members and do not reject a later MINOR or PATCH for them; adding a value to a closed enumeration is MINOR and a consumer treats an unknown value as unknown (before: «a contract violation», consumer behaviour not stated); the JSON Schemas are published under `/v2/data/schema/<version>/` with absolute `$id` (before: relative `$id`, not served) | normative (addition) | 2.23.0 |
 | 2026-12-21 | `entities` (`parts[].office.via`, `office.via` of level `office`); «Closed enumerations» | Office named by its website domain in the Staatskalender der Schweizerischen Eidgenossenschaft (decision of Daniel Saeuberli, 14.12.2026, pipeline issue #314): new form of `via` `{"source": "staatskalender", "url", "checked", "stale"}` with attribution; department domains can include office website domains supplied only by the Staatskalender. Annex 1 RVOV stays the source of the office names. Concurrent contract changes on other branches may take the same number; renumber at merge | normative (addition) | 2.24.0 |
+| 2026-12-21 | «Files» (`evidence`, `entities` `mail.detail[].mx[]`, `meta.json` `batches.*.probe`); «Post-quantum information» (new, PQ-1 to PQ-7); «Missing and unknown values» MV-2; «Closed enumerations» | Post-quantum measurements of pipeline `docs/PQC_SPECS.md`, proposals (1) to (5), published as information without effect on any value (decisions of Daniel Saeuberli of 14.12.2026 and 21.12.2026; issues #207 to #215): evidence host member `pqc` (acceptance of four hybrid and post-quantum groups per address, HelloRetryRequest, large ClientHello, HPKE identifiers of the Encrypted Client Hello configurations including `kdf_id` and `aead_id`, certificate cryptography inventory by OID); mail server member `pq`; batch member `pqc_caps`. Text of `docs/PQC_SPECS.md` section 9 (DC-1 to DC-5, DC-7) with these differences: each value object carries `alert` and `reason` (why a value is `untested`, among them `not_scheduled` for the quarterly test of three groups, OP-PQC-07); `large_hello` carries `tries`; `ech_kem` entries carry `suites` (OP-PQC-10); `quic` and `h3` (DC-6, HTTP/3, issue #217) are not added. Every snapshot before the first measured with this version has `pqc` and `pq` `null`. A consumer that accepts only the members up to 2.24.0 ignores them (unknown members are ignored, pipeline docs/adr/ADR-024.md). The version number may need renumbering when merged together with another contract change of the same version | normative (addition) | 2.25.0 |

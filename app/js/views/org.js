@@ -4,6 +4,7 @@ import * as data from "../data.js";
 import { LAYERS, BLOCKS, BLOCK_WHAT, LEVEL_ONE, LEVEL_MANY, LEVEL_DAT, APPS, CATS, WHY, checkName, checkText, t, tx, tEnum } from "../text.js";
 import { esc, fmt, light, dot, statusDot, bar, cc, uidRef, store, HOME_KEY, LIGHT_WORD, pushRoute, replaceRoute, reveal } from "../ui.js";
 import * as trend from "./trend.js";
+import * as pqc from "./pqc.js";
 import * as evid from "./evidence.js";
 import * as exp from "../export.js";
 
@@ -239,14 +240,15 @@ export async function render(el, params, role) {
   // and the first line of the SMTP greeting of each mail server (since contract 2.7.0, «Product identification»):
   // untrusted text, inserted only through esc(); a withheld value is named, not shown
   const mailRows = ((d.mail || {}).detail || []).flatMap((x) => {
-    const mx = x.mx || [], n = x.checks.length + mx.length;
+    // since data contract 2.25.0: the post-quantum key exchange of each mail server (information, not rated)
+    const mx = x.mx || [], n = x.checks.length + mx.length + mx.filter((g) => g.pq).length;
     return x.checks.map((c, i) =>
     `<tr>${i === 0 ? `<td rowspan="${n}">${esc(x.domain)}</td>` : ""}<td>${statusDot(c.status)} ${esc(checkName(c.check))}</td>
       <td class="small mono">${esc((c.value || "").length > 90 ? c.value.slice(0, 88) + "…" : c.value || "")}</td>
       <td>${c.src ? `<a href="${esc(c.src)}" rel="noopener noreferrer">${esc(t("ev_check"))}</a>` : ""}</td></tr>`).concat(mx.map((g) =>
     `<tr><td class="muted">${esc(t("mail_greeting", { h: g.host }))}</td>
       <td class="small">${g.withheld ? `<span class="muted">${esc(t("ev_withheld"))}</span>` : g.greeting === null ? '<span class="muted">–</span>' : `<span class="mono">${esc(g.greeting)}</span>`}</td>
-      <td class="muted small">${esc(t("ev_product_src", { ip: g.ip, d: evid.when(g.at) }))}; ${esc(t("ev_product_note"))}</td></tr>`));
+      <td class="muted small">${esc(t("ev_product_src", { ip: g.ip, d: evid.when(g.at) }))}; ${esc(t("ev_product_note"))}</td></tr>` + pqc.mailRow(g)));
   }).join("");
   const mailTbl = mailRows ? `<section id="mailsrc"><h2>${esc(t("src_mail_title"))}</h2><p class="sub">${esc(t("src_mail_sub"))}</p>
     <div class="scroll"><table class="evt"><thead><tr><th>${esc(t("domain_col"))}</th><th>${esc(t("check"))}</th><th>${esc(t("value"))}</th><th></th></tr></thead><tbody>${mailRows}</tbody></table></div></section>` : "";

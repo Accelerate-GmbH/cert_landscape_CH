@@ -359,6 +359,58 @@
                     "protocol": {
                       "const": "smtp-starttls",
                       "description": "Since 2.14.0 (issue #403): SMTP with STARTTLS. R1."
+                    },
+                    "pq": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "v": {
+                              "enum": [
+                                "preferred",
+                                "enabled",
+                                "enabled_unconfirmed",
+                                "no",
+                                "tls12_only",
+                                "failed",
+                                "not_applicable",
+                                "untested"
+                              ]
+                            },
+                            "fail": {
+                              "$ref": "common.schema.json#/$defs/pqcFail"
+                            },
+                            "alert": {
+                              "$ref": "common.schema.json#/$defs/pqcAlert"
+                            },
+                            "reason": {
+                              "$ref": "common.schema.json#/$defs/pqcReason"
+                            },
+                            "at": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/dateTime"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "v",
+                            "fail",
+                            "alert",
+                            "reason",
+                            "at"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Since 2.25.0 (docs/DATA_CONTRACT.md «Post-quantum information», PQ-3): post-quantum key exchange of the mail server, not rated; null where not recorded. R1."
                     }
                   },
                   "required": [
@@ -369,7 +421,8 @@
                     "ip",
                     "at",
                     "port",
-                    "protocol"
+                    "protocol",
+                    "pq"
                   ],
                   "additionalProperties": false,
                   "allOf": [

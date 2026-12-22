@@ -550,11 +550,89 @@
                       "not_run",
                       null
                     ]
+                  },
+                  "pqc_caps": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "python": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "openssl": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "groups": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^([A-Za-z0-9]{2,32}|0x[0-9a-f]{4})$"
+                            }
+                          },
+                          "base_hello": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "bytes": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "key_shares": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "^([A-Za-z0-9]{2,32}|0x[0-9a-f]{4})$"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "bytes",
+                                  "key_shares"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "python",
+                          "openssl",
+                          "groups",
+                          "base_hello"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Since 2.25.0 (docs/DATA_CONTRACT.md «Post-quantum information», PQ-4): capabilities of the post-quantum information tests of the batch; null where not recorded. R1."
                   }
                 },
                 "required": [
                   "ran",
-                  "canary"
+                  "canary",
+                  "pqc_caps"
                 ],
                 "additionalProperties": false
               }

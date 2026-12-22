@@ -6,6 +6,7 @@
 import * as data from "../data.js";
 import { checkName, t, tEnum } from "../text.js";
 import { esc, dot, statusDot } from "../ui.js";
+import * as pqc from "./pqc.js";
 
 const q = encodeURIComponent;
 
@@ -105,7 +106,8 @@ export function table(host, ev, ko, trunc, counted) {
     ${fs ? `<p class="small">${esc(t("ev_first_seen", { d: fs.logged, nb: fs.not_before }))} · <a href="${esc(fs.src)}" rel="noopener noreferrer">${esc(t("ev_first_src"))}</a> · ${ctAttr()}</p>` : ""}
     ${cutLine(host, trunc)}
     ${productLine(ev.product)}
-    <div class="scroll"><table class="evt"><thead><tr><th>${esc(t("check"))}</th><th>${esc(t("value"))}</th><th>${esc(t("ev_method"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    <div class="scroll"><table class="evt"><thead><tr><th>${esc(t("check"))}</th><th>${esc(t("value"))}</th><th>${esc(t("ev_method"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${pqc.block(ev.pqc ?? null)}</div>`;
 }
 
 // opens the evidence below a host row; the file is loaded once per entity

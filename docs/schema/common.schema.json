@@ -1049,6 +1049,43 @@
         "complements"
       ],
       "additionalProperties": false
+    },
+    "pqcFail": {
+      "enum": [
+        "connect_timeout",
+        "refused",
+        "unreachable",
+        "alert",
+        "handshake_timeout",
+        "reset",
+        "eof",
+        "local",
+        "smtp",
+        "other",
+        null
+      ],
+      "description": "docs/DATA_CONTRACT.md 2.25.0, «Closed enumerations»: failure class of a post-quantum handshake or session; null: none failed. R1."
+    },
+    "pqcAlert": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z_]{1,40}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Lower-case name of the received TLS alert (RFC 9846 section 6); null without alert. R1."
+    },
+    "pqcReason": {
+      "enum": [
+        "not_probed",
+        "capability",
+        "not_scheduled",
+        null
+      ],
+      "description": "Reason of the value `untested` (docs/DATA_CONTRACT.md «Post-quantum information», PQ-5); null for any other value. R1."
     }
   }
 }
