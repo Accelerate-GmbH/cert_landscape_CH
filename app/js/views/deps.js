@@ -5,6 +5,7 @@
 import * as data from "../data.js";
 import { LEVELS, LEVEL_ONE, LEVEL_MANY, LEVEL_DAT, t } from "../text.js";
 import { esc, cc, fmt } from "../ui.js";
+import { G_VALUES, directoryLabel, gText, infoBadge } from "./dc.js";
 
 export const FUNCS = ["mail", "send", "saas", "idp", "cloud", "ca", "dns"];
 const PAGE = 50;
@@ -36,6 +37,9 @@ export function fnDetail(f, funcs) {
 export async function renderList(el, params) {
   const [dir, meta] = await Promise.all([data.providers(), data.meta()]);
   const level = levelOf(params), f = FUNCS.includes(params.f) ? params.f : "", byGroup = params.konzern === "1";
+  // governance classification of the operator (data contract 2.28.0, DC-1): filter and label, information only
+  const dcf = G_VALUES.includes(params.dc) ? params.dc : "";
+  const gOf = (r) => (r.democratic_control ? r.democratic_control.g : "not_established");
   const total = (meta.counts || {})[level] || 0;
   // distinct entities (docs/DATA_CONTRACT.md 2.6.0 «providers.json»: counts per function, counts_all over all
   // functions, groups per controlling company). An export without counts_all has no union: the row then shows
@@ -47,7 +51,7 @@ export async function renderList(el, params) {
     const all = r.counts_all && r.counts_all[level];
     return Number.isInteger(all) ? { n: all, exact: true } : { n: perFn(c), exact: false };
   };
-  let rows = dir.rows.map((r) => ({ ...r, ...count(r) })).filter((r) => r.n > 0);
+  let rows = dir.rows.map((r) => ({ ...r, ...count(r) })).filter((r) => r.n > 0 && (!dcf || gOf(r) === dcf));
   if (byGroup) {
     // only groups published by the export (controlling company from GLEIF); other providers stay single rows
     const groups = dir.groups || [], byId = new Map();
@@ -68,7 +72,7 @@ export async function renderList(el, params) {
   }
   rows.sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   const n = params.n === "all" ? rows.length : PAGE;
-  const keep = { level, f, konzern: byGroup ? "1" : "" };
+  const keep = { level, f, konzern: byGroup ? "1" : "", dc: dcf };
   const top = rows[0];
   const lead = top && top.exact ? t("cluster_lead", { name: top.name, n: top.n, total, p: pctText(top.n, total), lv: LEVEL_DAT[level], f: f ? fname(f) : t("any_function") }) : "";
 
@@ -76,7 +80,7 @@ export async function renderList(el, params) {
     const link = r.id ? `<a href="${hash("anbieter/" + encodeURIComponent(r.id), { level, fn: f })}">${esc(r.name)}</a>` : esc(r.name);
     const fns = byGroup ? r.members.map((m) => (m.id ? `<a href="${hash("anbieter/" + encodeURIComponent(m.id), { level, fn: f })}">${esc(m.name)}</a>` : esc(m.name))).join(", ")
       : FUNCS.filter((x) => (r.counts[level] || {})[x]).map((x) => `<span class="fn${x === f ? " on" : ""}">${esc(fname(x))} ${(r.counts[level] || {})[x]}</span>`).join(" ");
-    return `<tr><td class="rk">${i + 1}</td><td>${link} ${cc(r.country)}${!byGroup && r.parent ? `<div class="small muted">${esc(r.parent)}</div>` : ""}</td>
+    return `<tr><td class="rk">${i + 1}</td><td>${link} ${cc(r.country)}${!byGroup && r.parent ? `<div class="small muted">${esc(r.parent)}</div>` : ""}${byGroup ? "" : directoryLabel(r.democratic_control)}</td>
       <td class="num">${r.exact ? `<b>${r.n}</b> <span class="muted small">${pctText(r.n, total)} %</span><div class="share"><span style="width:${pct(r.n, total)}%"></span></div>` : `<span class="muted small" data-union="unavailable">${esc(t("union_unavailable"))}</span>`}</td>
       <td class="fns">${fns}</td></tr>`;
   };
@@ -85,6 +89,7 @@ export async function renderList(el, params) {
     <div class="filters">
       <label>${esc(t("function"))} <select data-f="f"><option value="">${esc(t("any_function"))}</option>${FUNCS.map((x) => `<option value="${x}"${x === f ? " selected" : ""}>${esc(fname(x))}</option>`).join("")}</select></label>
       <label><input type="checkbox" data-f="konzern"${byGroup ? " checked" : ""}> ${esc(t("by_group"))}</label>
+      <label>${esc(t("dc_g"))} <select data-f="dc"><option value="">${esc(t("all"))}</option>${G_VALUES.map((x) => `<option value="${x}"${x === dcf ? " selected" : ""}>${esc(gText({ g: x }))}</option>`).join("")}</select></label> ${infoBadge()}
       ${f ? `<span class="muted small">${esc(fnInfo(f, dir.functions))}</span>` : ""}
     </div>
     ${f ? fnDetail(f, dir.functions) : ""}

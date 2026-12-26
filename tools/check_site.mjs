@@ -216,7 +216,8 @@ for (const f of files) {
 
 // 9b. values of closed enumerations that this page does not know (a value added in a later MINOR,
 //     docs/DATA_CONTRACT.md 2.23.0 CV-4) render as «unknown», never as their text key, blank or an error:
-//     no_data reasons, deployment, environment, swiyu validity, time window and status, check status, lights
+//     no_data reasons, deployment, environment, swiyu validity, time window and status, check status, lights,
+//     the values of sovereign democratic control
 {
   const txt = await import(path.join(ROOT, "app/js/text.js"));
   const ui = await import(path.join(ROOT, "app/js/ui.js"));
@@ -226,7 +227,10 @@ for (const f of files) {
   }
   const unknown = txt.t(txt.UNKNOWN_KEY);
   for (const [prefix, known] of [["nr_", "no_domain"], ["ev_dep_", "served"], ["env_", "production"], ["swy_v_", "expired"],
-                                 ["sx_time_", "valid"], ["sx_status_", "revoked"]]) {
+                                 ["sx_time_", "valid"], ["sx_status_", "revoked"],
+                                 // sovereign democratic control (contract 2.28.0, DC-1, DC-2)
+                                 ["dcg_", "public_body"], ["dcv_", "both"], ["dct_", "operates_network"], ["dcs_", "mx"],
+                                 ["dcr_", "mapping"], ["dcb_", "consolidation"], ["dcl_", "canton"], ["dcst_", "rir"]]) {
     if (txt.tEnum(prefix, known) !== txt.t(prefix + known) || txt.tEnum(prefix, known) === unknown) fail(`unknown values: ${prefix}${known} not shown with its text`);
     for (const v of ["value_of_a_later_minor", null, undefined, 3])
       if (txt.tEnum(prefix, v) !== unknown) fail(`unknown values: ${prefix} ${String(v)} not shown as «unknown»`);
