@@ -43,6 +43,8 @@ export const scores = () => get("scores.json");
 export const providers = () => get("providers.json");
 export const infrastructure = () => get("infrastructure.json");
 export const governance = () => get("governance.json");
+// observed requirements quoted from simap.ch notices (docs/DATA_CONTRACT.md 2.29.0, procurement.json)
+export const procurement = () => get("procurement.json");
 export const places = () => get("places.json").then((d) => d.places).catch(() => ({}));
 export const uids = () => get("uids.json").then((d) => new Set(d.uids)).catch(() => new Set());
 export const uid = (u) => get(`uid/${String(u).replace(/\D/g, "")}.json`);

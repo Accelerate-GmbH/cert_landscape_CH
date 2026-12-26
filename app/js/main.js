@@ -13,6 +13,7 @@ import * as basics from "./views/basics.js";
 import * as gov from "./views/gov.js";
 import * as report from "./views/report.js";
 import * as plan from "./views/plan.js";
+import * as proc from "./views/proc.js";
 import * as lens from "./views/lens.js";
 import * as feedback from "./feedback.js";
 import { esc, store, remember, reveal } from "./ui.js";
@@ -42,6 +43,8 @@ function parse() {
   const parts = path.split("/").filter(Boolean);
   if (parts[0] === "karte") return { name: "start", sub: "lens", params: { ...params, key: parts[1] ? decodeURIComponent(parts[1]) : undefined } };
   if (parts[0] === "grundlagen") return { name: "basics", params };
+  // observed requirements in procurement (docs/DATA_CONTRACT.md 2.29.0, procurement.json)
+  if (parts[0] === "beschaffung") return { name: "gov", sub: "proc", params: { ...params, item: parts[1] ? decodeURIComponent(parts[1]) : undefined } };
   if (parts[0] === "governance") return { name: "gov", params: { ...params, law: parts[1] ? decodeURIComponent(parts[1]) : undefined } };
   if (parts[0] === "baustein") return { name: "start", sub: "infra", params: { ...params, key: parts[1] ? decodeURIComponent(parts[1]) : undefined } };
   if (parts[0] === "abhaengigkeiten") return { name: "deps", params };
@@ -91,6 +94,7 @@ async function route(nav) {
     else if (r.name === "org") target = await org.render(view, r.params, roleSel.value);
     else if (r.sub === "lens") target = await lens.render(view, r.params);
     else if (r.name === "basics") target = await basics.render(view, r.params);
+    else if (r.sub === "proc") target = await proc.render(view, r.params);
     else if (r.name === "gov") target = await gov.render(view, r.params);
     else if (r.sub === "infra") target = await infra.render(view, r.params, roleSel.value);
     else if (r.sub === "uid") target = await uidpage.render(view, r.params);

@@ -21,6 +21,8 @@ import { bindHelp } from "./swiyu.js";
 import * as evid from "./evidence.js";
 import * as aw from "./awards.js";
 import { providerSection } from "./dc.js";
+import { termsSection } from "./terms.js";
+import { section as procSection } from "./proc.js";
 
 // the implementations of a service across blocks: id equal, or recognised through the provider key
 function services(inf, id) {
@@ -77,7 +79,7 @@ export async function render(el, params, kind) {
     location.replace(`#/dienst/${encodeURIComponent(parent.id)}${me && me.environment ? "?env=" + me.environment : ""}`);
     return;
   }
-  const gov = await data.governance().catch(() => ({ laws: [] }));
+  const [gov, pr] = await Promise.all([data.governance().catch(() => ({ laws: [] })), data.procurement().catch(() => null)]);
   const svcs = services(inf, id);
   if (!p && !svcs.length) {
     el.innerHTML = `<section class="lead"><h1>${esc(t("not_found"))}</h1><p>${esc(id)}</p></section>`;
@@ -168,7 +170,9 @@ export async function render(el, params, kind) {
     ${svcs.length ? `<section data-service-use><h2>${esc(t("svc_use"))}</h2>${bare ? "" : `<p class="muted small">${esc(t("svc_use_d"))}</p>`}
       ${svcs.map((s) => useSrc(s, inf, true) ? `<p class="muted small" data-use-src ${wrap(s)}>${esc(useSrc(s, inf, true))}</p>` : "").join("")}${usage ? usage.html : svcMap.html}
       ${usage ? "" : swyReg ? reg : svcs.map((s) => `<div class="imp" ${wrap(s)}>${head3(s)}${use(s)}</div>`).join("")}</section>` : ""}
-    ${svcs.map((s) => register(s.register)).join("")}${svcs.length && cust ? cust.html : ""}${swyReg ? "" : reg}${bare ? "" : [...new Set(svcs.flatMap((x) => x.blocks))].filter(own).map((b) => legal(gov, b)).join("")}`;
+    ${svcs.map((s) => register(s.register)).join("")}${svcs.length && cust ? cust.html : ""}${swyReg ? "" : reg}${bare ? "" : [...new Set(svcs.flatMap((x) => x.blocks))].filter(own).map((b) => legal(gov, b)).join("")}
+    ${pr && !bare ? procSection(pr, Object.fromEntries(Object.entries(names).map(([k, v]) => [k, v[0]])), { service: id }) : ""}
+    ${p && !bare ? termsSection(p.terms) : ""}`;
   [usage || svcMap, provMap].forEach((m) => m && m.bind(el));
   bindRegTabs(el);
   bindHelp(el);

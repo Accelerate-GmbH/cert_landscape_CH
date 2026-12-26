@@ -11,6 +11,7 @@ let UIDS = new Set();
 import { provisionRows, statusWord, lawText } from "./gov.js";
 import { usersMap, swiyuExtra } from "./usermap.js";
 import { summary } from "./swiyuexp.js";
+import { section as procSection } from "./proc.js";
 
 const REST = ["sov.ca", "sov.dns", "sov.hosting", "sov.registrar"];
 const date = (d) => (d || "").split("-").reverse().map(Number).join(".");
@@ -147,6 +148,7 @@ export function legal(gov, key) {
 
 export async function render(el, params) {
   const key = params.key || "";
+  const prq = data.procurement().catch(() => null);
   const [inf, meta, gov, uids, sc] = await Promise.all([data.infrastructure(), data.meta(), data.governance().catch(() => ({ laws: [] })), data.uids(),
     data.scores().catch(() => ({ series: [] }))]);
   UIDS = uids;
@@ -159,6 +161,9 @@ export async function render(el, params) {
   const b = (inf.blocks || {})[key] || { implementations: [], alternatives: [] };
   const single = blockService(b);
   if (single) { location.replace(`#/dienst/${encodeURIComponent(single)}`); return; }
+  // observed requirements in procurement that name a component of this block (docs/DATA_CONTRACT.md 2.29.0)
+  const [pr, ixp] = await Promise.all([prq, data.index().catch(() => ({ rows: [] }))]);
+  const procHtml = pr ? procSection(pr, Object.fromEntries(ixp.rows.map((r) => [r[0], r[1]])), { blk: key }) : "";
   const cfg = meta.cfg;
   // the block lists its services; posture, use and map are on the page of each service
   const one = (i) => `<section class="imp" data-svc="${esc(i.id)}"><h3 class="imp-name"><a href="#/dienst/${encodeURIComponent(i.id)}">${esc(i.name)}</a></h3>${envBadge(i)}
@@ -199,6 +204,6 @@ export async function render(el, params) {
       ${BLOCK_WHAT[key] ? `<p class="sub">${esc(t("measured_as"))}: ${esc(BLOCK_WHAT[key])}</p>` : ""}
       ${inf.source ? `<p class="muted small">${esc(t("dpi_term"))}: <a href="${esc(inf.source.url)}" rel="noopener">${esc(tx(inf.source, "title"))}</a></p>` : ""}
       <p><a href="#/">← ${esc(t("overview"))}</a>${BLOCK_WHAT[key] && sc.series.includes("blk:" + key) && layer.blocks.find((x) => `${lid}.${x.id}` === key && !x.none) ? ` · <a href="#/karte/${encodeURIComponent("blk:" + key)}">${esc(t("on_map"))}</a>` : ""}</p></section>
-    ${imps || (b.register ? "" : `<p class="muted">${esc(t("no_implementation"))}</p>`)}${swyHtml}${register(b.register)}${alt}${legal(gov, key)}`;
+    ${imps || (b.register ? "" : `<p class="muted">${esc(t("no_implementation"))}</p>`)}${swyHtml}${register(b.register)}${alt}${legal(gov, key)}${procHtml}`;
   if (swyMap) swyMap.bind(el);
 }

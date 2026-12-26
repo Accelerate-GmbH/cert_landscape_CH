@@ -9,6 +9,7 @@ import * as evid from "./evidence.js";
 import * as exp from "../export.js";
 import * as aw from "./awards.js";
 import { orgSection } from "./dc.js";
+import { section as procSection } from "./proc.js";
 
 const ORDER = ["apps", "dpi", "ext", "trust", "cloud", "net"];
 const share = (k) => {
@@ -47,8 +48,12 @@ export async function render(el, params, role) {
     el.innerHTML = `<section class="lead"><h1>${esc(t("not_found"))}</h1><p>${esc(key)}</p></section>`;
     return;
   }
-  const [meta, bm, hist, dir, idx, uidSet] = await Promise.all([data.meta(), data.benchmarks(), data.history(d.key).catch(() => null), data.providers().catch(() => null),
-    d.parent ? data.index().catch(() => null) : null, data.uids()]);
+  const [meta, bm, hist, dir, idx, uidSet, pr] = await Promise.all([data.meta(), data.benchmarks(), data.history(d.key).catch(() => null), data.providers().catch(() => null),
+    d.parent ? data.index().catch(() => null) : null, data.uids(), data.procurement().catch(() => null)]);
+  // observed requirements of this organisation as buyer or requiring office (docs/DATA_CONTRACT.md 2.29.0)
+  const prItems = pr ? (pr.items || []).filter((i) => i.buyer.entity === d.key || i.buyer.recipient_entity === d.key) : [];
+  const procHtml = prItems.length ? procSection(pr, Object.fromEntries([[d.key, d.name],
+    ...prItems.flatMap((i) => [[i.buyer.entity, i.buyer.name], [i.buyer.recipient_entity, i.buyer.recipient]]).filter(([k]) => k)]), { org: d.key }) : "";
   // an office: its department, and the source of its name (Annex 1 RVOV)
   const parentName = d.parent ? ((idx && idx.rows.find((r) => r[0] === d.parent)) || [])[1] || d.parent.split(":")[1] : "";
   const ofLine = d.parent ? ` · ${esc(t("office_of"))} <a href="#/org/${encodeURIComponent(d.parent)}">${esc(parentName)}</a>`
@@ -382,7 +387,7 @@ export async function render(el, params, role) {
      <div class="two"><section><h2>${esc(t("next_steps"))}</h2>${steps}</section>
      <section><h2>${esc(t("areas"))}</h2>${cats || "<p>–</p>"}${calc}<h2 id="depsec">${esc(t("deps_title"))}</h2>${deps}${usesTbl}</section></div>
      ${orgSection(d, dir, (id) => provHref(id, ""), uidSet)}
-     ${mailTbl}${partsTbl}
+     ${mailTbl}${partsTbl}${procHtml}
      <section id="hostsec"><h2>${esc(t("weakest"))}</h2><p id="hostnote" class="small" hidden></p>${hostList}</section>
      ${d.ct_history ? `<section id="ctsec"><h2>${esc(t("ct_hist_title"))}</h2><p class="sub">${esc(t("ct_hist_sub"))}</p>
        <p><button class="link" id="ctload" aria-expanded="false">${esc(t("ct_hist_load"))}</button> · ${evid.ctAttr()}</p><div id="ctbody"></div></section>` : ""}

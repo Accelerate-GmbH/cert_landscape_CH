@@ -78,6 +78,14 @@ Data sources used at run time
   keine amtliche Veröffentlichung. Massgebend sind die auf der Plattform
   www.simap.ch veröffentlichten Daten.» No notice is shown before 08:00
   (Europe/Zurich) of its publication day.
+  Requirement texts of public buyers: notices published on simap.ch (Verein
+  simap.ch), through its API; shown unchanged with the notice «Dies ist keine
+  amtliche Veröffentlichung. Massgebend sind die auf der Plattform
+  www.simap.ch veröffentlichten Daten.» and a link to the publication
+  (https://www.simap.ch/de/about/legal, API terms Ziff. 4 and 5).
+  Standard terms of providers: links to the documents on the providers' sites
+  with retrieval date, SHA-256 of the retrieved text and section numbers;
+  no text of the documents is reproduced.
 
 Libraries
   cryptography (Apache-2.0 or BSD-3-Clause), openpyxl (MIT).
