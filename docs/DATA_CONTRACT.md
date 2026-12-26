@@ -1,4 +1,4 @@
-# Public data for the web app (schema 2, version 2.27.0)
+# Public data for the web app (schema 2, version 2.28.0)
 
 The new frontend (`app/`, published under `/v2`) reads **only** this data.
 This document is the same in both repositories. The pipeline repository
@@ -312,8 +312,13 @@ results, CSV and Excel exports stay in the pipeline repository.
 : the provider directory for the view «Abhängigkeiten»:
   `{"schema": 2, "functions": {function: {"model", "swap"}}, "rows": [row, …], "groups": [group, …]}`.
   `function` is one of `mail`, `send`, `saas`, `idp`, `cloud`, `ca`, `dns`.
-  A row: `{"id", "name", "country", "country_origin", "country_sources", "country_checked", "operator", "parent", "parent_country", "parent_source", "ca_group", "kind",
+  A row: `{"id", "name", "country", "country_origin", "country_sources", "country_checked", "operator", "parent", "parent_country", "parent_source", "ca_group", "democratic_control", "kind",
   "counts": {level: {function: n_entities}}, "counts_all": {level: n_entities}, "hosts": {level: {function: n_hosts}}}`.
+  `democratic_control` (since 2.28.0, issue #411; information, no check,
+  weight, value or ranking depends on it): the governance classification of
+  the legal entity operating the provider, as specified in section
+  «Sovereign democratic control» (DC-1), `null` where no approved curated
+  entry names the provider.
   `country_origin` (since 2.9.0, BL-078; closed enumeration) states where
   `country` comes from, as specified in section «Origin of country values»
   (OC-1): `curated`, `assessment`, `asn`, `ccadb`, or `null` exactly where
@@ -1171,6 +1176,9 @@ results, CSV and Excel exports stay in the pipeline repository.
   key of the office entity (`office:<department>-<abbr>`) where there is one.
   Office entities (level `office`) carry `parent` (key of the department)
   and `office` (the unit as in `parts`); `canton` is null.
+  `democratic_control` (since 2.28.0, issue #411; information, no check,
+  weight, value or benchmark depends on it): the result per building block
+  as specified in section «Sovereign democratic control» (DC-2).
 
 `contributions.json` (specified, not implemented)
 : status and integration of community contributions as specified in
@@ -1593,6 +1601,7 @@ the source or the stored data:
 | `uiddetails` | UID register, register entries, as a whole | `null` |
 | `uid_lookups` | UID register, look-up of single UIDs | UIDs |
 | `uid_search` | UID register, search of the UID of an administration | entities |
+| `control` | UID register, register entries of the operators of sovereign democratic control, as a whole (since 2.28.0) | `null` |
 
 `outcome` (closed enumeration): `stale`, the value of the last snapshot was
 used and is published marked as in FB-2; `not_assessed`, no earlier value was
@@ -1996,6 +2005,138 @@ or `unrecorded`. Verification: `tests/test_country_origin.py`;
 `tools/check_repo.py` (`check_curated`) checks the configuration and that
 every published provider row with a country states its origin.
 
+## Sovereign democratic control
+
+Since 2.28.0 (issue #411; specification `docs/DEMOCRATIC_CONTROL.md` of the
+pipeline repository, approved with its decisions by Daniel Saeuberli on
+22.12.2026). Information only: no check status, weight, score, traffic
+light, knock-out, benchmark or measure of a building block depends on the
+members of this section (pipeline REQ-F-084). Source of the classifications:
+the curated entries of `config/democratic_control.toml` of the pipeline
+repository that carry `approved = true` (REQ-CON-022), with the UID register
+entry of each entity read by `tlsmap control` (`data/control/uid.json`, not
+published).
+
+**DC-1 (provider directory).** A row of `providers.json` and the file
+`providers/<id>.json` MUST carry the member `democratic_control`: `null`
+where no approved curated entry names the provider, else `{"g", "criterion",
+"reason", "entity", "bodies", "chain", "stake", "sources", "checked",
+"due"}`. `g` (closed enumeration) is the classification by decision table
+DT-G: `public_body` (the operator is a Swiss public body: the Confederation,
+a canton, a district, a political municipality, an inter-municipal
+association of them or a public-law institution or corporation established
+by an enactment of one of them), `public_majority` (one Swiss public body
+controls the operator through a control chain whose every link is
+established: more than 50 % of the voting rights, the right to appoint the
+majority of the board, or dominant influence by enactment or statutes),
+`public_collective` (several Swiss public bodies hold more than 50 % of the
+voting rights together), `public_minority` (an established public stake of
+50 % or less), `foreign_public` (a foreign public body, Liechtenstein
+included, controls the operator), `private` (a source establishes control by
+persons other than public bodies), `not_established`. Governance control
+holds for `public_body`, `public_majority` and `public_collective`.
+`criterion` is the criterion of the classification, `G-1` (public body),
+`G-2` (voting majority), `G-3` (board appointment) or `G-4` (dominant
+influence by enactment, statutes or comparable instrument), `null` for
+every other `g`. `reason` (closed enumeration) is `null` unless `g` is
+`not_established`, then: `register` (the UID register records a change:
+status not active, or name or legal form differing from the entry),
+`recheck_due` (the entry was last checked more than 365 days ago),
+`mapping` (no source establishes the legal entity that operates the
+provider), `sources` (no source other than a secondary one), `chain` (a link
+of the control chain is not established), `criterion` (no criterion is
+established). `entity` is `{"name", "uid", "lei"}` of the legal entity
+classified (`uid` in form ID-2 or `null`; `lei` or `null`; not both `null`).
+`bodies` is a list of `{"name", "level", "uid", "share"}`, the Swiss public
+bodies as the source names them, with `level` one of `federal`, `canton`,
+`district`, `municipality`, `inter_municipal`, `public_institution`,
+`foreign`, or `null` where the source states none, and `share` a number
+(per cent) or `null`; `[]` for `not_established`. `chain` is a list of the
+links from the operator upwards, `{"name", "uid", "lei", "holder", "share",
+"basis", "gap", "sources"}`, `basis` one of `voting_majority`,
+`board_appointment`, `statute`, `enactment`, `consolidation` (GLEIF Level 2
+relationship `IS_DIRECTLY_CONSOLIDATED_BY` or `IS_ULTIMATELY_CONSOLIDATED_BY`),
+`share` the voting share in per cent or `null` where the source states none,
+`gap` `true` where the source names the holder as ultimate parent and the
+links between are not established (e.g. GLEIF reporting exception `NO_LEI`
+for the direct parent); `[]` for `public_body` and `not_established`.
+`stake` is `null` or `{"value", "statement", "sources"}` with `value` the
+public stake as a number (per cent) or `null` and `statement` the wording of
+the source or `null`. `sources` is a list of at least one `{"title", "url",
+"source_type"}` linking the exact location, `source_type` (closed
+enumeration) one of `enactment` (federal or cantonal enactment),
+`commercial_register` (Zefix entry or SHAB publication), `uid_register`
+(entry of the UID register), `gleif` (LEI record or Level 2 relationship
+record), `owner_publication` (publication of the holding body: list of
+holdings, owner strategy, strategic goals), `company_publication` (annual
+report or own page of the operator or of a company of its chain), `rir`
+(record of an autonomous system at a regional Internet registry), `ccadb`
+(CA owner record of the CCADB), `secondary` (never sole substantiation); it
+holds the sources of the mapping of the provider to the legal entity
+followed by those of the classification; a chain link and `stake` carry
+their own. A classification whose sources are only `secondary` MUST be
+`not_established`. `checked` is the date of the source check and `due` the
+date 365 days later (section «Dates and times», kind L); after `due`, and
+on a register change, `g` MUST be `not_established` until the entry is
+checked again (pipeline REQ-CON-021).
+
+**DC-2 (entity).** An entity file carries the member `democratic_control`:
+`{block: {"v", "ops"}}` for every block key of `layers` whose measure `m`
+is not `none`. `v` (closed enumeration) is the result of the block: `both`
+(every operator is under governance control and its operation under
+technical control), `governance_only`, `technical_only`, `neither`, `mixed`
+(the operators differ), `not_established` (an operator is not established
+and none is `neither`, or the block has no attributed operator). `ops` is a
+list of `{"provider", "name", "g", "t", "scope", "v", "ev", "levers"}`, one
+per operator the measurement attributes to the block, in the order of the
+measurement: for `net.dns` the network operators of the name servers
+(`stack.dns`), for `net.hosting` the networks of the host addresses
+(`dependencies.cloud`), for `ext.mail` the mail platform or the network of
+the first MX (`dependencies.mail`). Every other block has `ops` `[]` and `v`
+`not_established`: its technical control rests on sourced lever statements
+only, of which none is approved. `provider` is the provider id (ID-12) of
+the operator, or `self` for the organisation's own network (its operator
+name matches the organisation, as for «local»); `name` the operator name as
+measured; `g` as in DC-1 for the provider (`not_established` where its
+`democratic_control` is `null`), for `self` `public_body` where the entity
+is of level `federal`, `office`, `canton` or `municipality` or its UID
+register entry carries a legal form of a public administration or public
+enterprise (0220 to 0224, 0230 to 0234), else `not_established`. `t`
+(closed enumeration) is the technical classification by decision table
+DT-T: `operates`, `operates_network`, `levers_held`, `levers_partial`,
+`third_party`, `not_established`; it is `operates_network` where the
+measured network or MX is the organisation's own or that of an operator
+under governance control, and `not_established` otherwise. `operates_network`
+states network operation for the scope named in `scope`, not operation of
+the system, administration of the zone or holding of keys. `scope` is
+`network` (`net.dns`, `net.hosting`), `mx` (`ext.mail`), `login_host`,
+`system`, or `null` where `t` is not `operates_network` or `operates`. `v`
+is the result of the operator: `both` where `g` is under governance control
+and `t` is `operates`, `operates_network` or `levers_held`;
+`not_established` where `g` or `t` is `not_established`; otherwise as in
+section 5.1 of the pipeline's `docs/DEMOCRATIC_CONTROL.md`. `ev` is the measured attribution
+`[[kind, where, what], …]`, `kind` one of `asn` (`where` the autonomous
+system `AS<n>` of an endpoint of the entity, `""` where no endpoint names
+it; `what` its name), `dns-ns-asn` (`where` the zone, `""` where not
+recorded; `what` the network of a name server), `mx` (as in
+`dependencies.via`). `levers` is a list of `{"lever", "holder", "sources",
+"checked"}` (`lever` one of `keys`, `admin`, `location`, `exit`; `holder`
+one of `organisation`, `operator`, `third_party`), `[]` while no lever
+statement is approved.
+
+**DC-3 (no effect on values).** The members of DC-1 and DC-2 MUST NOT change
+any other member of any file: the files written with and without them are
+identical apart from these members, `meta.json` and `manifest.json`.
+
+**DC-4 (consumers).** A consumer MUST show `not_established` and a missing
+member as not established, never as «no» or 0, and SHOULD show the
+classification with its sources and check date on the same page.
+
+Verification: `tests/test_control.py`; `tools/check_repo.py`
+(`democratic_control_problems`) checks the curated file;
+`tests/test_contract_values.py` checks the published values against
+section «Closed enumerations».
+
 ## Measures per building block
 
 The measure `m` of a block in `entities/*.json` (`layers`) takes the values
@@ -2170,7 +2311,7 @@ emitted (they are identifiers, not text).
 | `country_origin` of `providers.json` `groups` (since 2.9.0) | `gleif`, `null` | section «Origin of country values», OC-1 |
 | `ca_group.complements[].level` of `providers.json` rows and `providers/<id>.json` (since 2.11.0) | `owner` (the legal entity of the CA owner), `direct` (direct parent), `intermediate` (a parent between direct and the top of the chain), `top_of_register_chain` (the last company of a register chain, with the register's statement on its controller), `group` (a parent, directly or indirectly; level not stated by the source) | entry `providers.json`, `ca_group` |
 | `ca_group.complements[].source_type` (since 2.11.0) | `commercial_register_psc` (UK Companies House register of persons with significant control), `sec_filing` (US SEC EDGAR filing), `company_publication` (the company's own publication), `ca_cps` (the CA's certificate policy or practice statement), `enactment` (a legal enactment), `secondary` (secondary source; never sole substantiation) | entry `providers.json`, `ca_group` |
-| `fallbacks[].source` (`meta.json`, since 2.26.0; `simap` and `staatskalender` since 2.27.0) | `ccadb`, `ct_discovery`, `ct_history`, `exchange`, `gleif`, `mutations`, `registrar_lookups`, `registrar_store`, `registrars`, `rvov`, `simap`, `staatskalender`, `start_pages`, `swiyu`, `tsl`, `uid_lookups`, `uid_search`, `uiddetails` | section «Fallbacks», FB-1 |
+| `fallbacks[].source` (`meta.json`, since 2.26.0; `simap` and `staatskalender` since 2.27.0; `control` since 2.28.0) | `ccadb`, `control`, `ct_discovery`, `ct_history`, `exchange`, `gleif`, `mutations`, `registrar_lookups`, `registrar_store`, `registrars`, `rvov`, `simap`, `staatskalender`, `start_pages`, `swiyu`, `tsl`, `uid_lookups`, `uid_search`, `uiddetails` | section «Fallbacks», FB-1 |
 | `fallbacks[].outcome` (`meta.json`, since 2.26.0) | `stale`, `not_assessed` | section «Fallbacks», FB-1 |
 | `type` of `awards[]` of `awards/<level>-<id>.json` and `provider_awards/<id>.json` (since 2.27.0) | `award`, `direct_award` | AW-1 |
 | `process` of `awards[]` (since 2.27.0) | `open`, `selective`, `invitation`, `direct`, `null` | AW-1; OpenAPI of simap.ch, schema `PubProcessType` |
@@ -2178,6 +2319,17 @@ emitted (they are identifiers, not text).
 | `vendors[].provider_match` of `awards[]` (since 2.27.0) | `curated`, `uid`, `name`, `null` | AW-5 |
 | `status` of award files and of `meta.json` `awards` (since 2.27.0) | `ok`, `not_assessed` | AW-6 |
 | `algorithm` of `manifest.json` (since 2.17.0) | `sha-256` | SHA-256 of FIPS 180-4; section «Provenance manifest», MF-1 |
+| `democratic_control.g` of `providers.json` rows and `providers/<id>.json`; `democratic_control.*.ops[].g` of `entities` (since 2.28.0) | `public_body`, `public_majority`, `public_collective`, `public_minority`, `foreign_public`, `private`, `not_established` | section «Sovereign democratic control», DC-1 |
+| `democratic_control.criterion` (since 2.28.0) | `G-1`, `G-2`, `G-3`, `G-4`, `null` | DC-1 |
+| `democratic_control.reason` (since 2.28.0) | `register`, `recheck_due`, `mapping`, `sources`, `chain`, `criterion`, `null` | DC-1; `null` unless `g` is `not_established` |
+| `democratic_control.bodies[].level` (since 2.28.0) | `federal`, `canton`, `district`, `municipality`, `inter_municipal`, `public_institution`, `foreign`, `null` | DC-1 |
+| `democratic_control.chain[].basis` (since 2.28.0) | `voting_majority`, `board_appointment`, `statute`, `enactment`, `consolidation` | DC-1 |
+| `source_type` of `democratic_control.sources[]`, `.chain[].sources[]`, `.stake.sources[]` (since 2.28.0) | `enactment`, `commercial_register`, `uid_register`, `gleif`, `owner_publication`, `company_publication`, `rir`, `ccadb`, `secondary` | DC-1 |
+| `democratic_control.*.v`, `.ops[].v` of `entities` (since 2.28.0) | `both`, `governance_only`, `technical_only`, `neither`, `mixed`, `not_established` | DC-2 |
+| `democratic_control.*.ops[].t` of `entities` (since 2.28.0) | `operates`, `operates_network`, `levers_held`, `levers_partial`, `third_party`, `not_established` | DC-2 |
+| `democratic_control.*.ops[].scope` of `entities` (since 2.28.0) | `network`, `mx`, `login_host`, `system`, `null` | DC-2 |
+| kind of `democratic_control.*.ops[].ev[]` of `entities` (since 2.28.0) | `asn`, `dns-ns-asn`, `mx` | DC-2 |
+| `democratic_control.*.ops[].levers[].lever`, `.holder` of `entities` (since 2.28.0) | `keys`, `admin`, `location`, `exit`; `organisation`, `operator`, `third_party` | DC-2 |
 | evidence `chk[3]` (method) of `sov.registrar` (since 2.9.0) | `rdap-address`, `registrar-table`, `registrar-table-assessment`, `unrecorded` (country known); `rdap` (status `n/a`) | section «Origin of country values», OC-3 |
 
 The two `m` enumerations are distinct: an overview cell aggregates entities
@@ -2512,7 +2664,7 @@ classes below. A date of class C or L shall not be read as an instant.
 | I (instant, UTC) | a point in time in UTC | `entities`: `mail.detail[].mx[].at` (time of the SMTP request, section «Origin of reported values»; listed 14.12.2026, previously missing from this table); `meta.json`: `built` (time of the build), `data_generated` (`generated` of the snapshot: start of the latest merged run); `manifest.json`: `built` (since 2.17.0; equal to `built` of `meta.json`, MF-1); `evidence`: `at` (first live measurement), `product.at` (time of the HTTPS request, since 2.7.0), `cert.nb` (since 2.13.0; `notBefore`, `""` without a certificate in Certificate Transparency, `null` where not recorded), `cert.exp`, `served[].exp` (`notAfter` of the certificate, which X.509 encodes in UTC, RFC 5280 section 4.1.2.5; as reported by the Certificate Transparency source or read from the served certificate), `cert.logged` (earliest SCT timestamp, converted to UTC; since 2.14.0), `cert.fetched` (time the discovery query was answered; since 2.14.0), `observations[].at` (time of the TLS connection; since 2.14.0); `entities`: `mail.detail[].mx[].at` (time of the SMTP connection attempt, since 2.7.0); since 2.21.0 (section «swiyu statement validity»): `infrastructure.json` register `fetched_at`, `non_compliance` and `protected_issuance` `issued_at`, `valid_from`, `expires_at` (`iat`, `nbf`, `exp`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to UTC) and `actors[].flagged_at` (RFC 3339 value of the registry converted to UTC, fractional seconds truncated); `swiyu_dids.json` and `swiyu/<id>.json` `fetched_at`; `swiyu/<id>.json` `statements[].issued_at`, `valid_from`, `expires_at`, `log.created`, `log.updated` (`versionTime` asserted by the DID controller, converted to UTC); since 2.22.0 `swiyu_list/<env>-<list>.json` `fetched_at`, `statements[].issued_at`, `valid_from`, `expires_at` (as in `swiyu/<id>.json`) and `entries[].flagged_at` (as `actors[].flagged_at`); strings inside `statements[].header` and `statements[].payload` are values as received and are not date fields (SX-2) |
 | U (UTC date of the producer's clock) | the calendar date in UTC on which the producer recorded it | `history`: `points[].run` (start date of the run, name of its folder `output/YYYY-MM-DD/`), `points[].month` (month of `run`); `meta.json`: `months[]`, the dates of `run.override.carried_from`; `entities`: `carried_from`, `identity.fetched`, `identity.vlei.fetched`, `uses[].fetched`, `office.via.checked`, `parts[].office.via.checked`; `uid/<digits>.json`: `checked`; `providers.json`, `providers/<id>.json`: `operator.fetched`, `ca_group.fetched` (since 2.11.0); `infrastructure.json`: `usage.fetched`, register `checked` of kinds `vlei` and `swiyu`, register `history[].date` of kind `swiyu` (the UTC date of the read; since 2.20.0), service `since` of kind `swiyu` (the statement's `iat`, seconds since 1970-01-01T00:00:00Z, RFC 7519 section 2, converted to the UTC date), since 2.21.0 provider `expires` (`exp`, likewise), `envs.*.other[].issued` and `.expires` (likewise); `swiyu_dids.json` and `swiyu/<id>.json`: `checked` (UTC date of `fetched_at`); `cthistory/<level>-<id>.json`: `fetched` (since 2.13.0); since 2.26.0 (section «Fallbacks»): `meta.json` `fallbacks[].data_as_of`, the `stale` members of FB-2 (`identity.stale`, `office.via.stale`, `parts[].office.via.stale`, `operator.stale`, `ca_group.stale`, register and `usage` `stale`, `uid/<digits>.json` `stale`, the values of evidence `stale`); award files and `meta.json` `awards`: `fetched` (UTC date of the read of simap.ch, since 2.27.0) |
 | C (date part copied from a source) | the first ten characters of a date-time published by the source, not converted to UTC; the date is the one in the source's offset | `entities`: `identity.next_renewal` (GLEIF `nextRenewalDate`), `identity.vlei.issued`, `identity.vlei.oor[].since` (vLEI index `issuedAt`); `providers.json`, `providers/<id>.json`: `ca_group.direct.since`, `ca_group.ultimate.since` (GLEIF `RELATIONSHIP_PERIOD` `startDate`, since 2.11.0); `infrastructure.json`: holder `since` and `oor[].since` of `usage` kind `vlei` (`issuedAt`), service `since` of register kind `vlei` (GLEIF `qualificationDate`), register `issued`, `next_update` and service `since` of kind `zertes` (Trusted List `ListIssueDateTime`, `NextUpdate`, `StatusStartingTime`); `evidence`: `first_seen.logged`, `first_seen.not_before` (since 2.13.0); `cthistory/<level>-<id>.json`: the dates of `hosts[]` (`first_seen`, `first_not_before`, `last_not_after` of ctlogs.dev, which states them in UTC, since 2.13.0); `awards/<level>-<id>.json` and `provider_awards/<id>.json`: `awards[].date` and `awards[].decided` (`publicationDate` and `awardDecisionDate` of simap.ch, dates in Europe/Zurich, the time zone of all time fields of its API; since 2.27.0) |
-| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
+| L (civil date without time zone) | a date recorded by a person or by a legal source; a calendar day, not an instant | `entities`: `shared_web.checked` (since 2.19.0); `meta.json`: `sources.checked`; `governance.json`: `checked`; `requirements.json`: `checked`, `items[].checked` (since 2.12.0); `infrastructure.json`: implementation `checked` and `classified`, `control[].checked`, register `checked`, `issued` and service `since` of kind `delivery`; `providers.json`: `functions.*.checked`, `rows[].country_checked` (since 2.9.0; also in `providers/<id>.json`), `rows[].ca_group.lei_checked` and `rows[].ca_group.complements[].checked` (since 2.11.0; also in `providers/<id>.json`), `rows[].democratic_control.checked` and `.due` (since 2.28.0; also in `providers/<id>.json`); `entities`: `office.version`, `parts[].office.version` (date of applicability of the consolidated RVOV version, Fedlex); `history`: `predecessors[].merged` (date of the mutation in the BFS register of municipalities) |
 
 `uid/<digits>.json` `roles[].services[].since` has the class of the
 register it is taken from (C for `zertes`, L for `delivery`). Where a field
@@ -2966,3 +3118,4 @@ designates the schemas of one version only. Conformity: `tools/check_repo.py`
 | 2026-12-21 | «Files» (`evidence`, `entities` `mail.detail[].mx[]`, `meta.json` `batches.*.probe`); «Post-quantum information» (new, PQ-1 to PQ-7); «Missing and unknown values» MV-2; «Closed enumerations» | Post-quantum measurements of pipeline `docs/PQC_SPECS.md`, proposals (1) to (5), published as information without effect on any value (decisions of Daniel Saeuberli of 14.12.2026 and 21.12.2026; issues #207 to #215): evidence host member `pqc` (acceptance of four hybrid and post-quantum groups per address, HelloRetryRequest, large ClientHello, HPKE identifiers of the Encrypted Client Hello configurations including `kdf_id` and `aead_id`, certificate cryptography inventory by OID); mail server member `pq`; batch member `pqc_caps`. Text of `docs/PQC_SPECS.md` section 9 (DC-1 to DC-5, DC-7) with these differences: each value object carries `alert` and `reason` (why a value is `untested`, among them `not_scheduled` for the quarterly test of three groups, OP-PQC-07); `large_hello` carries `tries`; `ech_kem` entries carry `suites` (OP-PQC-10); `quic` and `h3` (DC-6, HTTP/3, issue #217) are not added. Every snapshot before the first measured with this version has `pqc` and `pq` `null`. A consumer that accepts only the members up to 2.24.0 ignores them (unknown members are ignored, pipeline docs/adr/ADR-024.md). Written as 2.23.0 and renumbered at the merge after 2.24.0 | normative (addition) | 2.25.0 |
 | 2026-12-21 | «Files» (`meta.json` `fallbacks`); «Fallbacks» (new, FB-1 to FB-4); `entities` (`identity.stale`, `office.via.stale`, `parts[].office.via.stale`); `providers.json`, `providers/<id>.json` (`operator.stale`, `ca_group.stale`); `infrastructure.json` (register `stale`, `usage.stale`); `uid/<digits>.json` (`stale`); `cthistory/<level>-<id>.json` (`queries[].stale`); `evidence` (host `stale`); «Closed enumerations»; «Numbers» NUM-3; «Dates and times» DT-2; JSON Schemas | Failure fallbacks disclosed and marked (decision of Daniel Saeuberli on pipeline issue #163, 14.12.2026, rules R1 to R4; pipeline docs/EXTERNAL_SERVICES.md section 9, DF-01 to DF-05, DF-08, DF-10, DF-12 to DF-16): `meta.json` lists every fallback of the snapshot with source, outcome, number of items and date of the data (the producer disclosed fallbacks in its private run record only, and that record was written after the public data); values taken from stored data after a failed request carry the date of those data; a value already taken from stored data in the preceding snapshot is not used again (the producer reused stored lists, registrar entries and Certificate Transparency results of any age). Values of the snapshot of 14.12.2026 unchanged; every new member `null`, `false` or absent there except `meta.json` `fallbacks` (two Certificate Transparency queries from the last snapshot). FB-3 states exception PX-11 (decision of Daniel Saeuberli, 22.12.2026: without a CCADB index the CA attribution continues from the curated registry). Written as 2.23.0 and renumbered at the merge after 2.24.0 and 2.25.0 | normative (addition) | 2.26.0 |
 | 2026-12-21 | «Files» (`awards/<level>-<id>.json` and `provider_awards/<id>.json` new; `entities` member `awards`; `providers/<id>.json` member `awards`; `meta.json` member `awards`); «Award notices of simap.ch» (new, AW-1 to AW-7); «Closed enumerations»; «Dates and times» DT-2; «Identifiers» ID-25 (new) | Award notices of simap.ch (decision of Daniel Saeuberli, 14.12.2026, option B; pipeline issue #316): per entity the award notices of its procurement offices with an ICT main CPV code, per provider of the directory the notices naming it as winning vendor; organisation-level members only (awarding authority, winning vendor with UID, CPV code, dates, notice reference); notice of the API terms Ziff. 5 to be shown with every display; disclosure from 08:00 of the publication day; coverage limited to notices published under BöB Art. 48; no effect on ratings. A consumer that accepts only the members up to 2.26.0 ignores the new members (unknown members are ignored, pipeline docs/adr/ADR-024.md). «Closed enumerations»: `fallbacks[].source` gains `simap` and `staatskalender`, whose fallbacks the producer recorded but did not publish (sources added by 2.24.0 and by this version after the list of 2.26.0 was fixed). Written as 2.23.0 and renumbered at the merge after 2.24.0 to 2.26.0 | normative (addition) | 2.27.0 |
+| 2026-12-22 | `providers.json`, `providers/<id>.json` (`democratic_control`), `entities` (`democratic_control`); «Sovereign democratic control» (new, DC-1 to DC-4); «Fallbacks» FB-1; «Closed enumerations»; «Dates and times» kind L | Sovereign democratic control per building block, information only (decisions of Daniel Saeuberli, 14.12.2026 and 22.12.2026, pipeline issue #411; specification `docs/DEMOCRATIC_CONTROL.md`): governance classification of the operator per provider (decision table DT-G) with control chain, public stake, sources, check date and re-check date; result per measured building block of an entity with the operators, their classification, the technical classification by measured network operation for `net.dns`, `net.hosting` and the MX of `ext.mail` with its scope, and the measured attribution; no other member changes (DC-3). «Fallbacks» FB-1 and «Closed enumerations»: `fallbacks[].source` gains `control`, the register entries of the curated operators read by the merge job with a time budget. Written as 2.25.0 and renumbered at the merge after 2.25.0 to 2.27.0 | normative (addition) | 2.28.0 |

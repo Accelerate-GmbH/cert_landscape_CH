@@ -703,6 +703,17 @@
             }
           ]
         },
+        "democratic_control": {
+          "description": "Since 2.28.0 (issue #411): governance classification of the operator (DC-1); `null` where no approved curated entry names the provider. Information only.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/dcGovernance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "kind": {
           "type": "string",
           "minLength": 1
@@ -766,6 +777,7 @@
         "parent_country",
         "parent_source",
         "ca_group",
+        "democratic_control",
         "kind",
         "counts",
         "hosts",
@@ -1122,6 +1134,432 @@
         null
       ],
       "description": "Reason of the value `untested` (docs/DATA_CONTRACT.md «Post-quantum information», PQ-5); null for any other value. R1."
+    },
+    "dcSource": {
+      "description": "Since 2.28.0: a source of a classification of sovereign democratic control (docs/DATA_CONTRACT.md DC-1).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "source_type": {
+          "enum": [
+            "enactment",
+            "commercial_register",
+            "uid_register",
+            "gleif",
+            "owner_publication",
+            "company_publication",
+            "rir",
+            "ccadb",
+            "secondary"
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "url",
+        "source_type"
+      ],
+      "additionalProperties": false
+    },
+    "dcGovernance": {
+      "description": "Since 2.28.0 (issue #411): governance classification of the legal entity operating a provider, by decision table DT-G (docs/DATA_CONTRACT.md, «Sovereign democratic control», DC-1). Information only.",
+      "type": "object",
+      "properties": {
+        "g": {
+          "$ref": "#/$defs/dcG"
+        },
+        "criterion": {
+          "enum": [
+            "G-1",
+            "G-2",
+            "G-3",
+            "G-4",
+            null
+          ]
+        },
+        "reason": {
+          "enum": [
+            "register",
+            "recheck_due",
+            "mapping",
+            "sources",
+            "chain",
+            "criterion",
+            null
+          ]
+        },
+        "entity": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uid": {
+              "$ref": "#/$defs/uidOrNull"
+            },
+            "lei": {
+              "$ref": "#/$defs/leiOrNull"
+            }
+          },
+          "required": [
+            "name",
+            "uid",
+            "lei"
+          ],
+          "additionalProperties": false
+        },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "level": {
+                "enum": [
+                  "federal",
+                  "canton",
+                  "district",
+                  "municipality",
+                  "inter_municipal",
+                  "public_institution",
+                  "foreign",
+                  null
+                ]
+              },
+              "uid": {
+                "$ref": "#/$defs/uidOrNull"
+              },
+              "share": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "level",
+              "uid",
+              "share"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "chain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uid": {
+                "$ref": "#/$defs/uidOrNull"
+              },
+              "lei": {
+                "$ref": "#/$defs/leiOrNull"
+              },
+              "holder": {
+                "type": "string",
+                "minLength": 1
+              },
+              "share": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "basis": {
+                "enum": [
+                  "voting_majority",
+                  "board_appointment",
+                  "statute",
+                  "enactment",
+                  "consolidation"
+                ]
+              },
+              "gap": {
+                "type": "boolean"
+              },
+              "sources": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/dcSource"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "uid",
+              "lei",
+              "holder",
+              "share",
+              "basis",
+              "gap",
+              "sources"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "stake": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "statement": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sources": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/dcSource"
+                  }
+                }
+              },
+              "required": [
+                "value",
+                "statement",
+                "sources"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/dcSource"
+          }
+        },
+        "checked": {
+          "$ref": "#/$defs/date"
+        },
+        "due": {
+          "$ref": "#/$defs/date"
+        }
+      },
+      "required": [
+        "g",
+        "criterion",
+        "reason",
+        "entity",
+        "bodies",
+        "chain",
+        "stake",
+        "sources",
+        "checked",
+        "due"
+      ],
+      "additionalProperties": false
+    },
+    "dcG": {
+      "description": "Since 2.28.0: governance classification (DT-G).",
+      "enum": [
+        "public_body",
+        "public_majority",
+        "public_collective",
+        "public_minority",
+        "foreign_public",
+        "private",
+        "not_established"
+      ]
+    },
+    "dcBlock": {
+      "description": "Since 2.28.0 (issue #411): result of sovereign democratic control of one building block of an entity (docs/DATA_CONTRACT.md DC-2). Information only.",
+      "type": "object",
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/dcV"
+        },
+        "ops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/providerId"
+                  },
+                  {
+                    "const": "self"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "g": {
+                "$ref": "#/$defs/dcG"
+              },
+              "t": {
+                "enum": [
+                  "operates",
+                  "operates_network",
+                  "levers_held",
+                  "levers_partial",
+                  "third_party",
+                  "not_established"
+                ]
+              },
+              "scope": {
+                "enum": [
+                  "network",
+                  "mx",
+                  "login_host",
+                  "system",
+                  null
+                ]
+              },
+              "v": {
+                "$ref": "#/$defs/dcV"
+              },
+              "ev": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "enum": [
+                        "asn",
+                        "dns-ns-asn",
+                        "mx"
+                      ]
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  ],
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "levers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lever": {
+                      "enum": [
+                        "keys",
+                        "admin",
+                        "location",
+                        "exit"
+                      ]
+                    },
+                    "holder": {
+                      "enum": [
+                        "organisation",
+                        "operator",
+                        "third_party"
+                      ]
+                    },
+                    "sources": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/dcSource"
+                      }
+                    },
+                    "checked": {
+                      "$ref": "#/$defs/date"
+                    }
+                  },
+                  "required": [
+                    "lever",
+                    "holder",
+                    "sources",
+                    "checked"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "provider",
+              "name",
+              "g",
+              "t",
+              "scope",
+              "v",
+              "ev",
+              "levers"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "v",
+        "ops"
+      ],
+      "additionalProperties": false
+    },
+    "dcV": {
+      "description": "Since 2.28.0: result per operator or per block (DC-2).",
+      "enum": [
+        "both",
+        "governance_only",
+        "technical_only",
+        "neither",
+        "mixed",
+        "not_established"
+      ]
     }
   }
 }
